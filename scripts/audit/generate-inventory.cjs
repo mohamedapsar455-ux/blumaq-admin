@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/*
+ * Phase 1 audit helper — READ-ONLY against the reference site.
+ * Generates docs/inventory/PRODUCT_INVENTORY.md, ASSET_INVENTORY.md and asset-inventory.json
+ * from blumaq-store/assets/js/data.js and the asset folders.
+ *
+ * Usage (from project root):  node scripts/audit/generate-inventory.cjs
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const crypto = require('crypto');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const REF = path.join(ROOT, 'blumaq-store');
+const OUT = path.join(ROOT, 'docs', 'inventory');
+fs.mkdirSync(OUT, { recursive: true });
+
+// ---- load data.js in a sandbox (never executed in the global scope) ----
+const ctx = { window: {} };
+vm.createContext(ctx);
+const src = fs.readFileSync(path.join(REF, 'assets/js/data.js'), 'utf8')
+  .replace('window.BQ = window.BQ || {};', 'var BQ = window.BQ = {};');
+vm.runInContext(src, ctx);
+const BQ = ctx.window.BQ;
+const P = BQ.PRODUCTS, CATS = BQ.CATS;
+
+// ---- reference text corpus for usage detection ----
+const pages = ['index', 'shop', 'category', 'product', 'search', 'cart', 'contact'];
+const corpus = {};
+pages.forEach(n => { corpus[n + '.html'] = fs.readFileSync(path.join(REF, n + '.html'), 'utf8'); });
+corpus['store.js'] = fs.readFileSync(path.join(REF, 'assets/js/store.js'), 'utf8');
+corpus['data.js'] = fs.readFileSync(path.join(REF, 'assets/js/data.js'), 'utf8');
+corpus['store.css'] = fs.readFileSync(path.join(REF, 'assets/css/store.css'), 'utf8');
+
+function dims(buf, f) {
+  try {
+    if (f.endsWith('.png')) return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+    if (f.endsWith('.jpg')) {
+      let i = 2;
+      while (i < buf.length) {
+        if (buf[i] !== 0xff) { i++; continue; }
+        const m = buf[i + 1];
+        if (m >= 0xc0 && m <= 0xc3) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+        i += 2 + buf.readUInt16BE(i + 2);
+      }
+    }
+    if (f.endsWith('.webp')) {
+      const t = buf.toString('ascii', 12, 16);
+      if (t === 'VP8X') return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+      if (t === 'VP8 ') return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+      if (t === 'VP8L') { const n = buf.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+    }
+  } catch (e) { /* ignore */ }
+  return null;
+}
+const MIME = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
+
+// ---- product image usage map ----
+const productImageUse = {}; // relpath -> [usage]
+const addUse = (rel, u) => { (productImageUse[rel] = productImageUse[rel] || []).push(u); };
+const keyToFiles = k => k.startsWith('b:') ? ['assets/b/' + k.slice(2) + '.webp'] : ['assets/p/' + k + '-s.webp', 'assets/p/' + k + '-l.webp'];
+P.forEach(p => p.im.forEach((k, i) => keyToFiles(k).forEach(f => addUse(f, `product ${p.c} image #${i + 1}`))));
+CATS.forEach(c => {
+  keyToFiles(c.img).forEach(f => addUse(f, `category ${c.id} banner (img)`));
+  keyToFiles(c.thumb).forEach(f => addUse(f, `category ${c.id} thumb`));
+});
+Object.entries(BQ.LIFE).forEach(([cat, k]) => { if (k) keyToFiles(k).forEach(f => addUse(f, `lifestyle fallback for ${cat}`)); });
+
+// ---- walk asset folders ----
+const DIRS = { b: 'lifestyle/banner', c: 'cutout/decorative', img: 'branding', p: 'product', v: 'video/reel' };
+const assets = [];
+const bySum = {};
+for (const d of Object.keys(DIRS)) {
+  for (const f of fs.readdirSync(path.join(REF, 'assets', d)).sort()) {
+    const rel = `assets/${d}/${f}`;
+    const buf = fs.readFileSync(path.join(REF, rel));
+    const sha = crypto.createHash('sha256').update(buf).digest('hex');
+    const dm = dims(buf, f);
+    const base = f.replace(/\.[a-z0-9]+$/, '');
+    const usedIn = Object.keys(corpus).filter(k => corpus[k].includes(rel) || (d === 'b' && new RegExp(`b:${base}\\b`).test(corpus[k])));
+    const uses = (productImageUse[rel] || []).slice();
+    let type = DIRS[d];
+    if (d === 'img') type = f.startsWith('logo') ? 'logo' : 'favicon/app-icon';
+    if (d === 'v') type = f.endsWith('.mp4') ? 'video' : 'video-thumbnail';
+    if (d === 'p') type = /-s\.webp$/.test(f) ? 'product-image (small 560w)' : 'product-image (large 1300w)';
+    const a = { path: rel, dir: d, type, mime: MIME[path.extname(f)] || 'application/octet-stream', bytes: buf.length,
+      width: dm ? dm[0] : null, height: dm ? dm[1] : null, sha256: sha, referencedIn: usedIn, dataUsages: uses };
+    a.used = usedIn.length > 0 || uses.length > 0;
+    (bySum[sha] = bySum[sha] || []).push(rel);
+    assets.push(a);
+  }
+}
+const dupes = Object.values(bySum).filter(x => x.length > 1);
+fs.writeFileSync(path.join(OUT, 'asset-inventory.json'), JSON.stringify({ generatedAt: new Date().toISOString(), assets, duplicates: dupes }, null, 1));
+
+// ---- ASSET_INVENTORY.md ----
+const kb = n => (n / 1024).toFixed(0) + ' KB';
+let md = `# Asset Inventory (generated)\n\n> Generated by \`scripts/audit/generate-inventory.cjs\` from \`blumaq-store/\` (read-only). Do not hand-edit — re-run the script.\n\n`;
+md += `## Summary\n\n| Folder | Purpose | Files | Size | Used | Unused |\n|---|---|---:|---:|---:|---:|\n`;
+for (const d of Object.keys(DIRS)) {
+  const xs = assets.filter(a => a.dir === d);
+  md += `| assets/${d} | ${DIRS[d]} | ${xs.length} | ${(xs.reduce((s, a) => s + a.bytes, 0) / 1048576).toFixed(1)} MB | ${xs.filter(a => a.used).length} | ${xs.filter(a => !a.used).length} |\n`;
+}
+md += `| **Total** | | **${assets.length}** | **${(assets.reduce((s, a) => s + a.bytes, 0) / 1048576).toFixed(1)} MB** | ${assets.filter(a => a.used).length} | ${assets.filter(a => !a.used).length} |\n\n`;
+md += `Non-media build resources (stay in app folders, NOT GridFS): \`assets/css/store.css\`, \`assets/js/data.js\`, \`assets/js/store.js\`, \`assets/vendor/gsap.min.js\` (3.12.5), \`ScrollTrigger.min.js\` (3.12.5), \`lenis.min.js\` (1.1.13).\n\n`;
+md += `## Byte-identical duplicates (sha256)\n\n` + (dupes.length ? dupes.map(g => '- ' + g.map(x => '`' + x + '`').join(' = ')).join('\n') : 'None') + '\n\n';
+md += `## Unreferenced files (present on disk, not used by any page/script)\n\n` + assets.filter(a => !a.used).map(a => `- \`${a.path}\` (${a.width}×${a.height}, ${kb(a.bytes)})`).join('\n') + '\n\n';
+md += `Unreferenced files must still be imported to GridFS (visibility \`private\`, status \`unmapped\`) so nothing is discarded; an admin decides later.\n\n`;
+for (const d of ['img', 'b', 'c', 'v']) {
+  md += `## assets/${d} — ${DIRS[d]}\n\n| File | Type | Dimensions | Size | Referenced in | Data usages |\n|---|---|---|---:|---|---|\n`;
+  assets.filter(a => a.dir === d).forEach(a => {
+    md += `| \`${path.basename(a.path)}\` | ${a.type} | ${a.width ? a.width + '×' + a.height : '—'} | ${kb(a.bytes)} | ${a.referencedIn.join(', ') || '—'} | ${a.dataUsages.join('; ') || '—'} |\n`;
+  });
+  md += '\n';
+}
+const pa = assets.filter(a => a.dir === 'p');
+const dimCount = {};
+pa.forEach(a => { const k = `${a.type.includes('small') ? 'small' : 'large'} ${a.width}×${a.height}`; dimCount[k] = (dimCount[k] || 0) + 1; });
+md += `## assets/p — product images\n\n${pa.length} files = ${pa.length / 2} images × 2 variants (\`-s\` 560 px wide, \`-l\` 1300 px wide). Naming: \`<PRODUCT_CODE>-<n>-<s|l>.webp\`; \`n\` = gallery order.\n\n| Variant / dimensions | Files |\n|---|---:|\n`;
+Object.entries(dimCount).sort((a, b) => b[1] - a[1]).forEach(([k, v]) => { md += `| ${k} | ${v} |\n`; });
+md += `\nPer-product image mapping is in [PRODUCT_INVENTORY.md](PRODUCT_INVENTORY.md).\n`;
+fs.writeFileSync(path.join(OUT, 'ASSET_INVENTORY.md'), md);
+
+// ---- PRODUCT_INVENTORY.md ----
+const inr = n => '₹' + n.toLocaleString('en-IN');
+const descs = [...new Set(P.map(p => p.d))];
+const dupImg = new Set(dupes.flat());
+let pm = `# Product Inventory (generated)\n\n> Generated by \`scripts/audit/generate-inventory.cjs\` from \`blumaq-store/assets/js/data.js\`. Do not hand-edit.\n\n`;
+pm += `**Verification status:** per \`blumaq-store/README.txt\` and the data.js header, product **names and prices are placeholders except 22NP3276 (₹45,832)**. Every other record must be imported as \`status: draft\`, \`verification: pending\`.\n\n`;
+pm += `## Categories (BQ.CATS)\n\n| id | Name | Banner img key | Thumb key | Declared count | Actual | Min price | Lifestyle fallback (BQ.LIFE) |\n|---|---|---|---|---:|---:|---:|---|\n`;
+CATS.forEach(c => { pm += `| ${c.id} | ${c.name} | \`${c.img}\` | \`${c.thumb}\` | ${c.count} | ${P.filter(p => p.cat === c.id).length} | ${inr(c.min)} | \`${BQ.LIFE[c.id] || '—'}\` |\n`; });
+pm += `\n\`count\` and \`min\` are hardcoded in data.js; they must become computed values.\n\n`;
+pm += `## Gold rates (BQ.RATES — placeholders)\n\n\`${JSON.stringify(BQ.RATES)}\` · WhatsApp number \`BQ.WA\` is a business contact (move to Business Setup).\n\n`;
+pm += `## Description templates\n\nOnly ${descs.length} distinct descriptions are used across ${P.length} products (category boilerplate — not product-specific copy):\n\n` + descs.map((d, i) => `- D${i + 1}: “${d}”`).join('\n') + '\n\n';
+pm += `## Products (${P.length})\n\nField legend (data.js → proposed schema): c→sku, n→name, cat→category, m→metalLabel, p→price (placeholder), t→tag/collection, br→isBridal, im→ordered image keys, d→description.\n\n`;
+pm += `| # | Code | Name | Category | Metal | Price | Tag | Bridal | Images (gallery order) | Desc | Verified | Notes |\n|---:|---|---|---|---|---:|---|:-:|---|---|:-:|---|\n`;
+P.forEach((p, i) => {
+  const notes = [];
+  p.im.forEach(k => keyToFiles(k).forEach(f => { if (dupImg.has(f)) notes.push(`${k} is a byte-duplicate`); }));
+  if (!/^BD-/.test(p.c)) notes.push('legacy-style code');
+  pm += `| ${i + 1} | ${p.c} | ${p.n} | ${p.cat} | ${p.m} | ${inr(p.p)} | ${p.t || '—'} | ${p.br ? '✓' : ''} | ${p.im.join(', ')} | D${descs.indexOf(p.d) + 1} | ${p.c === '22NP3276' ? '✓' : '✗'} | ${[...new Set(notes)].join('; ')} |\n`;
+});
+fs.writeFileSync(path.join(OUT, 'PRODUCT_INVENTORY.md'), pm);
+
+console.log(`products=${P.length} categories=${CATS.length} assets=${assets.length} unused=${assets.filter(a => !a.used).length} duplicateGroups=${dupes.length}`);
+console.log('wrote', path.relative(ROOT, OUT));

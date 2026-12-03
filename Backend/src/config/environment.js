@@ -1,0 +1,35 @@
+const { z } = require('zod');
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().positive().default(5000),
+  MONGODB_URI: z.string().min(1),
+  JWT_STAFF_SECRET: z.string().min(32),
+  JWT_CUSTOMER_SECRET: z.string().min(32),
+  REFRESH_TOKEN_SECRET: z.string().min(32),
+  CSRF_SECRET: z.string().min(32),
+  CREDENTIAL_ENCRYPTION_KEY: z.string().min(32),
+  USER_SITE_URL: z.string().url().default('http://localhost:5173'),
+  ADMIN_PANEL_URL: z.string().url().default('http://localhost:5174'),
+  DEV_PREVIEW_DRAFTS: z.enum(['true', 'false']).default('false'),
+  UPLOAD_MAX_IMAGE_MB: z.coerce.number().positive().default(5),
+  UPLOAD_MAX_VIDEO_MB: z.coerce.number().positive().default(50),
+});
+
+let env;
+
+function loadEnv() {
+  if (env) return env;
+  const result = envSchema.safeParse(process.env);
+  if (!result.success) {
+    const formatted = result.error.issues
+      .map((i) => `  ${i.path.join('.')}: ${i.message}`)
+      .join('\n');
+    console.error(`Environment validation failed:\n${formatted}`);
+    process.exit(1);
+  }
+  env = Object.freeze(result.data);
+  return env;
+}
+
+module.exports = { loadEnv };

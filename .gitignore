@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+pino-*.log
+
+# Test output
+test-results/
+playwright-report/
+coverage/
+
+# Next.js (not used, but just in case)
+.next/
+
+# Package manager lock files at root (sub-projects have their own)
+# Keep package-lock.json in each app

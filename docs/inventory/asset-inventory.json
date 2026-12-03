@@ -1,0 +1,7211 @@
+{
+ "generatedAt": "2026-12-03T10:58:16.475Z",
+ "assets": [
+  {
+   "path": "assets/b/4c-carat.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 65026,
+   "width": 1000,
+   "height": 1000,
+   "sha256": "d5cea54582a91c2ad8d69c2dd8a11331f130dd322482f4fc41fc79d029ff610d",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/4c-clarity.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 75978,
+   "width": 1000,
+   "height": 1000,
+   "sha256": "cbf2fdd878a5ae14ca92e0b576e98e1eab5c3bf4973d65e32af558a2ada60dad",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/4c-colour.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 91254,
+   "width": 1000,
+   "height": 1000,
+   "sha256": "859183bdde48377dfa25267ccf531761d93c63ed1c28cba9dfc033a9b83a275c",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/4c-cut.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 82654,
+   "width": 1000,
+   "height": 1000,
+   "sha256": "28f7d917b575528b1b610a6a7fc9349e7988f2dba649933b231b6f87024febf5",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/about.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 188614,
+   "width": 1536,
+   "height": 1024,
+   "sha256": "257c78f99a1041a14af0851ae00172569ddd08c796c12f5b40d8690b9dff8e02",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/b/bracelet-teal.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 91036,
+   "width": 1200,
+   "height": 1800,
+   "sha256": "758a2488b2e600e80de7ddabb3d441c11cfdcb1e862550ce4b60eb0e22027309",
+   "referencedIn": [
+    "index.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "category bracelets banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/b/bridal-blue.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 306222,
+   "width": 1400,
+   "height": 2100,
+   "sha256": "d1e8f07e06fae0ae315926b163912b5e43bec447dd6ae97918755083c95f899a",
+   "referencedIn": [
+    "index.html",
+    "category.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/bridal-hero.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 404868,
+   "width": 1400,
+   "height": 2100,
+   "sha256": "d830d312645612e5d9b00edfcbc43fa9fe60950e329f4f4ff6dea14c7c997c37",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/bridal-necklace.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 87772,
+   "width": 1400,
+   "height": 1189,
+   "sha256": "fa3f25fee8bc351d1bd4f9b714c93f79f10190aa7b8bd79a3a182f335b4c335e",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/custom.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 82824,
+   "width": 1400,
+   "height": 1390,
+   "sha256": "effba4c05a668b4b93899b8198c56a0755642965c5931649548c6b939d8a0c06",
+   "referencedIn": [
+    "category.html",
+    "store.js"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/cut.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 25876,
+   "width": 766,
+   "height": 510,
+   "sha256": "5cdf854aa3280c43354cff5196d03e848f3b8af7e21936bc230f29cdfe4897e3",
+   "referencedIn": [
+    "store.js"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/dosham.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 138006,
+   "width": 1536,
+   "height": 1024,
+   "sha256": "2c3c7692b0b00c0b823e7319cfaa2eb3beaf33f2e2c60c6869b4370c863a0c7a",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/b/earring-hero.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 97182,
+   "width": 1000,
+   "height": 1000,
+   "sha256": "bfdad9cde30928a493ed129a0cc3a16bf307e79c20c2c75bedfbd2440726cb64",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/b/earrings-black.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 73486,
+   "width": 1800,
+   "height": 1200,
+   "sha256": "e701955a13e78a3bb4f58f9759a640b3d963c8455a22092d64f677cb1cb1374b",
+   "referencedIn": [
+    "index.html",
+    "category.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/enquiry.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 53542,
+   "width": 738,
+   "height": 582,
+   "sha256": "5712460e990c6921756a0586c9495f585dd111cf9064dfe6f76bc1d9aab21036",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/b/guide.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 138006,
+   "width": 1536,
+   "height": 1024,
+   "sha256": "2c3c7692b0b00c0b823e7319cfaa2eb3beaf33f2e2c60c6869b4370c863a0c7a",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/b/hands-blue.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 166734,
+   "width": 1358,
+   "height": 842,
+   "sha256": "85dbf1639d81ba9ed45421629100a82113338bd46c0dd06f1b9076386cbb9d75",
+   "referencedIn": [
+    "index.html",
+    "category.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "lifestyle fallback for rings",
+    "lifestyle fallback for bracelets"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/b/hands-teal.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 67428,
+   "width": 1800,
+   "height": 1200,
+   "sha256": "a99f043b01fcce30f0bbf3e9c0889bfc9c6fb8cde78b6ff978b684cf855cc21a",
+   "referencedIn": [
+    "index.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "category bangles banner (img)",
+    "lifestyle fallback for bangles"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/b/igi.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 90690,
+   "width": 1536,
+   "height": 1024,
+   "sha256": "d314bc495963e6d8d8e745c0a5701aba5b50d912cb8ca332e7bae51e3a308653",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/b/jhumka-hero.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 54348,
+   "width": 1200,
+   "height": 1200,
+   "sha256": "bbb5123bb604dba9af9507ad10d07a91af0e5d91b37c0ea5fefe862f4b77d587",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/model-blue.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 509646,
+   "width": 1500,
+   "height": 2250,
+   "sha256": "bb4051fb3907accd74a6287098b16dcbb7d774519f6d550c3a2008269906c617",
+   "referencedIn": [
+    "index.html",
+    "category.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/model-blue2.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 328010,
+   "width": 1200,
+   "height": 1800,
+   "sha256": "4a58be13d3b4141702d8c5d62921ad7817e88093d75790738e51ad9f4af12b63",
+   "referencedIn": [
+    "contact.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "lifestyle fallback for pendants"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/b/model-blue3.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 194454,
+   "width": 900,
+   "height": 1350,
+   "sha256": "528d255c0fcb448fd2abdc18441e75a7dfbceb663bbc71d877f3752515d7f1ba",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "store.js"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/model-red.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 150596,
+   "width": 1500,
+   "height": 2250,
+   "sha256": "a73be77c8b5904b829422b347bea219281ad14b042905cedb92e8e0ad906ec9a",
+   "referencedIn": [
+    "index.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "category necklaces banner (img)",
+    "lifestyle fallback for necklaces"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/b/model-red2.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 106992,
+   "width": 1200,
+   "height": 1800,
+   "sha256": "dd0d8a1c848452f09d53c2d43ee594fa833c5c870cf000ead208a92944aa08b1",
+   "referencedIn": [
+    "index.html",
+    "category.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/b/model-saree.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 159244,
+   "width": 1024,
+   "height": 1536,
+   "sha256": "10f2f5efd238389e01b1035316915eb013f5e80404cb196592542fd3de53c0fa",
+   "referencedIn": [
+    "index.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "category earrings banner (img)",
+    "lifestyle fallback for earrings",
+    "lifestyle fallback for jhumkas"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/b/ring-teal.webp",
+   "dir": "b",
+   "type": "lifestyle/banner",
+   "mime": "image/webp",
+   "bytes": 183782,
+   "width": 1200,
+   "height": 1200,
+   "sha256": "d335f9592ce3b6a11c498054864e1564add83ca930b2faa5546d592ccfcbfb10",
+   "referencedIn": [
+    "index.html",
+    "data.js"
+   ],
+   "dataUsages": [
+    "category rings banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/c/bangles-v.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 42860,
+   "width": 241,
+   "height": 500,
+   "sha256": "11b8d3f10ee578e08366aa6e01766736781090f39c7d487d74721c11c14f2e49",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/bangles.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 159720,
+   "width": 754,
+   "height": 788,
+   "sha256": "66bd336ecf7875a75f1cf6217a1aabe567497b0ae3ef345fe8e3ba05c9636a11",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/bracelet-v.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 6130,
+   "width": 57,
+   "height": 247,
+   "sha256": "5a1297ba23b40dba0ec28cc4ce5b73e16436415ea2f008a739e6604afc92058f",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/bracelet.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 56642,
+   "width": 773,
+   "height": 567,
+   "sha256": "3c6e11ac3681929ad97b071e961e509dbbca322a7525c1efb0bb814bbebd6314",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/dia-1.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 251160,
+   "width": 1344,
+   "height": 876,
+   "sha256": "152115a048999d930a22cc30ebe1f722a19105417540055adea72a8437ff71cb",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/c/dia-2.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 188140,
+   "width": 1200,
+   "height": 813,
+   "sha256": "e6be8f664ac06831e68e9b92a0cab14f18ddd9e47c798e0e6cbd546b3eee9071",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/c/dia-3.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 222846,
+   "width": 1200,
+   "height": 782,
+   "sha256": "4d088ef4fe1fe57d1eeab566a9a547dd438d7cf69fa9c1d998350d64ca202a17",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/dia-4.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 89176,
+   "width": 710,
+   "height": 462,
+   "sha256": "919123f951720720021e0fc4595719a887e7fa954cdf5c383f05c7873f69fbc3",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/dia-rays.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 30044,
+   "width": 766,
+   "height": 510,
+   "sha256": "40749ed4c240d1fb42c578bc3d464ce50bf3382f6ef8b3a5eaeabae4629ff11f",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/dia-scatter.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 454986,
+   "width": 1350,
+   "height": 959,
+   "sha256": "36ff603294bc25386eab3649d928ace5c1165aac170272bb21746ff93c518eef",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/c/earring.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 53546,
+   "width": 970,
+   "height": 965,
+   "sha256": "badada12198d84559986807a25246e71da13157d7b1d277f410a365f0ff36f55",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/earrings-pair.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 342334,
+   "width": 1400,
+   "height": 1079,
+   "sha256": "c67fbed45f61387304c562f18c49db5542ca07ce50f80178f2b0c6dec3a82fdf",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/necklace-blue.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 131986,
+   "width": 935,
+   "height": 842,
+   "sha256": "e6a67b8d5235126c88c7a8102feab51a6ca02c640b98c882149750f17a69d349",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/necklace-bridal.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 197564,
+   "width": 1400,
+   "height": 1114,
+   "sha256": "d31265336e2e5dd41bc08c60e2b73934b767ee80d0dfede78d7814685061ed64",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/c/necklace-emerald.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 208806,
+   "width": 1400,
+   "height": 1114,
+   "sha256": "cb4686a53fbead7026dbfbddc5c2cea71bc658748250239f15ee019d9363b899",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/necklace-sapphire.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 146738,
+   "width": 1000,
+   "height": 823,
+   "sha256": "c1d091a308b6ce2239e9927472f86dff17a30d5cf622a15da914814f5bfbf8cb",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/pendant.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 162024,
+   "width": 619,
+   "height": 1175,
+   "sha256": "b4d703d174c85176e0c8a37a8942f2b6ccc1624aa9e220b55ce5db0e66c0bc14",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/ring-cluster.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 128156,
+   "width": 976,
+   "height": 700,
+   "sha256": "c930bfc0be01102f1b5c860739167cb34cbb8986d29f41bc625b01d9fee7e415",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/c/ring-rose.webp",
+   "dir": "c",
+   "type": "cutout/decorative",
+   "mime": "image/webp",
+   "bytes": 120062,
+   "width": 931,
+   "height": 649,
+   "sha256": "c06d899c0dfcd6437213865ae03c72209437da047922eda9ec2aaf10cfc06d3c",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/img/icon-192.png",
+   "dir": "img",
+   "type": "favicon/app-icon",
+   "mime": "image/png",
+   "bytes": 19974,
+   "width": 192,
+   "height": 192,
+   "sha256": "ed05c62535ea9c873bb9837d65dbb78a646678eca9bd2c378e9d180331be22d8",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "cart.html",
+    "contact.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/img/icon-512.png",
+   "dir": "img",
+   "type": "favicon/app-icon",
+   "mime": "image/png",
+   "bytes": 88054,
+   "width": 512,
+   "height": 512,
+   "sha256": "0ab87d3e560cc0f02531abac798e6e9840d3c216cb2a9ddf641819ccc5a508b3",
+   "referencedIn": [],
+   "dataUsages": [],
+   "used": false
+  },
+  {
+   "path": "assets/img/logo-ink.png",
+   "dir": "img",
+   "type": "logo",
+   "mime": "image/png",
+   "bytes": 16840,
+   "width": 330,
+   "height": 83,
+   "sha256": "20ddf628403b48bdec51645465d56688f7b0b2f0382211b8c1913c5647324c17",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "cart.html",
+    "contact.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/img/logo-white.png",
+   "dir": "img",
+   "type": "logo",
+   "mime": "image/png",
+   "bytes": 36403,
+   "width": 330,
+   "height": 83,
+   "sha256": "9a45b8cccd5fb5f822df6e0753dfa67466ab3cd03badd45387047c49c3bfe823",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP1187-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 135798,
+   "width": 1300,
+   "height": 1113,
+   "sha256": "060ab9690b2f6885bf61a23e6cb9c62b2bb429ac8cc4b1106bc7b5702bd97a77",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP1187 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP1187-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 32978,
+   "width": 560,
+   "height": 479,
+   "sha256": "90541c27b734de2e73aa10af7957d24725fbd4762b247fa7cf3f10804a4c2ac9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP1187 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP1187-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 42732,
+   "width": 1300,
+   "height": 867,
+   "sha256": "05abfec3616e06f35697c8393407daac1824dda6f389523f5a0b27317c2e7102",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP1187 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP1187-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8786,
+   "width": 560,
+   "height": 373,
+   "sha256": "81f897752450166254bac47c09cf8dfa9b4333b80966d23304177da267ee2a51",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP1187 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP1190-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 115168,
+   "width": 1300,
+   "height": 1033,
+   "sha256": "6ec9adcf4b409400848ee64c2df6a3b601510426a5b3039ef6c669183643fca2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP1190 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP1190-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 27848,
+   "width": 560,
+   "height": 445,
+   "sha256": "63b40ff30e388349b8fb1204aac65c4d601d0b9edd250874a3d844fdaf400c06",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP1190 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP2041-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 20722,
+   "width": 756,
+   "height": 618,
+   "sha256": "0c4d8b77231bc063cc4f2c8335948fd1af16bc24729158bb8d7584d95c24a074",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP2041 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/18NP2041-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 11630,
+   "width": 560,
+   "height": 458,
+   "sha256": "7c76e2faa50dbb0ec13bbdf4d32e8c5d92eb271aadbc09e6b0bb5f30aa3a228e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 18NP2041 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/22NP3276-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 39788,
+   "width": 1300,
+   "height": 867,
+   "sha256": "cb1e494a43753eac723b17f7414163dbc64153283911fb1854aee62fcf39aed7",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 22NP3276 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/22NP3276-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8890,
+   "width": 560,
+   "height": 373,
+   "sha256": "440bf92b4d1f8e5b40f091e9c1e5622998fcebdd0130cf5e2733c9016a1e5f83",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 22NP3276 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/22NP3276-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 73686,
+   "width": 1300,
+   "height": 1104,
+   "sha256": "c7b8f3f43d3f63a4dd7240d28529586ba24b3d6200482d176e7166a00d7d44f7",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 22NP3276 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/22NP3276-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 15354,
+   "width": 560,
+   "height": 476,
+   "sha256": "18523500185c78dd2ca2d451f3cf0739f485be7531b59648ed1be38b352fc3d9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product 22NP3276 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 139872,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "17642bb6fc786884b78cf94f7e5186d0c0aa87d13416c0493a54c69d51ca5847",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 26112,
+   "width": 560,
+   "height": 560,
+   "sha256": "e5ba63cdb9fd6dbc3c707b55536e79b668daf40f704e361dd07ae33608290e09",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-BG01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 92922,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2e7d89fc797c1ee941f3afeaa8797986bc48d3df9c7d44a06e9a059d0993e2ac",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19928,
+   "width": 560,
+   "height": 560,
+   "sha256": "84e4c1fb6a8e7a3a38e383df1fe4da8bf6c17f8d81fe0b7eeae130a214e8469d",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-BG02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 114992,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5ffa65ca3c5e8e21feb901804b823ff487cf2cdb0a18cdfb10e2da07cfac16f3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 25412,
+   "width": 560,
+   "height": 560,
+   "sha256": "3c132f6d5de1bab90262f91791ddac0921cd60be3ec0abe691cb34f37ca7e1f8",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 209128,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5b4c7fe1bb33ce4a56908b2a28c5ea46d420d3c50578af8b7c89bba4e2929674",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 40468,
+   "width": 560,
+   "height": 560,
+   "sha256": "daeddae547fa06adc507914540bc209290fbd3ce5522ec17280f00eaaa74a925",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 184098,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9765fd2cc3cf0c420814c302ca4082f5a6f10447642122710d72ac65cce9d9a0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG05 image #1",
+    "category bangles thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 39256,
+   "width": 560,
+   "height": 560,
+   "sha256": "eed79eee47144a9e575cd263c5ce7338719be3f8ce9452205cd44aa4aca8f234",
+   "referencedIn": [
+    "index.html",
+    "search.html"
+   ],
+   "dataUsages": [
+    "product BD-BG05 image #1",
+    "category bangles thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 112608,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b90551cec8cadad331f42b843d370d842e496494325809a999ada84efba2b4fb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BG06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20548,
+   "width": 560,
+   "height": 560,
+   "sha256": "b979ba635bad4f7c4cc9c1616b4c471aca1daff907139268b0d4cb014bbd022e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BG06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 120834,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "818eec2f78f3b057a336ef7fcb8fac0a53d6b0e36706202f3cbf383dc361925d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 29822,
+   "width": 560,
+   "height": 840,
+   "sha256": "9efec2a6bacdfd8c511878f1252116421c4761ac89435156b2b3c11f7d8f15ab",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-BR01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 97608,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "0287a99d3a8ef18f462d37911ad83548f25c0e04f0297be6c9f05126236ec47e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR02 image #1",
+    "category bracelets thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 24162,
+   "width": 560,
+   "height": 840,
+   "sha256": "e7f76928787442ca9e4f37529f0121d9a745c10ca99a068329c79fd6ef511dea",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-BR02 image #1",
+    "category bracelets thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 103314,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "35148c81c243ce750fdcccd6b938246cf3352f304c461f55d3132c12600765f5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 24778,
+   "width": 560,
+   "height": 840,
+   "sha256": "ee961880636c5c9448631a4d011ead5a061f9a282e8be8a0e29f9df020c29bde",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 81956,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "8dbd8457fe8dae6c6e3357a26317c3b525eda3aa4bf9838d237a52fbf0abc9b9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20000,
+   "width": 560,
+   "height": 840,
+   "sha256": "afe49ae9160dbbe3614610261686462f1a60e4e9b5b1a2c9afd558ad599851e7",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 103270,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "1cf1634755913a513ec2bb51e302e7432b24d9cf89400afdb2aa075058eddf9d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 23768,
+   "width": 560,
+   "height": 840,
+   "sha256": "0833115d854502fc7f661176818bd98d2e791299c4f2c53af8750f8c23a1e901",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 297666,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "1ae7ec4a94802258e30963f722e4b67caad13cd37329200f3749e114b4f6aca9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 35206,
+   "width": 560,
+   "height": 840,
+   "sha256": "596c2e08ee5a075224fae538a04d008c22d5db12a1d34695b747086f64ab4a5a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 258078,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "aff0319248c1f0ae83c4df857194bb3ae0fc84157fa9f4c47496387c5c4999eb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 31210,
+   "width": 560,
+   "height": 840,
+   "sha256": "270f0c193b925d05233ba3072375cac90a081da127b24013f71465b1b03554f6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 233868,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "dae3d384410eab57f7acadf5718e44bdac0c1043c0c9fb7f8607bd30ffb53eeb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-BR08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 26288,
+   "width": 560,
+   "height": 840,
+   "sha256": "8e701b8f09d415c7620d354fd199cac4f027424b0d68ad49912482b79c54ed66",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-BR08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 207884,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "e744714afc18f1be7012e73e42551e3394b97679d806fad90bcaeea190dde6cb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 33782,
+   "width": 560,
+   "height": 560,
+   "sha256": "af99b0e16b78fc8dd17eb1d7f2b8d90e9abd299e4d995e26541c54962e657c3a",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-E01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E01-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 58440,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5510392143857f06b533222727159d56be4be716967350be08c1f25f13301a6e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E01-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9826,
+   "width": 560,
+   "height": 560,
+   "sha256": "4666b4f3fee670996599114179426085ea31a0cda74c7cda2da7f0d1bd993159",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 179982,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2feb09136518edc8caff7de9a0aac103dbdafd881ea1d10e47f763b32a5f02f4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28844,
+   "width": 560,
+   "height": 560,
+   "sha256": "0bf46a5f600596dcebd34dcc78d0f733a0e98de24c56e8da8f14a86e64dbe069",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-E02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E02-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 41374,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "55e12bbe2b1b3afb7652173f94eb5fc136bfa18f60fb7302e0057e2fb66501c0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E02-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7868,
+   "width": 560,
+   "height": 560,
+   "sha256": "5bef07a09c3a0f7c8915c7e69981e492ab22fec79d035cccb3a68c01b2d4d581",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 204474,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "4df33876d0daaa8a2d8a8da40ff2980841ff34985b8466b2a2522f9580a81915",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 31546,
+   "width": 560,
+   "height": 560,
+   "sha256": "b8d25413e0f91999e08246f22d6d711377f23969bbcc87096c9e2965cef3edae",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E03-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 47500,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "f5c8ccfe248de71c806e3c8f0a7e39127c5bfceb33fbd2a47943d6962d7e282f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E03-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7864,
+   "width": 560,
+   "height": 560,
+   "sha256": "6faaeabfe1b585ad08e20aa651f8788157f31fe05d2065f85ce4aa07f82e8d6d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 144816,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d19f18008e9837f16a54bf430ab443f7e5dd28a41349c9c9e2fb3960ebf37afd",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E04 image #1",
+    "category earrings thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 29762,
+   "width": 560,
+   "height": 560,
+   "sha256": "20051a18c2298cc087d694e6db49ec19fb13709c3b9daf16791ed8a1a840a85b",
+   "referencedIn": [
+    "index.html",
+    "search.html"
+   ],
+   "dataUsages": [
+    "product BD-E04 image #1",
+    "category earrings thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E04-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 66712,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "091204f486958e033d97d6136a1a063106cdcbe25f0d24b8c05a44e79ba10309",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E04-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10666,
+   "width": 560,
+   "height": 560,
+   "sha256": "790fce18464d2ae436437565198e3539e23069a7f8fede92a1d75828d6e37261",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 158048,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "17a9163cc0ba8519c47d8e94ef933cadcdd2d5b1f8c3a86f37c1cc895ead17eb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 22892,
+   "width": 560,
+   "height": 560,
+   "sha256": "7a7d89f68c5ac35f2ccdf532dfb1a686ac91e9cc0333badf7aeb79e4c838a36a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E05-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 69084,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "f69b20851d1cac29a5d00c47919bbf7cf746ac94258e4e08056c7c17ffcea659",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E05-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10926,
+   "width": 560,
+   "height": 560,
+   "sha256": "6691068562d8446dab964d18a5ca83cdd4f95526cf3c57b4c60e7a3b3ac4864d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 144314,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a0bcf55a24c6ea5a7f9bfcd46af7249fece9527dd0ed5b33af79546162865367",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18734,
+   "width": 560,
+   "height": 560,
+   "sha256": "e17e8dba310d4a931457e531f6aa2ac9aa73b5c54c75256e5baf4244a6353928",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E06-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 46122,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "96c92ece700e06e86ad9136477fb56659574ab69ba5dfe9d3af526076cff7aea",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E06-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7438,
+   "width": 560,
+   "height": 560,
+   "sha256": "0a6c0ad50c1423e362fb1f175bf05f790ad83e165e741ff56beb161317584414",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 220584,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "ae12bafbb69398c32af2bb96149502510c286ae2c146ad9560336f6b340a4b58",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 34734,
+   "width": 560,
+   "height": 560,
+   "sha256": "1c22c09e2d3f4687fc9b3e766ab2e100ef24b3bd0d9849e65d6a3d3a1b6a7ba3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E07-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49136,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d6ca7999cb2a54129ddcf1de9b3eb9d18190d7675710c091ec0b165a98ad2bbc",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E07-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7772,
+   "width": 560,
+   "height": 560,
+   "sha256": "a247a6657439277407957a912e50d7f94d6b5b381774b9e72b68e871904bd183",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 186086,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c6201e85c812b3328cac329b4c7a33287ee1dbec395a5ff638c6fc58a80d0cfb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28092,
+   "width": 560,
+   "height": 560,
+   "sha256": "62255e987e52e94c7db85d5f97d7ed7dc2e2fffcbad2586c14769987728cf509",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E08-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 186086,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c6201e85c812b3328cac329b4c7a33287ee1dbec395a5ff638c6fc58a80d0cfb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E08 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E08-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28092,
+   "width": 560,
+   "height": 560,
+   "sha256": "62255e987e52e94c7db85d5f97d7ed7dc2e2fffcbad2586c14769987728cf509",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E08 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E09-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 204048,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5dcea6f3a761e19a1ddd0eff5313554b6dc1948d991734ca7d072f3aea43da3d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E09-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28970,
+   "width": 560,
+   "height": 560,
+   "sha256": "184f5fbfe269100494c67c2eee1b4507309b1a5085713b099e98e3338e1b2c02",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E09-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 42714,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "811f7e9e009f84d11ae51244747af5506b5156befd918c773473252a09d7a577",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E09 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E09-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6844,
+   "width": 560,
+   "height": 560,
+   "sha256": "929e5431b873f4e6c2cf3e47ad213964e044b55007cac98a17e0c3ef2a12bb67",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E09 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E10-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 177086,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5dac8927a308b61340a53b67b503d0f2ec9deebd3b2b927e0f63d5bba6c2a139",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E10-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28090,
+   "width": 560,
+   "height": 560,
+   "sha256": "8d7a68d574ba795140583c6eb749f7bc4073fef287fcd91fe1260018862536cb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E10-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 44186,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "fe6da14875f2de60757eb094aed13386cc083f8c1abf1b6b4788178e15be49ea",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E10 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E10-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7672,
+   "width": 560,
+   "height": 560,
+   "sha256": "27d807783d1fb2927d110ae184d3fff14c44ef0aac6814789b30190a160c905d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E10 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E11-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 137974,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "cf7ff778bb7d42ec38f116dec5cb765f11ba0bce4b053e70006dc4d6afe0e513",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E11-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 17016,
+   "width": 560,
+   "height": 560,
+   "sha256": "fae912e3289071b3e7659620b6735d7f0624235f4c35d47217a30c0ea7a8569e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E11-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 53706,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "1a5bf864901521103788e137cfe4bb3e4f0816abbb262ab30c5dec3620136584",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E11 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E11-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7618,
+   "width": 560,
+   "height": 560,
+   "sha256": "1075aded4acbcd43f35a595ef8c8cf663451cf27f68064a8d5eaeb6466669434",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E11 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E12-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 204566,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "0741b5d435c57df946f1f77be1497af9d3575397ee54558aaf3031b5890c7e7d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E12 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E12-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28824,
+   "width": 560,
+   "height": 560,
+   "sha256": "2988704497e925957ef39f7add68196502fb29878884c2abcb7739a23a588438",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E12 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E12-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 38560,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "93e0a24a42bc7a69d5cfc47f4fb5e5ae3fb6318c0aee64c1d34244a1bdee27fc",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E12 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E12-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6314,
+   "width": 560,
+   "height": 560,
+   "sha256": "5ba1e6ab24e9361d431d899e3b114b8e89782e8a6cced0e2ff2059ded3ed8833",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E12 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E13-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 143520,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "01184dc67f4471c25a0450913f1443a51ba8059a64df3988d7acf87c99837175",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E13 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E13-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18570,
+   "width": 560,
+   "height": 560,
+   "sha256": "003a9e43b8680bbf756b147213d89fd1118f4a4841a42a61e117a16203f02b66",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E13 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E13-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49586,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "eeacc5f4ddca4d3e1c204230d812331903681b5de6e78388ac0b955f5ef4a92e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E13 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E13-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7930,
+   "width": 560,
+   "height": 560,
+   "sha256": "748ddf6fdd2ae01617ccb2f2a4b6501eeaeb1f39ef00194141f5f767e4b60a5a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E13 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E14-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 200678,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "3500328c666996d5420e5dceaa38a80a00f597c4a59bc34ceeb5bc09787ed434",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E14 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E14-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 31052,
+   "width": 560,
+   "height": 560,
+   "sha256": "4e57fd2134a3bd0db347c6e7aeb03a131b7fb1257d2f19fd2727de000afde4f6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E14 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E14-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 51146,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "46779c526a3dd2a390f6477122db75d166e2dc85e8bb2d4dd9039c2b308a29f0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E14 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E14-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8508,
+   "width": 560,
+   "height": 560,
+   "sha256": "30ca9ffb952a093371f0605e17e13d8dbee1b52ac9e44b18f742fac29cbd358d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E14 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E15-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 177488,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2f28e7b18c918f3261c998c9c4e833a183c2bc388ab17baee70fc0d9075226c6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E15 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E15-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 25586,
+   "width": 560,
+   "height": 560,
+   "sha256": "896280d4ed083337647bb89951ee792c2bae92596c6a8b52310bd394beb841a5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E15 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E15-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 54236,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "70624950b409e6505fec76399d064675eaa0c03cbb5ff3f8285675762926f1c2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E15 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E15-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7298,
+   "width": 560,
+   "height": 560,
+   "sha256": "ecd0137c13fe1cb4eda7be9bd063b951270c53214e038c4732bebd7adcfecc42",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E15 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E16-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 183388,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d8a39a9ac1faec2cae78d01e023abb42a6635e59fe3a90a8617d3a91626a0ce5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E16 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E16-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 30188,
+   "width": 560,
+   "height": 560,
+   "sha256": "899e1de763ab0f5f9128ad2487ac480a9459c28c9d484538b9f0733ba8283f66",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E16 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E16-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 56518,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "e4fb196fe5850c60273a1b9466c61a0fe739fafa0400d11ff7212ad93f84ff67",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E16 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E16-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8854,
+   "width": 560,
+   "height": 560,
+   "sha256": "0387b8a0ace88d95db9baa44a457018a75a43e58a9d518944749181755c01fb7",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E16 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E17-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 170338,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d42ebd8badf7b38f1dd121d4a70ee07357eef29a20d0ad62b83f4350cee9e5fd",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E17 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E17-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 22660,
+   "width": 560,
+   "height": 560,
+   "sha256": "4e59f86b944db359d672522a3af1ca0705556c6ff11b06f8ec76dcc591400a63",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E17 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E17-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 67782,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "eeefb386dc004ec9c883085e043dddd4f65a4b1e57185683a7160775f1e0dcaa",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E17 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E17-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9076,
+   "width": 560,
+   "height": 560,
+   "sha256": "bf05feedce52c6f4182dbd2f17e1f986444449e908a45978f5f973693da8af23",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E17 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E18-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 180550,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a93bcd2b520b2272ddc98e2c7cfb8ed95630275510cc94838ec475ef9caa9904",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E18 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E18-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 27900,
+   "width": 560,
+   "height": 560,
+   "sha256": "7a6a159fc4dce2c2c4dbe2e20ae9c8e9971a64ae0669778aca6158bee2a8b581",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E18 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E18-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 55150,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9b5eeb179511b0a7e100ef3f258036f495cc6164244e3c0e02d7972ee103786a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E18 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E18-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9230,
+   "width": 560,
+   "height": 560,
+   "sha256": "a6fd54fa6021fd6b4a5b56a3536751234210c34fd6eab7c3da94fc366b9f7eee",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E18 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E19-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 169230,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "4a40f2f0b7d3c8f7b6e261739fcd036a7a5d8281656d0d1414387f03a51172e9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E19 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E19-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 25546,
+   "width": 560,
+   "height": 560,
+   "sha256": "7f28d0e05b33bad33413935de99115ca6e78824da62ab4618ffb5958d8d35998",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E19 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E19-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 67978,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "da75fb365ce1133c47de2a5acc38cb7918de01134c4f1ca8484e8d931d1db64d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E19 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E19-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10326,
+   "width": 560,
+   "height": 560,
+   "sha256": "652a34600ee61186ae877c90c6ef9a71781a0d90229dade682512222a479a315",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E19 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E20-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 152290,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "99358bf8fddc7be9d10d4265371a6d40cc7ca279c5c2b2912bd3b99d3bc21a52",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E20 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E20-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 21626,
+   "width": 560,
+   "height": 560,
+   "sha256": "2330a8d27ddbace564c49c634baea3578d3d3cdc1892c387e30a0920db94d2e5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E20 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E20-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 63766,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c98889d0c355eecccac662581d58de18db4d30d18c811796f49745c703a1b2e2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E20 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E20-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9158,
+   "width": 560,
+   "height": 560,
+   "sha256": "d86deb793ef84d565006c63cb624788584955b51839861ec629049d7747f05d0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E20 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E21-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 165196,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5d1c993e148fdc142403d3920ca0e757a3eb92c1500dfbe95216f27c8e249cb3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E21 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E21-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 23094,
+   "width": 560,
+   "height": 560,
+   "sha256": "a4c14a02781d07bb5aca484e3849e1d6e1cbb90dcd2f86d5ddfec22173886eaa",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E21 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E21-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 51780,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "4d67d2ffe7dc6c8dc7f0cb02b5c4ad64f79d38bc4a58db21a943803a7b3cb697",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E21 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E21-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7704,
+   "width": 560,
+   "height": 560,
+   "sha256": "70190f21e99a614bebe56980c71e57e689cce6c88730353c6e3d9c29454aaf5c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E21 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E22-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 167820,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b59f8fc55e5d91fcaea8bc9b97c0959350f0094a49c67a1f5453a7b85be91ff1",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E22 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E22-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 25672,
+   "width": 560,
+   "height": 560,
+   "sha256": "c18b2ba320703e87ac8d97d653c81cbee9c5ee933a679411519f2b9ee1e8b100",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E22 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E22-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 60994,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b5fbd3457db1d89a22a1440fc4f3d9c83896172546d4af2acd7490ac400fdf36",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E22 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E22-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9840,
+   "width": 560,
+   "height": 560,
+   "sha256": "df29f70af9ede01ca5828e072222c31b791e1876cb1e2b4faff0b7885f15f4bf",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E22 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E23-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 182720,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "26bc605bfb500ed97a1cf50bdebd29e51e77dd2d9779da3545c5710c722b067d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E23 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E23-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 22926,
+   "width": 560,
+   "height": 560,
+   "sha256": "6888f225773de0236f2f66414d0236201f395d6de134f77473c2c6382c5bfd32",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E23 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E23-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 61982,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9028b52749b19475a774d15cb41b3a3794c59ebf8f56c942df1777ee7e30ad53",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E23 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E23-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8478,
+   "width": 560,
+   "height": 560,
+   "sha256": "708fcb2bbd40f307ac1e77f9d4027bb9db80508631cbcd7f346d8783ecaa36cd",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E23 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E24-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 214032,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "49b1321c0b60ba3507daa0a771b4ffeb547fea4060db16f6f3fc1bc08151c003",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E24 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E24-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 30160,
+   "width": 560,
+   "height": 560,
+   "sha256": "4c5c0c8237c96f9c431803a1e9d8bb843bb44614bea06b7e889c07f4e4afc862",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E24 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E24-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 46590,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "1a4e738dc1d0f729efed22108612dbd1bc23bcf3c7b94f9322ff347c96b5c5f6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E24 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E24-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7234,
+   "width": 560,
+   "height": 560,
+   "sha256": "7cacd1c482d07237bf4d9a9e24b7d72c1a40c85ae9e48462287afbf5a6f9b22a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E24 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E25-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 166044,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "edb02563f10e859253d245393bf58be9a9b3dc4e6f32dbdcd160728ed4715a26",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E25 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E25-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 23790,
+   "width": 560,
+   "height": 560,
+   "sha256": "43ed54b49666541628e9388c9ca2434395626ba55b6752967af3cb5deb6b1cf7",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E25 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E25-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49214,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "108cc7822f7a191d756a15146e4c03ef27230612947a64c0e4b252c62018941d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E25 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E25-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7274,
+   "width": 560,
+   "height": 560,
+   "sha256": "b0504c32e9be57543636662fe86e2329f864e92c8f9bb26305c0fc409089114f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E25 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E26-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 214760,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9e40b53995ebf74d959e33a3bc6d25895fdce9915cb9fc20bbd99cf4da3c1d94",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E26 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E26-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 30250,
+   "width": 560,
+   "height": 560,
+   "sha256": "5c76f6710be148f5245ab9230926b0270483b0c064ec136a56cd5338b60b35f4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E26 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E26-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 57030,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a089e93b8ed4ea9b8022d32b3b8d6a421369171feecd4a2c9373fc98fd695c94",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E26 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E26-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7642,
+   "width": 560,
+   "height": 560,
+   "sha256": "4776d591ad150d8c9909e9b5ae38bff9a0a061bf4c9fb9b6643e69887841b308",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E26 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E27-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 131610,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d7a0b3d24ebfa2ac02c852ae88cc66af225d2e2505997f4f63c793bd0c2af1c0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E27 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E27-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19774,
+   "width": 560,
+   "height": 560,
+   "sha256": "4ef5103d2d81df6bf4d5bf04506b74ed751fa85bdff501aed2801b3fa38a5bc1",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E27 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E27-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 46866,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2f51c7dcdf0b34bff8f46346f1ab26a716bf134dad8d49e65dc7f524fa0060fb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E27 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E27-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6888,
+   "width": 560,
+   "height": 560,
+   "sha256": "7ca67160a2c0fb7caa357a6deedd1db9b12099746c84435493119a8d183bc06d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E27 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E28-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 118414,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "6e628b50d4b905efc387ef191c24dd85b794c4bd67f059167dece66a05d4881c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E28 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E28-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19234,
+   "width": 560,
+   "height": 560,
+   "sha256": "f62989de3113f8deb9c05636caf53d22cc788733dd5197d0a8025782c5ae5e47",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E28 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E28-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 47460,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "3f751bac4f0060cb99c75774cd88e10de263dd878836cf8665aeaddd40b9c7f3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E28 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E28-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6808,
+   "width": 560,
+   "height": 560,
+   "sha256": "b5f55e59f1e7df93a9e995315aaba884b41497de27f40ece27883847b2d4dd2f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E28 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E29-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 212164,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b3c63634ea4fa095825222a272b24f48d57a9ad34ec2efa7ead8b29f563e0204",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E29 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E29-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 32224,
+   "width": 560,
+   "height": 560,
+   "sha256": "16d73434c4bf7b1f682f5a0b22c414b8141e8cf2e253059d1c8e2db05d4eb459",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E29 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E29-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49526,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "f63d4936e707286d74e928edfa4ce043d97d8c229e371428cdd4a35556665c50",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E29 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E29-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7100,
+   "width": 560,
+   "height": 560,
+   "sha256": "0a8ea3e40e2833416f0541e26f84324d68676e9bbbc618ec0a621537eeb3bfc9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E29 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E30-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 144416,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "33178248ceaa34895b3ef8d8fa78188401f35436c9cda73ee1a5bd6ac4f78026",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E30 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E30-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20646,
+   "width": 560,
+   "height": 560,
+   "sha256": "d0ceb9d2c38b263bf89d28ebe43c0ab509cea749a60e52c6ef606a7f6c21f8bc",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E30 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E30-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 42848,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "32f3532ba78da6505f24c825c05bb60c4e5d153a5ba150c5e932558f9d41deb4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E30 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-E30-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6456,
+   "width": 560,
+   "height": 560,
+   "sha256": "fa10108c44f2c2d78c82bfff95cf2349e7840e0bca37ec846a4beaeb5ef13857",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-E30 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 47186,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "009cead5f79443ba5ee0997ae6f1efcf093fb6536ce61d7aed3b360e0529b867",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10774,
+   "width": 560,
+   "height": 560,
+   "sha256": "1fbbd5701a5dcc58a10dc09e782f1186d1fa348f190d6c7dd1f5168e8953d7ac",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-J01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J01-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 44382,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "86d88b55d2c3a3c5ab31cc7ba64eef49cb07f1a44aa89a4a365124a1d7cf5006",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J01-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9036,
+   "width": 560,
+   "height": 560,
+   "sha256": "18413d02c490e81de4c64141dc13bd10ebb4030cede5de0bf96378372cdcc39c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 60760,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a4ce2c758d10011139d693be3e2598f520504da8326dce3cfc8009964c1a1a3e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J02 image #1",
+    "category jhumkas thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 13378,
+   "width": 560,
+   "height": 560,
+   "sha256": "610751704e9ea1221c3f2257e220e23a6d2e6b6331fdde6fdb9295fb9b66d752",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-J02 image #1",
+    "category jhumkas thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J02-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 47576,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9a3b2076fd307cae6eeaabeb7a8cd1d0ab3acc3e1ba398d475c49d7e513a300f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J02-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10530,
+   "width": 560,
+   "height": 560,
+   "sha256": "3755a47d0aafba43bcd202090f4400063e9305e7b0270221e63d5b9ec87b7508",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 65570,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "8ab88b3f9fde38b3192f0e676ae628cf49edac20b70d5a256b57dc7908e8e068",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 14898,
+   "width": 560,
+   "height": 560,
+   "sha256": "00b28b663fbbe2163285d093a8906bee2c21084845eb2fa6d9b4dcfe770ca04e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J03-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 47100,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "ea07d965fff1df4094121e7eaaada82c67a59279f6cbb172c47e92dac7ae9bab",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J03-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10432,
+   "width": 560,
+   "height": 560,
+   "sha256": "b34fd3b2e8c40381d4f280f0e30fcac22cb35e59110173b4581731dd6fd4530c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 61606,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5f22661b282701cc411e7b5399d61a6c11f22b9fda49ee808f25be58605a5399",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J04 image #1",
+    "category jhumkas banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 14278,
+   "width": 560,
+   "height": 560,
+   "sha256": "19c0773a61f6869d0f50e8ce36eea8eaca20f4150b3e7b48a19a39271b890c01",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J04 image #1",
+    "category jhumkas banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J04-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 37454,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9c1211ed16f59acf127d5a3a26ef13e241981a9b0b66dc5597ffae2919d697d8",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J04-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8722,
+   "width": 560,
+   "height": 560,
+   "sha256": "e5b8581b779c0226a9d2c612d4eee49c56c93c2bda3423ff55e6bac79d79c1a6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 62956,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "16ebc680f0a820df846001679ddab5ccd49a1b70bcbd7de285853f7d99f2e7aa",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 13924,
+   "width": 560,
+   "height": 560,
+   "sha256": "580eeca1611c178dfc4da453456d1c9ced0fce1ac741ec205922c9fcb4903aa3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J05-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 45946,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "07b8c6faffee39068dc748df951a7846eef10f632bc3be70a30fd7d6662f42fa",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J05-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10266,
+   "width": 560,
+   "height": 560,
+   "sha256": "56184c22a2fd8f4f3ef518c84a6ef48c4811b1b6cf037446269234ca134bd849",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 56210,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "8ac3a2f2deacf37d681ef20ef2079ec7fe7d8840ee129965741a0b704ed9b14c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 12584,
+   "width": 560,
+   "height": 560,
+   "sha256": "5ef982b5460fd3fb11782dd5b3fc2e011b27b78ce8bafca3bb3ea929db929303",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J06-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 35276,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b81591b7e3a833eec7b3cf00ae5f3bd8c7c65560dcb0226a740f994a494a3ba0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J06-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8308,
+   "width": 560,
+   "height": 560,
+   "sha256": "4f59d817bb63e72590461be1e350cd13abfa8d0e5e1f317ac6548e5a0fa0721d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 62308,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a573b12be88b589f4137b25cba35f01a662df9a37e6afbb6949503dae8c24875",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 13862,
+   "width": 560,
+   "height": 560,
+   "sha256": "52f5f1dbac60ae9a77a514afd3ba63bde5be194a079569b6b73c71c880a4bb24",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J07-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 35066,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "996fe28b2859c16ab296b22779a7daf8214d385ed4655873f332f15ea4ab6d4a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J07-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7876,
+   "width": 560,
+   "height": 560,
+   "sha256": "641d67449f0b5edabde823d69c881277dbabb8998f92bcf2c6c742471f7bf900",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 55862,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c01400bd65a19ef6976df3652e0bd1d9e75e14cd518cbfdc492750349bd05ce9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 12430,
+   "width": 560,
+   "height": 560,
+   "sha256": "b589f935f28e9cac2a07598856601fa5ad5123d7c286963687ff51321129d041",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J08-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 35842,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "020a794437d5432bf2f44ea62d371c2d873dbd686728a83a1478e4a09df26f3e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J08 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J08-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8264,
+   "width": 560,
+   "height": 560,
+   "sha256": "1ba867045af08f28c61ba66e5af23855bfb27961641999b4700fda4c8c508be8",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J08 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J09-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 59206,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "fed870fbaa7df09800d5cade5b849121803628e344f2ad3464ee6e04daa1478c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J09-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 13504,
+   "width": 560,
+   "height": 560,
+   "sha256": "cec95090bf784283439a0bf09a69734fa6fe3551a982c1f0e7841c8cfb49ed97",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J09-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 37726,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "45e98d5ee3584b60422b16c5e2b795055eb5c1e24e934e72b95a4aebce69c4a8",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J09 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J09-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8616,
+   "width": 560,
+   "height": 560,
+   "sha256": "1aeea1966e3b2f72972142c918474bce41d93067e1be0c7633aabeae740869ed",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J09 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J10-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 66936,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "be8d6eb260e527a644808322f52f74a70ac4c2db278602ecb02c40ee9a751cf4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J10-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 15874,
+   "width": 560,
+   "height": 560,
+   "sha256": "f4a26147dad9b4894c00bcef5c93bbd385ba5e4c09d78f545996b2136924da8e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J10-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 38304,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "fbbf373cc140eeba94a05fade551b616ed7810a24f336f0ad889c06303234faa",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J10 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-J10-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9008,
+   "width": 560,
+   "height": 560,
+   "sha256": "ad9117df76a8617f2b592efb864c35fd3d7cefb1bd19bc088384288f9e410521",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-J10 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 414154,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "3827129d370abf002aa4c7b973039225ac2834969e059712af589f5d1bf01693",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 69992,
+   "width": 560,
+   "height": 840,
+   "sha256": "ae6dc2a28185e495ac28873beb99f20e5adb0b92dbffb5d50e46eff747a87039",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-N01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N01-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 59446,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "d75e8d6fd9af414676058fb36a22c9c33446c17f238f57581282e5e0fde3c1ad",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N01-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8974,
+   "width": 560,
+   "height": 840,
+   "sha256": "7c933e2b38560628786a392586b0f32575b1d85a420fe9cdf3520dcd8960bd95",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 355672,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "2c912a73f4693b4a24bed4ca9eada96a06379d7e53643b47208bc4c1b1d28353",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 44676,
+   "width": 560,
+   "height": 840,
+   "sha256": "ff67ba301829e45da3e0a187973012e4cec2b7033e35ac59f3f31b3df6e1ed4b",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-N02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N02-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 67202,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "de88a22f2da9a1b3cc4d1ca7657d9cd954c6f58b70981202c55b547ddd8a3d4d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N02-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10588,
+   "width": 560,
+   "height": 840,
+   "sha256": "5e2e62afff00be1044aa8e02695b4aaae22ad74b67946ca96d761edaf66e0b91",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 352482,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "0a931069727746e5b4bbda48e8fda4ba06a290f2601ff368aafd1bf46a901aed",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 60080,
+   "width": 560,
+   "height": 840,
+   "sha256": "505611109e7f5480bb405b2cdb0c28354164eec93f983e98db025a109066fd0c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N03-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 52306,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "760dd4fffa8f511ad4a56a1617ea21e9c930c2e2032dfe9d1bbf48300b1b966f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N03-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10694,
+   "width": 560,
+   "height": 840,
+   "sha256": "58ea0bdd36759980b4a51de13a38a59f530e854a66c3effef76bd982e563fadd",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 342196,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "ddc3f3e2c4353ef93289735832d79cbe65c9d5ea487492148b04b06bd0ec0033",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 38148,
+   "width": 560,
+   "height": 840,
+   "sha256": "69983f7331ccb8bb8b85b6d4e866a9c1886f3a448e620d7c0cc6d4d421713c3b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N04-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49820,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "7abcc5432c7b37c509ae4aac13309cfc56c779a405c6f9fafe60b31a2b780086",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N04-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9154,
+   "width": 560,
+   "height": 840,
+   "sha256": "70f18426a92653c08c88a151f567debdf9c0a1e8ab5b4a77f03017f6c56494a3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 351450,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "82e923dad20e1733083cc3d06843eb8d0aa8f63bf4199981b489bfa20545b2bb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 40468,
+   "width": 560,
+   "height": 840,
+   "sha256": "f3ad2525011cd27ac55e180a6a188c0760736ca9bf87d1b2e9fd45be5b3084cb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N05-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 92182,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "fb9fa25bcd24a2a7b6c766a50cffecd50be9eb76bbd342eb7c965063d2a97140",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N05-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9942,
+   "width": 560,
+   "height": 840,
+   "sha256": "ea120528c748403addfbdb9b9517de2145e6341b5394b39ee0975713fce1a143",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 262410,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "ff1337444074aab3939089c902af551af4fc05ae753e253975ca2acb9ad1b054",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N06 image #1",
+    "category necklaces thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 37016,
+   "width": 560,
+   "height": 840,
+   "sha256": "4f5d9049e59f6e2297ed14ee5e659d883cfa74977e6c8fe535d45a5514e41ac0",
+   "referencedIn": [
+    "index.html",
+    "search.html"
+   ],
+   "dataUsages": [
+    "product BD-N06 image #1",
+    "category necklaces thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N06-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 56798,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "ad0a874879596d53f2cdc58bf2fdcd372f1aaffde9a8c2b41a04791167023ae2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N06-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10136,
+   "width": 560,
+   "height": 840,
+   "sha256": "d433e5978293b8b531bb0b3df329374c7ec50f1ff1b74671c7f6db990bdce566",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 422650,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "7ef91fb85ad3e3fea653499a7fb5726f515a1ff5e1fe0696d6ed413d25531cde",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 57424,
+   "width": 560,
+   "height": 840,
+   "sha256": "742c45b913e42c497b0f2846c6137011e33c91e469670408f9767c8820cc935b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N07-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 71578,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "b55d7e516b99612e25f1540e9765859e96da9d583d8ebd733050ebda506cba9a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N07-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10244,
+   "width": 560,
+   "height": 840,
+   "sha256": "585af9e9d732615ab858653f0fe9b1f16e80a01536c43161a812580a271fb49d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 59446,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "d75e8d6fd9af414676058fb36a22c9c33446c17f238f57581282e5e0fde3c1ad",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8974,
+   "width": 560,
+   "height": 840,
+   "sha256": "7c933e2b38560628786a392586b0f32575b1d85a420fe9cdf3520dcd8960bd95",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N09-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 76972,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "8e01afe9d9990bfdc151d20d6bb06915ceaa0a494fc413cb6e21110b7c6d39fb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N09-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9580,
+   "width": 560,
+   "height": 840,
+   "sha256": "4bfb15d5e706588fa428cb3e54183d53d7dbf1f3824a35e16507ad8042995a3c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N10-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 75394,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "84a629b770cc68ce0f9923895483972be05fc591524f6b083fde9596ac7a3c27",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N10-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10974,
+   "width": 560,
+   "height": 840,
+   "sha256": "c07a68cef1baf4da8ef3dcad6d476260d9de147d485befefabbd57b577ee34d5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N11-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 90510,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "c1e3da3661a153b62e90d5a9ae549aec2917e589f5662b9edf56bbaa8d203432",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N11-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10464,
+   "width": 560,
+   "height": 840,
+   "sha256": "d5e97454f12c35a17195f2d45568d9c680b1e67ac173bdc8f0277e415f91715a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N12-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 52232,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "d4bc4654c040017441f16bf0fa671cd55cedaad3ff83b8323b6126a86f766cb6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N12 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N12-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9598,
+   "width": 560,
+   "height": 840,
+   "sha256": "036f3dc55fc3f368abd973c0b7166e9eb2b20e68ca35fd68b4c87b754695f9bd",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N12 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N13-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 72768,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "959669f7db44879451ff45be0a40ef7d40053c7e4ef7eaedc1ea355953399376",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N13 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N13-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10196,
+   "width": 560,
+   "height": 840,
+   "sha256": "27fd26c469cb62c374e34b96c764443c3a84d3293a6c73ffe1acd9690fcbc0c3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N13 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N14-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 93404,
+   "width": 1300,
+   "height": 1950,
+   "sha256": "2d1a166d80a262a74a6270f3162c057ac22aa2843a994375f42520ac6c3bdd1c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N14 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-N14-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10356,
+   "width": 560,
+   "height": 840,
+   "sha256": "19546c5a83e233d23ebd10e4d88f3141a3467aac108cd133829ac4673b2cd915",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-N14 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 154322,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "57974b0c3116f5edc24f9861643cf65a398eaf314528d875328f4651b9bde575",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28974,
+   "width": 560,
+   "height": 560,
+   "sha256": "da436752ac0e6188b959cac8dfe2a5119f4e8b43c11937da190f053f7eafc48a",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-NP01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 222506,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "bf5190e86f3f179347ecbfc3350c3b6b540349677e3970c1ea9a6e671cf43ed8",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [
+    "product BD-NP02 image #1",
+    "category nosepins banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 33348,
+   "width": 560,
+   "height": 560,
+   "sha256": "dd28ba488ffd7011d023afad71d169967ae42ae3412a6051ea9c59a1e6193dd1",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-NP02 image #1",
+    "category nosepins banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 220260,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2ec2bf73ead25285c5db4c4a46ebe6120e1cf7b4e690b95ccfd2be9ac4aba807",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 34870,
+   "width": 560,
+   "height": 560,
+   "sha256": "78dfd8b806b0a4c863e706b647ebe3c747810aa38c165501ce9cf1e11d28d3c2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 104402,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "e5528062a08b9e6ff49d4cc3b4cfe37b3e449951158858e68a8a91dc81dd780d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP04 image #1",
+    "category nosepins thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20460,
+   "width": 560,
+   "height": 560,
+   "sha256": "3b08d34b77101e693c0cb88db000db2a3ea2882138f215f7be0dce0f83ddc0bb",
+   "referencedIn": [
+    "index.html",
+    "search.html"
+   ],
+   "dataUsages": [
+    "product BD-NP04 image #1",
+    "category nosepins thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 177816,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "e56dbee29cb6edb51d3a7a87f0c13c06f335a06221717b45cf8993cb7bc92ea9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 29286,
+   "width": 560,
+   "height": 560,
+   "sha256": "16ca8bc7709032dba91930c6ed073901aad8a146dffde211324b9340cfac2b0c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 165292,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "6858ff80acf7fbf88e29208da245f21abdb0f023006997cad244eaa30aa95fa2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 30164,
+   "width": 560,
+   "height": 560,
+   "sha256": "9716d869a9d0d03ed8008de7073aca62d3f581d08a49e732a7a4289886012701",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 197254,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "7f80817894544bf85bb706ed2822ab8ba8ea5d1924c8475ebb2f06343f809b29",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 29814,
+   "width": 560,
+   "height": 560,
+   "sha256": "71491e9bac66238b694edd3919fdff94499fbfe91897c7f9940efd7c06cb5a8b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 162854,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "57e847ef1949711bf09cd384aee46b75ccff4cf51dd8d4f2f21e99918344408b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 25512,
+   "width": 560,
+   "height": 560,
+   "sha256": "62a590c8ab59566dcbf431638f6ee26bebcd35c8441b5d31ac914cdf60a05a51",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP09-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 190346,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9fadcf0867b79efb6bcc571e9300dc63695db6cbbde216342f6dc8a2ff5372a2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-NP09-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 34888,
+   "width": 560,
+   "height": 560,
+   "sha256": "246b23fbefbd4ee19205f8a50d1499ca22ffc108d1380c357dd3837b8a2ec8db",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-NP09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 203216,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d5a86ded08cb3900e7853ab0ccfd187377684a5447c5e9299cfe37f7484ee507",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 40254,
+   "width": 560,
+   "height": 560,
+   "sha256": "9231e63a525db0c4cde1c88036b5552efadc136d3fc0b5d52ef0dc82c87813bd",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-P01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 239122,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "7bb1925e2835d1a85db27ecf55ed2aa44a8c43e4c78e0624c4a56b68ade8cfe3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 47002,
+   "width": 560,
+   "height": 560,
+   "sha256": "4d1d36a29a55173dc7e1e04d666f9a131600fe5856e289f7dc798eeeb10e8420",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-P02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 172612,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d36ccd9a0df856e98f230fa1c5ce2fcbcd30bf412d6c713b554bda422d7d8906",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 35966,
+   "width": 560,
+   "height": 560,
+   "sha256": "02a07935edf9b6f034a6e69eabbc6e361ba7905fcf3aef351daf885eee992835",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 175208,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "de2a97dcf14891b0df4fb9cc9cd2109408c9bdd3e3a87cddbef117a6e7ef483e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 35296,
+   "width": 560,
+   "height": 560,
+   "sha256": "1ce37b9e6ce7363adb3ca51a698221948d9225cce06b26e745fded4d2e5a7930",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 205466,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "69e24a9ee7d7aad2eb19705180478bb3769c87b0f741c16fbf3f1a082f421d06",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 38598,
+   "width": 560,
+   "height": 560,
+   "sha256": "67837f59e10d6fb5152455430490a868026a2bde4df873e48aef3cb571d67630",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 320044,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "d6ff76d96fee1ac234508c038cafdda7ab6c2f227212691b395ed19e202eced1",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [
+    "product BD-P06 image #1",
+    "category pendants banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 64636,
+   "width": 560,
+   "height": 560,
+   "sha256": "8a6186c611a477b40005c54a65d7c9692f602640bd700e561138425cd719c6b6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P06 image #1",
+    "category pendants banner (img)"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 282450,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c0bfa1c45486d8ea8035c7c3288b4f90b0814142980a37c8bd7943c107770be1",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 53702,
+   "width": 560,
+   "height": 560,
+   "sha256": "92e1361bdfebce126a1d1f6f7d7fb69993c7490897dfc9fa4ed5ecd9bf8cc5bb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P07 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 187076,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "403845cfa80901b1c7f728abe39bce0cb4948edf77be8b2336e2550c4e8e8661",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 36360,
+   "width": 560,
+   "height": 560,
+   "sha256": "8682c794c21f645e8bb9d9e8aac1b27520fbec8728ff366ae8cae3184c604fed",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P09-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 355968,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "0cbb1ee2ecd0e6ab253daa90c5688a61506c55e9543d45f49fdb7508a4b3e76e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P09-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 65938,
+   "width": 560,
+   "height": 560,
+   "sha256": "8a0aba90bb13acafc3ee402b3b44f388ccf4685f17483be70a86ac0e052d008f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P10-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 389080,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a761d39baba1c9b6bf5eca0e1315335675bcf0615787d39cc165d86e75752d02",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P10-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 69094,
+   "width": 560,
+   "height": 560,
+   "sha256": "ab673b7c74ab1150ca4cec65eef6ff52b7100d9c6d3f3625fc11d8507f8be8b5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P11-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 365688,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5862f2f2e43e76eeb4523fad35617ce4238cca0e8b7cc1f3b1797234f91ddd6b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P11-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 64986,
+   "width": 560,
+   "height": 560,
+   "sha256": "a65d9b3537e64095b84eb5c171a13effa2739c8ad35e36e3b651d27cb5fce021",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P12-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 266702,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "dcbc693590a231f3c8680b7e28f67d4f4c0f0d77f816aafaeee0e7b6b5642370",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-P12 image #1",
+    "category pendants thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-P12-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 59430,
+   "width": 560,
+   "height": 560,
+   "sha256": "bf1005effd52b9bc023a53432579c3d269cb37c400f992b1d381febb2a21a369",
+   "referencedIn": [
+    "index.html",
+    "search.html"
+   ],
+   "dataUsages": [
+    "product BD-P12 image #1",
+    "category pendants thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R01-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 193954,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "743c6f7efafb2965db1ea7b2b56cb7b8c9757a95d38c236d52e059f3c29eea71",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R01-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18696,
+   "width": 560,
+   "height": 560,
+   "sha256": "1251b70fbeec379c1c0c9cac24015569383c50a1b12c6b4a84dba4729b65b4c2",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-R01 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R01-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 54398,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "3608c5f6eb5e39b5f2b5a859cee8162529c776874a16a6bc3b1e9f1644b39977",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R01-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8048,
+   "width": 560,
+   "height": 560,
+   "sha256": "747ff54432c264c90d63f1b1bfcd636a20547e31cf07c49a8e01347f113ca554",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R01 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R02-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 230958,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "bb08ec4ac8d4e0b26335673c5ee8c952ebe7725c01e9f0c8c8fe2da9ebd835a0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R02-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20974,
+   "width": 560,
+   "height": 560,
+   "sha256": "106a399ced2f966821ef814a7cdcac2e734ef4a1811fe4ffa3ab6c582da79398",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-R02 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R02-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 55148,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "cb500d00ef9da28e40b4b7fb96fdbd99542117b79ebca1945ff1f0fafaebe69c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R02-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8306,
+   "width": 560,
+   "height": 560,
+   "sha256": "5378396165dc9bc25f0072ae81bd505dd6d8bc42358cba020a7ed0cfc3ba3c02",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R02 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R03-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 221114,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "74e719000fe341869e7e129e245767d4201e495a09b15279e88f2ce135e2be4a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R03-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20362,
+   "width": 560,
+   "height": 560,
+   "sha256": "e81cdf325aca5fb5bc4404e633b2e18695eb57ca122e2966965e892e4c621e68",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R03 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R03-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 71190,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "650ac4cc6cc875239276b0ac300d0a2e57812a48fa757781e817a9c62578e056",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R03-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9996,
+   "width": 560,
+   "height": 560,
+   "sha256": "5ecb1d1e0da7621a262faaf88dd490903c033ffdd51a5d5541d9739b2d2cbce5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R03 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R04-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 225668,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "24f6c1c7fbb101727de79bd398feac2f0fbc8514049ed048232e9e7590d39e95",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R04-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18132,
+   "width": 560,
+   "height": 560,
+   "sha256": "8c1b1f4bed10b0fbdf68003dace51c992108029df948ad299f6a61a83d146e6a",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-R04 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R04-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 69862,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "3def3440e055209358316004b9d5ab44bf56561a2061ffded6acd4d198fe033d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R04-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9610,
+   "width": 560,
+   "height": 560,
+   "sha256": "c1d57d2f69a91b687d5ee431ed71b38729ac4b3e31d1227d65b62b7b3145503a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R04 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R05-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 245444,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "cba647bff72130e42937034d12cd8a45b0e184f3c8a1ed3f040102497a98668c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R05-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 28380,
+   "width": 560,
+   "height": 560,
+   "sha256": "31aa14660c29221e083454673bda44bd873d671ddbec3332973c719c3fd0b119",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R05 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R05-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 68638,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b999ed3bf6292ef5f038cd02591f75dc8447bf2ecbcd974a2c6ac6a1da5c725c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R05-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9750,
+   "width": 560,
+   "height": 560,
+   "sha256": "32ebab91c8a72f6dcd1044b91edc296c169eac7c12932d33a5decae410883cb4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R05 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R06-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 182612,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9c653394c5c13abdc05c8a73ad64d00a774c6734e46326e7ef35ddc31ccbc9b5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R06-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18252,
+   "width": 560,
+   "height": 560,
+   "sha256": "0b056a5b6f5adf1584e4e037700490571a1c75f740989acf2e3eb3bc007cdfa2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R06 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R06-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 46456,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "6961efcd5c20e42d1538a282f7c20f582566f885c49f9db723cb0f71d5ebc0fe",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R06-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7440,
+   "width": 560,
+   "height": 560,
+   "sha256": "85b1be433f568470e9cc5fa28cc3fe36750e4edb2d3cc1372cc7f7a986d80515",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R06 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R07-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 184714,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "68620ca33f52ef24cd83843517611b95accbe790812f40306c99951ab5385b99",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R07 image #1",
+    "category rings thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R07-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 31398,
+   "width": 560,
+   "height": 560,
+   "sha256": "5016444fb074a37c06f6189eea80d8936f2a8a6bc38681a7d8c67eb49d448738",
+   "referencedIn": [
+    "index.html",
+    "search.html"
+   ],
+   "dataUsages": [
+    "product BD-R07 image #1",
+    "category rings thumb"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R07-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 79366,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "72e27d40c4edf6cc55d0a143c67d986e22310fb347224d1e44c570790870a1cc",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R07-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 11192,
+   "width": 560,
+   "height": 560,
+   "sha256": "28a39c38cc0c3773c0ec02ed487caa74799ecdd869918fbe9ceb969613278996",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R07 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R08-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 219380,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2409d3a552636106c4ad95ca84e86d310a68163848b2ba8bb6fc3b807386b2f5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R08-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20096,
+   "width": 560,
+   "height": 560,
+   "sha256": "708e0f810a9fae72f9a09536e2ad459748bcf2eaedae1e5a6828dd25077fc1ce",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R08 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R08-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 65724,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "7bc20172cd8533b082dd0f06b4dfc0d5503e9c2fe9a1f37373d53bbadd05759f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R08 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R08-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9294,
+   "width": 560,
+   "height": 560,
+   "sha256": "ae11193ccf5914e25c0f8621717702a098c18d1d7a8d668abb4a919b0072f97b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R08 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R09-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 197268,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "67e18f6b70cde1acb7103bf6d5febdfbe3cefe9fe363fbe3530b3e19f72dd370",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R09-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20468,
+   "width": 560,
+   "height": 560,
+   "sha256": "34e41fa3da8e306eef1768c90d6464e5f61d7faa6c8fb7815bc71ebe79cc720d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R09 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R09-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 71604,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "12cced40c593347ffd142aa6c57c0b2fedc7c43006a36c9634b15e5f47c10f7c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R09 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R09-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10580,
+   "width": 560,
+   "height": 560,
+   "sha256": "894ab1d0d2b9ef734e8a70e44d475a94a851528ad81d44c81576addab43f5af7",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R09 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R10-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 147284,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "40adb6032dfe22bbe5623a06c5361aff7ec0d334912af0efb7b400b093f5e81f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R10-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20914,
+   "width": 560,
+   "height": 560,
+   "sha256": "0d2474864fd3752fd984a11d9bd7e5c7a960ac05cdce1577358786af7d838736",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R10 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R10-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 84814,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "6a51d16f78b95273623955d4e859374fff23065d63ca44d68f94359f262ef566",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R10 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R10-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 11790,
+   "width": 560,
+   "height": 560,
+   "sha256": "f18d6680b8211a947f0f2eb54235bd5a29e06666601f1bf47931a1349c48d3da",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R10 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R11-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 115832,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "58a9a0824d2ff7a89643c62c3b7cc35b5eb4b90357ba398b15155d915809843f",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R11-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19104,
+   "width": 560,
+   "height": 560,
+   "sha256": "ba0b0464ee0bb43db8deb709741cfa6af2ace2101cafa2872ff31d728a82ec14",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R11 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R11-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 59938,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "17b1e61bacd804910ad2bc204a323d396528339e3394116863c09e4d0f6cad02",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R11 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R11-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10140,
+   "width": 560,
+   "height": 560,
+   "sha256": "b4436542fa8fc25fee31d6586ffb1e2360984a86fa047ac3a32143221e3f3f75",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R11 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R12-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 220206,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "e0214a39f95d98321fc450f77f2049eed5608c4c11958fb4580b90587f37fef6",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R12 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R12-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 22982,
+   "width": 560,
+   "height": 560,
+   "sha256": "08f3b07f0adc42b3192927abf5c310b5daae43c58652caae4ab18b34282546ed",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R12 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R12-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 62214,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "09831423176e35eef3949e68c12a03a91b66cc1446e0b9786e1a90d1f41097d4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R12 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R12-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9360,
+   "width": 560,
+   "height": 560,
+   "sha256": "275204313ba3a870562e7d57c1e4cdb7401938f8df124d437ae0a8b37b491b6b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R12 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R13-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 126286,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5c0a36e9baf572862eac5ed42197e532abfd76e25da6ef602dff1f9ca2d0ac45",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R13 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R13-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18124,
+   "width": 560,
+   "height": 560,
+   "sha256": "30909a5c57493766855b2fc7efada62a292f448dfa64958b64998a50150c5ace",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R13 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R13-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 36098,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c2993c889b7de8f0a597727945d513e320fd7af5160b0900feb1f075c07b12b2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R13 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R13-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6668,
+   "width": 560,
+   "height": 560,
+   "sha256": "11e8df3df86602cd753f0147654f12106598778521b52d0bb9ba18302bca0dad",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R13 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R14-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 273146,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5776620f83ee1279d906761aef2bd6036cae50f6ce2b4d79c32ce083ae6f5876",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R14 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R14-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 23902,
+   "width": 560,
+   "height": 560,
+   "sha256": "257c483e00062283b12e410bc1ac6c5f84d061004ffc866433fe8b0224c74700",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R14 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R14-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 74762,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "170c7ea7dc23b92def1f660d5b87b07d17ebb03cb4d472858b61ec8afad5cff4",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R14 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R14-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 11574,
+   "width": 560,
+   "height": 560,
+   "sha256": "244dc26f46e57ce3c8e7ded3ad9d55742e828f7841d62620c0eff905961803c9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R14 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R15-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 216350,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "1b8567884ebaed09a2dc959091eee063f3436d45f76b42b051affe882eb3a687",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R15 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R15-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20310,
+   "width": 560,
+   "height": 560,
+   "sha256": "7fe95b2bd8415f4b997dd0402397381b4904912f9da17c2a8f64dae241bdfd6d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R15 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R15-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 64380,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "eea2d5afdeb4033d2978494896412be54214e9d6800835fa6d213469991ec432",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R15 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R15-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9426,
+   "width": 560,
+   "height": 560,
+   "sha256": "00f06fac4c7ae139c176254546c7ddb249e563b0475c341e0a9f0974560e3b7a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R15 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R16-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 217274,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "1daeb3182b6eff79ea301244b3cd7539fe29f35a73609505072376d9f70f62dc",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R16 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R16-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19718,
+   "width": 560,
+   "height": 560,
+   "sha256": "332448c727bb788b4421ebbb7d042d38a973246f3a6adf62889196491bcb2b6b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R16 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R16-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 44998,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "8bd4bf8c1f8ce17a03a9bdee30fdfbf30debe5b540d222b72c8c48f1b6bdca6e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R16 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R16-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7922,
+   "width": 560,
+   "height": 560,
+   "sha256": "bed0f3f5078468376ee00bf3dd190857b681643f654a3a303a6d4f15c3702842",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R16 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R17-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 248216,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "bf3feef7ecdc620c30cf7839127fdd3eb9c197332af460b2acca99f60194dd2e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R17 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R17-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 22522,
+   "width": 560,
+   "height": 560,
+   "sha256": "418dffe5674b1c7b4f73154ed0dccb2861ab5a468c85ca0a2ea7ccf721611672",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R17 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R17-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 64802,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "0a4e3e20670b05885a4deef05d26f3f4cab9dd4a5194cc3094dd2b0d13e32018",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R17 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R17-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9242,
+   "width": 560,
+   "height": 560,
+   "sha256": "bfea93f128763f31752abd053c7ef96149407c50eed2052443075a7dc027996a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R17 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R18-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 233562,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "dab76af7ba0d4c12cdafea31593d3e2669972f0bdbddabc9211cd0c0c566f889",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R18 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R18-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 26964,
+   "width": 560,
+   "height": 560,
+   "sha256": "d97cb3dad226b6f2e975c68200bd3ca45527377aec189a9674dbbcf8e1601521",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R18 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R18-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 93906,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "b533d7035951cf656e178ee908c47f01de096f41fe054d4ac51b266b93c1b118",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R18 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R18-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 13782,
+   "width": 560,
+   "height": 560,
+   "sha256": "b2b46886f01bdcd7595a8bfd0148cf22077b873dfa0bf666058f492c8fa028b0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R18 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R19-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 248772,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "da7c03347502733cfeac5e165a7f8623dc4a4031ba1c6fac811655a37e6cdab0",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R19 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R19-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20202,
+   "width": 560,
+   "height": 560,
+   "sha256": "b32fe0a2b944a35b291756051d96b97dcdffe86e66a6d3801f98ddf505c83227",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R19 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R19-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 71902,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "c2485a04431a409562d93b736d37f56af78952c657d9623d7d4cdc186db13a73",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R19 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R19-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 9742,
+   "width": 560,
+   "height": 560,
+   "sha256": "c58f7a63752947e3b39d78399e91a9b4827aa639fc5ec10a44dbea3043773207",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R19 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R20-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 225000,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "02be32f1507ea919a1e245a30024f45269207aa11145ec635b826f5f58a1a656",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R20 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R20-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20876,
+   "width": 560,
+   "height": 560,
+   "sha256": "f98c3b369d9085c5c072d98be2fc4a2755dc05bc17f6ae2ad3325a333c220b94",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-R20 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R20-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 37444,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "2e030d4430c62698d60440758912afc54d379b0245c2103f9e2125e159540c4d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R20 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R20-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6836,
+   "width": 560,
+   "height": 560,
+   "sha256": "1f45824841e3553ba742f314d13a05a161d99642861ad1ab3f064a962367ad0b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R20 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R21-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 189068,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "275d52b179640e3d42d98a900c322ff64907ba8bdb803ca06d4e045de1af2548",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R21 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R21-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 17142,
+   "width": 560,
+   "height": 560,
+   "sha256": "3d4a7005de0fe03c04a59b181e928873df0a14b4e8d13896932c9a99aafa4744",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R21 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R21-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 52106,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "aaa139cfb1772dd5bed9d0579ae583b1fee651eef4e667c6fee56ad1e6b70cc5",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R21 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R21-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7938,
+   "width": 560,
+   "height": 560,
+   "sha256": "70454e0513e960daabc8fac6768f5da23b9a86d55304f3c800da9e1667edce5a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R21 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R22-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 267886,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "9f6da60f9cffedcffaae8810d7837876d79696ca57b2e8af80e3d75dd9ffd212",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R22 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R22-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 29484,
+   "width": 560,
+   "height": 560,
+   "sha256": "c4172c679505f3569a595aa46339f0b840634b5233065cd3ee66d9396d9c02d8",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R22 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R22-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 37882,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "daa0536430f561da997c0fb484652214766b6b0699c2b2e220dfdb054dcc26d1",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R22 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R22-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6976,
+   "width": 560,
+   "height": 560,
+   "sha256": "eca6ccb2ece0737da448ca8d42d96151dc53d66fb6d4ba66acfac3cf51767ab3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R22 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R23-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 234624,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "af5998b60b91f065d1feaeb73f34fd5903f6623faa08192a7c368eadbad8a237",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R23 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R23-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 30372,
+   "width": 560,
+   "height": 560,
+   "sha256": "a119f97a641b0ba0c6b8801d209a555e60fd1a7f717b4e8b55784c0690737666",
+   "referencedIn": [
+    "index.html",
+    "shop.html",
+    "category.html",
+    "product.html",
+    "search.html",
+    "contact.html"
+   ],
+   "dataUsages": [
+    "product BD-R23 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R23-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49914,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "ed5bb8d7f70cb7769641affe49a87d8eb9c9689812f61362d888e1345e08254e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R23 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R23-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8954,
+   "width": 560,
+   "height": 560,
+   "sha256": "210180056a686e99ee7f64e2472fb435171fb3b66918bf94e4c9e923d657039c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R23 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R24-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 146682,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "532a590a16725b663ed0bddeb12e75c31de1df722f518701aabab7de22f61523",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R24 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R24-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20464,
+   "width": 560,
+   "height": 560,
+   "sha256": "919bec843ac03d2fc5975b595d4c17b9999171f5b9795411cac1b763be7ebec2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R24 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R24-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 69786,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "ab8be4536144b99b9b15b595b744050a1c639b6dfb0770f367583fca87666291",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R24 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R24-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 10180,
+   "width": 560,
+   "height": 560,
+   "sha256": "5e649fe6f6572524e552fab48dd29b1d35c8b542126a137a845d740edbc335c2",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R24 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R25-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 273344,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "6ec227ce9b03f52b715177b7762cbabfd149f3b293f09bf26fe0c2c23144767d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R25 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R25-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 17462,
+   "width": 560,
+   "height": 560,
+   "sha256": "5b948b7554e644dcac799624a8adf399d597cd99c82687dfad4f3c499e33448b",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R25 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R25-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 50236,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "ab881a4b52ab199cf28ed52d7166ce64f1e4d9c0ec3119ac6ea93658c7f46d95",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R25 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R25-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7752,
+   "width": 560,
+   "height": 560,
+   "sha256": "70e3bceb2f16b9ece610e43b029b02c988f320ab87612227cd35963563122d86",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R25 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R26-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 150858,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "5d19aadd29bf9b3dd238f12fcd8f227e89dd1ef887f97ae62d424a0576e06270",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R26 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R26-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20442,
+   "width": 560,
+   "height": 560,
+   "sha256": "beba1092b3766e06fb04fdacf5430dce33f24a794a09e2b04cc72150fe241e69",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R26 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R26-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 49594,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "20a45c5f6f2f6d3ca3d1811fc899eb3255899373c909f3bdfe4fba67c7135321",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R26 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R26-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 8736,
+   "width": 560,
+   "height": 560,
+   "sha256": "0119efe001f5119d1e29f9a319ba9cf96c245b35540544ffcbf7ed9e6174a5eb",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R26 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R27-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 223642,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "659180abde1a168e9bc8118ca30891e98dd1acaa3fd757dc950a6ab6dcc90980",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R27 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R27-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 20596,
+   "width": 560,
+   "height": 560,
+   "sha256": "7455ad8aa987919861449fd0d13ca803678849fcfb45983812e91f451a4aadae",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R27 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R27-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 42596,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "e60e6dc583cc851628e4f754fbec0ad73f0325b453df0531db188cb77885b51d",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R27 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R27-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7624,
+   "width": 560,
+   "height": 560,
+   "sha256": "48ebc594a875c4e81fc5f9ebde03846aff8513acd97b9a6cb9d565891c4c4536",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R27 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R28-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 204192,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "7450d4fdfcb0ed79ef682eac1fa46c2090eb42725e4963b6ee0be29395327d38",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R28 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R28-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19352,
+   "width": 560,
+   "height": 560,
+   "sha256": "51702972537e255d3b7e80d55875eeac013e66446cbe3cd0946c97fdab834fcd",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R28 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R28-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 43886,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "bebc8f8643603f329110ae73a9ae386c869fe3f7f6c2f7fcfdd2d235f4dade8c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R28 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R28-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 7420,
+   "width": 560,
+   "height": 560,
+   "sha256": "1a8c15803e3533afe64950ede6b49a6696c7ae9fc5d629dd195f8fe0e7d2d6b3",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R28 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R29-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 141366,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "f8bed25e770f8fc599af4855a75ae44b2947a107dc2fdbf3b46cc7ce0b833b08",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R29 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R29-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 19304,
+   "width": 560,
+   "height": 560,
+   "sha256": "a4bb11957ac27dc51e506275948f3e41fc7f0ddb068477e9695fd5a2cc1ccd47",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R29 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R29-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 35362,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "1dc56d3e872b4a59aa64678204fd0fb8b91d46a773f5be0b5dd0b965d0448c1e",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R29 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R29-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 6462,
+   "width": 560,
+   "height": 560,
+   "sha256": "4904d89f2c0f061d862ea2814e1075fff81a003b4f2a7a0aae92a33c547b6be9",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R29 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R30-1-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 241446,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "a8c626b23fa0bdc1cdfc8f7bbb987cc02b5911be4eaa4a2536e104ff7d0a2987",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R30 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R30-1-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 18720,
+   "width": 560,
+   "height": 560,
+   "sha256": "3add4d965cf3aeac2fa7deef40faaf62e9ecc97659e6519032ef4869ee929a7c",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R30 image #1"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R30-2-l.webp",
+   "dir": "p",
+   "type": "product-image (large 1300w)",
+   "mime": "image/webp",
+   "bytes": 29424,
+   "width": 1300,
+   "height": 1300,
+   "sha256": "40eebb61bd30818cbcf476c73503cb231b5e7f715e4b863d74d3e2cbf9356d5a",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R30 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/p/BD-R30-2-s.webp",
+   "dir": "p",
+   "type": "product-image (small 560w)",
+   "mime": "image/webp",
+   "bytes": 5446,
+   "width": 560,
+   "height": 560,
+   "sha256": "8a338c6015ab07cbb4f487b1c9062386d30996a721d5a0af30b8a239394f1fcf",
+   "referencedIn": [],
+   "dataUsages": [
+    "product BD-R30 image #2"
+   ],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-bridal.jpg",
+   "dir": "v",
+   "type": "video-thumbnail",
+   "mime": "image/jpeg",
+   "bytes": 78223,
+   "width": 480,
+   "height": 854,
+   "sha256": "af27fe96636f977ea676333ea95d12406eff9f35be7df9bcf85ddff0f511e14f",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-bridal.mp4",
+   "dir": "v",
+   "type": "video",
+   "mime": "video/mp4",
+   "bytes": 980017,
+   "width": null,
+   "height": null,
+   "sha256": "72df6dddd771bc51dd7097785a444fb416942374daf855143f48092356afbc22",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-diamond.jpg",
+   "dir": "v",
+   "type": "video-thumbnail",
+   "mime": "image/jpeg",
+   "bytes": 37213,
+   "width": 480,
+   "height": 854,
+   "sha256": "7891d8ec839b4f23824bb921b1b109c10fbafa17d3fdc603549e680534587710",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-diamond.mp4",
+   "dir": "v",
+   "type": "video",
+   "mime": "video/mp4",
+   "bytes": 373152,
+   "width": null,
+   "height": null,
+   "sha256": "772249c69a4ee2f84ee3137d629bfbc3517c33f76c101c82247c9cc63b4745cc",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-earrings.jpg",
+   "dir": "v",
+   "type": "video-thumbnail",
+   "mime": "image/jpeg",
+   "bytes": 48211,
+   "width": 480,
+   "height": 854,
+   "sha256": "1f5b73eb6f94bad8be0d5a8ab7ac9f30113628ce8a5ecfa0f89c412ef4031090",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-earrings.mp4",
+   "dir": "v",
+   "type": "video",
+   "mime": "video/mp4",
+   "bytes": 774615,
+   "width": null,
+   "height": null,
+   "sha256": "71cc28edeee2c365d0164eebe2bed7e6b7e132270fec75ff8131ce9a5cb6dc2c",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-jhumka.jpg",
+   "dir": "v",
+   "type": "video-thumbnail",
+   "mime": "image/jpeg",
+   "bytes": 42449,
+   "width": 480,
+   "height": 854,
+   "sha256": "d1d70518b2be7e7f73b5a4ce7c59249b38369f7bc090338f680ea6e690e9ddff",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-jhumka.mp4",
+   "dir": "v",
+   "type": "video",
+   "mime": "video/mp4",
+   "bytes": 523102,
+   "width": null,
+   "height": null,
+   "sha256": "9cb97415e28536f4fed6d55c6aaeaf3380287f0e4990696b869b768e848dad27",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-necklace.jpg",
+   "dir": "v",
+   "type": "video-thumbnail",
+   "mime": "image/jpeg",
+   "bytes": 45613,
+   "width": 480,
+   "height": 854,
+   "sha256": "f19764146be8f50f31abfe065d027eeb467035bfaa64e122f69f1728a9b9b3a8",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-necklace.mp4",
+   "dir": "v",
+   "type": "video",
+   "mime": "video/mp4",
+   "bytes": 742261,
+   "width": null,
+   "height": null,
+   "sha256": "daa3557831a5abfb0e6779506eb443842cdd88633774784a6d744c3f121bbe58",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-rings.jpg",
+   "dir": "v",
+   "type": "video-thumbnail",
+   "mime": "image/jpeg",
+   "bytes": 71727,
+   "width": 480,
+   "height": 854,
+   "sha256": "00ed022d42d2d0c285afcc8d86a6a375e35260ecc77d497ee24e40b32a8b7d30",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  },
+  {
+   "path": "assets/v/reel-rings.mp4",
+   "dir": "v",
+   "type": "video",
+   "mime": "video/mp4",
+   "bytes": 664852,
+   "width": null,
+   "height": null,
+   "sha256": "28c1fd1bb40b637d574bd941cd0ad570be44bb855f1a0402634a46eaa63f7761",
+   "referencedIn": [
+    "index.html"
+   ],
+   "dataUsages": [],
+   "used": true
+  }
+ ],
+ "duplicates": [
+  [
+   "assets/b/dosham.webp",
+   "assets/b/guide.webp"
+  ],
+  [
+   "assets/p/BD-E08-1-l.webp",
+   "assets/p/BD-E08-2-l.webp"
+  ],
+  [
+   "assets/p/BD-E08-1-s.webp",
+   "assets/p/BD-E08-2-s.webp"
+  ],
+  [
+   "assets/p/BD-N01-2-l.webp",
+   "assets/p/BD-N08-1-l.webp"
+  ],
+  [
+   "assets/p/BD-N01-2-s.webp",
+   "assets/p/BD-N08-1-s.webp"
+  ]
+ ]
+}
