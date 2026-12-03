@@ -12,14 +12,14 @@
 
 Windows: use `npm.cmd` from PowerShell when the execution policy blocks `npm.ps1`. Commands are documented for both CMD and PowerShell in the README (Phase 2).
 
-MongoDB: local MongoDB 7+/8 **as a single-node replica set** (transactions need it), or Atlas. ⚑ Which one is available on this machine is still to be decided.
+MongoDB: local MongoDB 7+/8 **as a single-node replica set** (transactions need it), or Atlas. The connection URI is configured via `MONGODB_URI` in `Backend/.env`.
 
 ## Phases
 
 | # | Phase | Key deliverables | Depends on / blockers |
 |---|---|---|---|
-| 1 | Project audit | Audit, inventories, baselines, all docs | ✅ done, awaiting approval |
-| 2 | Project foundation | Clean stray placeholders (approved list); configure User-site (add gsap, lenis), Admin-panel (create Vite app), Backend (structure, config, error handling, response envelope, logging, health); env examples; root README with startup commands; Playwright + Vitest set up; git init (if approved) | approval of MASTER_SPEC §7 items 1–3 |
+| 1 | Project audit | Audit, inventories, baselines, all docs | ✅ done |
+| 2 | Project foundation | Clean stray placeholders, configure User-site (gsap, lenis), Admin-panel (Vite app), Backend (config, middleware, logging, health), env examples, README, Playwright + Vitest, git init | ✅ done |
 | 3 | MongoDB foundation | Connection (replica set), base schemas, indexes, validation, connectivity test | MongoDB available |
 | 4 | GridFS asset system | Upload/stream/range/variants/ETag/usage/deletion APIs + tests | 3 |
 | 5 | Static data & asset migration | `migrate-static.js`, idempotency test, migration report | 4 |
