@@ -32,11 +32,13 @@ export default function ShopPage() {
     q: searchParams.get('q') || '',
   };
   const sort = searchParams.get('sort') || 'pop';
+  const queryKey = JSON.stringify([filters.cat, filters.price, filters.metal, filters.tag, filters.q, sort]);
 
   const [products, setProducts] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const abortRef = useRef(null);
@@ -68,6 +70,7 @@ export default function ShopPage() {
       if (!ctrl.signal.aborted) {
         setProducts((prev) => append ? [...prev, ...docs] : docs);
         setTotal(t);
+        setPage(p);
       }
     } catch (err) {
       if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
@@ -76,11 +79,12 @@ export default function ShopPage() {
       }
     } finally {
       if (!ctrl.signal.aborted) {
+        setLoadedKey(queryKey);
         setLoading(false);
         setLoadingMore(false);
       }
     }
-  }, [filters.cat, filters.price, filters.metal, filters.tag, filters.q, sort]);
+  }, [filters.cat, filters.price, filters.metal, filters.tag, filters.q, sort, queryKey]);
 
   useEffect(() => {
     setPage(1);
@@ -89,9 +93,7 @@ export default function ShopPage() {
   }, [fetchProducts]);
 
   function handleLoadMore() {
-    const next = page + 1;
-    setPage(next);
-    fetchProducts(next, true);
+    if (loadedKey === queryKey && !loading && !loadingMore) fetchProducts(page + 1, true);
   }
 
   function setFilter(key, value) {
@@ -229,7 +231,7 @@ export default function ShopPage() {
           </aside>
 
           <div className="lgrid">
-            {loading ? (
+            {loading || loadedKey !== queryKey ? (
               <LoadingState count={PAGE_SIZE} type="card" />
             ) : products.length === 0 ? (
               <div className="empty">
@@ -260,15 +262,15 @@ export default function ShopPage() {
 
       {filterOpen && (
         <>
-          <div className="ov on" onClick={closeMobileFilter} />
-          <div className="pan on pan-filter">
-            <div className="pan-top">
-              <h4>Filter <b>by</b></h4>
-              <button className="pan-x" onClick={closeMobileFilter} aria-label="Close">
+          <div className="ov open" onClick={closeMobileFilter} />
+          <div className="modal open pan-filter" role="dialog" aria-modal="true" aria-label="Filter by">
+            <div className="mh">
+              <h3>Filter <b>by</b></h3>
+              <button className="mx" onClick={closeMobileFilter} aria-label="Close">
                 <svg className="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
               </button>
             </div>
-            <div className="pan-body">
+            <div className="mb">
               <FilterSidebar
                 categories={categories}
                 filters={filters}

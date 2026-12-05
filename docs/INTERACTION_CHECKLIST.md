@@ -181,7 +181,7 @@ _Maps every JS interaction from `blumaq-store/assets/js/store.js` (778 lines) to
 | # | Original | React | Status |
 |---|---|---|---|
 | 86 | Contact form: name, mobile, email, location, message → validate → WhatsApp | ContactPage with same form, validation, success modal + WhatsApp link | Implemented |
-| 87 | Counters + reels on contact page | UspCounters + ReelsStrip sections on ContactPage | Implemented |
+| 87 | Contact trust badges and IGI certification counter | Contact trust badges and a static 100% value. The original Contact page has no reel section. | Partial |
 
 ## L. Icons (lines 26–57)
 
@@ -227,3 +227,98 @@ The 88 rows above are a source-to-UI inventory. The historical implemented count
 | Deferred transactional behaviour | Customer authentication and account persistence, offer redemption, bookings, checkout, payment, order creation and fulfilment. A final checkout click reports availability and leaves local cart items intact. A direct confirmation hash cannot show order success. |
 
 Full browser execution of every mapped interaction is pending. The earlier 0 deferred count applies only to the historical mapping.
+
+## Acceptance results by interaction ID
+
+The original behaviour and React mapping are listed above. This matrix records actual acceptance evidence. Partial tests are identified in the notes.
+
+| ID | Desktop | Mobile | Method | Status | Reason or scope |
+|---:|---|---|---|---|---|
+| 1 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 2 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 3 | Pass | Pass | Playwright | Pass | A saved wishlist item persisted after reload. |
+| 4 | Pass | Pass | Playwright | Partial | Recent designs appeared after moving between products. History cap was not individually asserted. |
+| 5 | Pass | Pass | Playwright | Partial | Adding a design updated the card after reload and rendered the design in the wishlist. Removal and pop animation remain untested. |
+| 6 | Pass | Pass | Playwright | Partial | Added a catalogue card to cart and checked the badge. Option key and repeated quantity remain untested. |
+| 7 | Pass | Pass | Playwright | Pass | A product image clone animated when adding a catalogue card. |
+| 8 | Pass | Pass | Playwright | Partial | Cart count updates. Wishlist badge count remains untested. |
+| 9 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 10 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 11 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 12 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 13 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 14 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 15 | Pass | Pass | Playwright | Pass | Opened the wishlist and enquiry drawers. |
+| 16 | Pass | Pass | Playwright | Partial | Verified drawer removal. Video cleanup and Lenis restart remain untested. |
+| 17 | Pass | Pass | Playwright | Pass | Clicking the restored backdrop closes the drawer. |
+| 18 | Pass | Pass | Playwright | Pass | Search enquiry drawer closes with Escape. |
+| 19 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 20 | Not run | Not run | Phase scope review | Deferred | Customer authentication and OTP delivery require the account backend. |
+| 21 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 22 | Pass | Pass | Playwright | Partial | Opened the reference size table. The WhatsApp link was not followed. |
+| 23 | Not run | Not run | Phase scope review | Deferred | The UI can prepare a handoff. Actual video bookings require a booking service. |
+| 24 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 25 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 26 | Pass | Pass | Playwright | Pass | Both empty and populated wishlist states rendered. |
+| 27 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 28 | Pass | Pass | Playwright | Partial | Opened the product quick view and verified its details link. Quick-view add-to-cart remains untested. |
+| 29 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 30 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 31 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 32 | Pass | Pass | Playwright | Pass | Scrolling set the sticky header class in both viewports. |
+| 33 | Pass | Pass | Playwright | Pass | Back to top appeared after scrolling and returned the page to the top. |
+| 34 | N/A | Pass | Playwright | Pass | The original open class expanded the mobile footer links, and the second click collapsed them. |
+| 35 | N/A | Pass | Playwright | Pass | Mobile nav reached Search and marked it active. |
+| 36 | Pass | N/A | Playwright | Pass | Live desktop suggestions matched original order. Enter opened filtered Shop. |
+| 37 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 38 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 39 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 40 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 41 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 42 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 43 | Pass | Pass | Playwright | Partial | The hero dot selected the bridal slide. Timer, arrows and touch gestures remain untested. |
+| 44 | Pass | Pass | Playwright | Pass | The original trending rail renders 14 cards. |
+| 45 | Pass | Pass | Playwright | Pass | The gift rail renders 12 cards. |
+| 46 | Pass | Pass | Playwright | Pass | Category switch and load more passed. |
+| 47 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 48 | N/A | Pass | Playwright | Pass | Opened the mobile filter dialog, applied Rings and confirmed the resulting catalogue. |
+| 49 | Pass | Pass | Playwright | Partial | Changed to ascending price and verified URL. The backend suite independently verified ascending ordering. |
+| 50 | Pass | Pass | Playwright | Pass | Clear all worked in both views and the individual Rings chip was removed in the mobile flow. |
+| 51 | Pass | Pass | Playwright | Pass | After sorting, load more expanded the 12 cards to 24 on both viewports. |
+| 52 | Pass | Pass | Playwright | Partial | First listing page rendered a single campaign panel. Exact index remains untested. |
+| 53 | Pass | Pass | Playwright | Partial | Rings banner title changed and the full isolated screenshot recorded no broken images. |
+| 54 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 55 | Pass | Pass | Playwright | Partial | Four gallery images rendered and thumbnail click selected slide two. Snap and counter remain untested. |
+| 56 | Pass | N/A | Playwright | Pass | A desktop pointer event changed the gallery lens background position. |
+| 57 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 58 | Not run | Not run | Phase scope review | Deferred | Purity can be selected. Unverified price recalculation is deferred. |
+| 59 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 60 | Not run | Not run | Phase scope review | Deferred | Diamond quality can be selected. Unverified price recalculation is deferred. |
+| 61 | Pass | Pass | Playwright | Pass | Customise toggled open state. |
+| 62 | Pass | Pass | Playwright | Partial | Attempting to add a ring without a size showed validation. Successful addition with a selected size remains untested. |
+| 63 | Pass | Pass | Playwright | Partial | A valid pincode displayed a delivery estimate. Invalid-input behaviour remains untested. |
+| 64 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 65 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 66 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 67 | Pass | Pass | Playwright | Partial | Similar designs rendered. The exact full slider sequence remains untested. |
+| 68 | Pass | Pass | Playwright | Pass | Previously opened design appeared in Recently viewed. |
+| 69 | Pass | Pass | Playwright | Partial | The selected product code was visible. Remaining detail fields were not individually asserted. |
+| 70 | Pass | Pass | Playwright | Partial | Payment preview and confirmation URL guard checked. Complete delivery-step flow remains untested. |
+| 71 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 72 | Pass | Pass | Playwright | Pass | Cart removal applied the original rm class and removed the row after animation. |
+| 73 | Not run | Not run | Phase scope review | Deferred | The preview accepts local codes. Real redemption and order discounts are deferred. |
+| 74 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 75 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 76 | Not run | Not run | Phase scope review | Deferred | Payment selection is a preview. Processing is deferred. |
+| 77 | Not run | Not run | Phase scope review | Deferred | Order submission, confirmation, and messaging require an order backend. |
+| 78 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 79 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 80 | Pass | Pass | Playwright | Pass | Debounced ring search returned 62 results and the first 24 cards. |
+| 81 | Pass | Pass | Playwright | Partial | Save and clear passed. Maximum-six history remains untested. |
+| 82 | Pass | Pass | Playwright | Partial | Ten products and rail visibility passed. Arrow scrolling remains untested. |
+| 83 | Pass | Pass | Playwright | Pass | No-results state and enquiry drawer passed. |
+| 84 | Pass | Pass | Playwright | Partial | Eight category rows rendered. Counts and min-price assertions remain pending. |
+| 85 | Pass | Pass | Playwright | Pass | The Rings under-25K link routed correctly. |
+| 86 | Pass | Pass | Playwright | Partial | Required contact-field validation ran. External WhatsApp delivery remains untested. |
+| 87 | Not run | Not run | Source and visual review | Partial | Trust badges rendered. The React Contact count is static. The reference count animates toward 100%. |
+| 88 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |

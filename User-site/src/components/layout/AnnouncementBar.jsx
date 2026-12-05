@@ -3,17 +3,20 @@ import { useEffect, useRef, useState } from 'react';
 export default function AnnouncementBar({ items }) {
   const [idx, setIdx] = useState(0);
   const [exiting, setExiting] = useState(null);
-  const timer = useRef(null);
+  const current = useRef(0);
 
   useEffect(() => {
-    if (!items || items.length <= 1) return;
-    timer.current = setInterval(() => {
-      setExiting(idx);
-      setIdx((prev) => (prev + 1) % items.length);
-      setTimeout(() => setExiting(null), 700);
+    const count = items?.length || 0;
+    if (count <= 1 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let transition;
+    const interval = setInterval(() => {
+      setExiting(current.current);
+      current.current = (current.current + 1) % count;
+      setIdx(current.current);
+      transition = setTimeout(() => setExiting(null), 700);
     }, 3800);
-    return () => clearInterval(timer.current);
-  }, [idx, items]);
+    return () => { clearInterval(interval); clearTimeout(transition); };
+  }, [items?.length]);
 
   if (!items || items.length === 0) return null;
 

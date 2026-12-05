@@ -42,11 +42,11 @@ function createRouter(env) {
       ]);
 
       await applyPublicCategoryStats(categories, env);
-      const trending = await Product.find({ ...visibleProducts, tags: 'Bestseller' })
+      const trending = await Product.find({ ...visibleProducts, tags: { $in: ['Bestseller', 'New'] } })
         .select('sku slug name pricePaise metalLabel tags thumbnail')
         .populate('thumbnail', 'filename mimeType variants')
-        .sort({ createdAt: -1 })
-        .limit(12)
+        .sort({ _id: 1 })
+        .limit(14)
         .lean();
 
       return success(res, {

@@ -24,6 +24,9 @@ export default function DefaultLayout() {
     ScrollTrigger.refresh();
   }, [location.pathname, location.search]);
 
+  const goldRate = rates?.gold22 && rates?.gold18
+    ? `<b>Today’s 22K gold rate</b> ₹${rates.gold22.toLocaleString('en-IN')}/g · 18K ₹${rates.gold18.toLocaleString('en-IN')}/g`
+    : null;
   const promoItems = announcements.length > 0
     ? announcements
     : [
@@ -34,7 +37,7 @@ export default function DefaultLayout() {
 
   return (
     <>
-      <AnnouncementBar items={promoItems} />
+      <AnnouncementBar items={goldRate ? [goldRate, ...promoItems] : promoItems} />
       <Header categories={categories} rates={rates} media={settings?.sections?.find((section) => section.key === 'promo_strip')?.media} />
       <Outlet />
       <SeoSection />

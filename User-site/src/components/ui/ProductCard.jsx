@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
+import { animateCartAdd } from '@/utils/animateCartAdd';
 import { assetUrl } from '@/utils/assets';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
@@ -37,6 +38,7 @@ export default function ProductCard({ product, index = 0 }) {
   function handleAdd(e) {
     e.preventDefault();
     addItem(p.sku || p.code);
+    animateCartAdd(e.currentTarget.closest('.pc')?.querySelector('img.a'));
     showToast('Added to cart');
   }
 
@@ -53,7 +55,7 @@ export default function ProductCard({ product, index = 0 }) {
   return (
     <article className="pc" style={{ '--d': `${(index % 4) * 80}ms` }}>
       <Link className="im" to={`/product/${slug}`}>
-        <img className="a" loading="lazy" src={thumbUrl} alt={p.name} />
+        <img className="a" loading="lazy" src={thumbUrl || undefined} alt={p.name} />
         {altImg && <img className="b" loading="lazy" src={altImg} alt="" />}
         {tag && <span className={`tag${isNew ? ' new' : ''}`}>{tag}</span>}
       </Link>

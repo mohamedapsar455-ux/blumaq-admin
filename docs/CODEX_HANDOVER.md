@@ -21,3 +21,13 @@ The remaining Phase 3 work is original-media reconciliation, GridFS fallback tes
 Atlas could not be reached on either attempt. The restore command stopped before changing persistent references, and the current Atlas metrics could not be measured. Historical migration metrics were 123 products, 8 categories, 261 unique assets, 755 GridFS files, 794 GridFS chunks and 78.49 MB storage. The Nose Pins lifestyle image is absent in the original.
 
 The next action is to establish connectivity to the existing blumaq_dev database, run the targeted media updater, verify the resulting references and capture the customer pages through the updated Atlas-backed API. Remaining visual differences and complete interaction execution are still open. Business approval remains pending for pricing, admin screenshots and later transactional functionality. Phase 4 requires explicit approval.
+
+## Follow-up acceptance checkpoint
+
+The accepted parent checkpoint is 4afcff2. API-backed search restores literal substring matching and original catalogue ordering. A bounded query length and literal JavaScript comparison keep user patterns out of regular expressions. Homepage rail selection and recommendation interleaving were restored. See VISUAL_COMPARISON_REPORT.md and the per-ID matrix in INTERACTION_CHECKLIST.md for measured evidence and incomplete coverage.
+
+Atlas resolved three SRV targets and one TXT record. All node names resolved. TLS returned ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR on every target. Mongoose surfaced MongooseServerSelectionError with ReplicaSetNoPrimary and three MongoNetworkError records. This occurred before authentication and does not uniquely identify an allowlist, network inspection, or Atlas-side cause.
+
+Next, confirm Cluster0 is active and verify the actual approved connection egress IP in the Blumaq-Diamonds project access list. If that is already correct, verify outbound MongoDB TLS on port 27017 through the approved network. The previously recorded Atlas counts remain historical.
+
+The last 20-state capture restored the reference mobile body spacing and measured 18 states within 2%. Desktop home reel frames and the desktop external map account for the two larger differences. Browser proof remains incomplete for the IDs recorded as pending or partial.

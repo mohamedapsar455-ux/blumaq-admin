@@ -139,3 +139,11 @@ All 10 pages render at both viewports without layout breakage.
 | Browser comparisons | 20 isolated desktop/mobile comparisons completed. First pass recorded four shop render errors, ten media aborts and six failed XHR events. Shop props and the product reel thumbnail were corrected after that capture. See VISUAL_COMPARISON_REPORT.md. |
 
 The inherited 5000 process is an in-memory development fixture. Its API returned 123 products and 15 homepage sections. All runtime security tests used separate isolated test data, without publishing products or changing price verification.
+
+## Follow-up regression results
+
+Backend Vitest passed 98/98, including literal substring, plural and special-character parity checks and query-length validation. The customer suite passed 93/93 and the production build succeeded. The first full Playwright follow-up passed 12/14. Both failures were in sort followed by load more on Shop. A subsequent change prevents stale controls while results for a changed query are loading.
+
+The expanded browser suite recorded 26 passed, one failure and one inapplicable desktop case. The mobile filter had already updated by the time Playwright captured the failure snapshot. The test now clicks and waits for the controlled checkbox state instead of requiring it to change synchronously. The targeted mobile rerun passed. The suite reproduced and then verified fixes for the shop pagination race, modal backdrop and gallery pointer checks. The per-ID interaction matrix still has incomplete coverage.
+
+The additional desktop and mobile header, back-to-top and footer tests both passed. The final frontend build succeeded at about 184 KB gzip for the main JS chunk. The standard large-chunk warning remains. The previously accepted checkout and production draft safeguards remained in place.

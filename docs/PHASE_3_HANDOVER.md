@@ -142,3 +142,9 @@ The latest user handover reopens Phase 3 acceptance. Phase 4 still requires expl
 - Atlas rejected a new connection on two attempts. The inherited port 5000 server uses MongoDB Memory Server. Persistent reference updates and current Atlas counts remain pending.
 - The backend now enforces development-only draft preview. Local checkout no longer creates an order number, clears the cart, or renders a confirmation from a URL hash. No live payment or order action is supplied.
 - See CODEX_HANDOVER.md for the remaining acceptance steps and actual results.
+
+## Follow-up on checkpoint 4afcff2
+
+Search now uses API-backed literal matching against reference fields and order. The UI restores category thumbnails, recents, suggestions, the popular rail and the enquiry drawer. Home trending and gift selection and interleaved recommendations use the original rules with database-backed results.
+
+Atlas SRV and node DNS passed. All three TLS handshakes failed before authentication. No persistent media update ran. No product publication state changed.

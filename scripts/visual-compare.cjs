@@ -108,10 +108,27 @@ async function capture(browser, viewportName, viewport, name, route) {
     if (name === 'cart-items') {
       await page.addInitScript((items) => localStorage.setItem('bq_cart', JSON.stringify(items)), cart);
     }
-    const homepage = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/homepage', { timeout: 12000 }).catch(() => null);
     await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
-    await homepage;
-    await page.locator('main img').first().waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
+    const content = {
+      home: '#recos .pc', shop: '.lgrid .pc', 'shop-rings': '.lgrid .pc',
+      category: '.catrow', product: '.gthumbs img', search: '#sidle .chip',
+      'search-ring': 'main .grid .pc', 'cart-empty': 'main .done', 'cart-items': 'main img',
+      contact: 'main form',
+    };
+    await page.locator(content[name]).first().waitFor({ state: 'attached', timeout: 15000 });
+    let mapFrameReady;
+    if (name === 'contact') {
+      const embed = page.locator('iframe[title="Blumaq Diamonds on Google Maps"]');
+      await embed.evaluate((frame) => { frame.loading = 'eager'; frame.scrollIntoView(); });
+      const frame = await (await embed.elementHandle()).contentFrame();
+      try {
+        await frame.waitForURL(/maps\.google\.com|www\.google\.com\/maps/, { timeout: 12000, waitUntil: 'load' });
+        await frame.waitForLoadState('networkidle', { timeout: 7000 });
+        mapFrameReady = true;
+      } catch {
+        mapFrameReady = false;
+      }
+    }
     const layout = await page.evaluate(async () => {
       document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
       await document.fonts.ready;
@@ -121,19 +138,21 @@ async function capture(browser, viewportName, viewport, name, route) {
       }
       window.scrollTo(0, 0);
       document.querySelectorAll('[data-up],[data-zoom],.lines').forEach((el) => el.classList.add('in'));
-      await Promise.race([
-        Promise.allSettled([...document.images].filter((img) => img.getClientRects().length && img.currentSrc)
-          .map((img) => img.decode())),
-        new Promise((resolve) => setTimeout(resolve, 8000)),
-      ]);
+      const screenshotsImages = [...document.images].filter((img) =>
+        img.checkVisibility({ visibilityProperty: true }) && (img.currentSrc || img.getAttribute('src')));
+      const deadline = new Promise((resolve) => setTimeout(() => resolve(false), 12000));
+      const decoded = Promise.allSettled(screenshotsImages.map((img) => img.decode()))
+        .then((results) => results.every(({ status }) => status === 'fulfilled'));
+      const allImagesDecoded = await Promise.race([decoded, deadline]);
       return {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        brokenImages: [...document.images].filter((img) => img.getClientRects().length && !img.naturalWidth)
+        allImagesDecoded,
+        brokenImages: screenshotsImages.filter((img) => !img.naturalWidth)
           .map((img) => img.currentSrc || img.alt),
       };
     });
     await page.screenshot({ path: path.join(output, 'react', file), fullPage: true, animations: 'disabled' });
-    return { file, viewport: viewportName, ...await compare(file), layout, consoleErrors, failedRequests };
+    return { file, viewport: viewportName, ...await compare(file), layout, mapFrameReady, consoleErrors, failedRequests };
   } catch (error) {
     return { file, viewport: viewportName, error: error.message, consoleErrors, failedRequests };
   } finally {
@@ -188,7 +207,14 @@ async function run() {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     process.env.PHASE3_FIXTURE_API_PORT = String(server.address().port);
-    await main();
+    if (!process.argv.includes('--interactions-only')) await main();
+    if (process.argv.includes('--interactions-only') || process.argv.includes('--with-interactions')) {
+      const { spawn } = require('node:child_process');
+      const cli = require.resolve('@playwright/test/cli');
+      const child = spawn(process.execPath, [cli, 'test', '--workers=1', '--reporter=list'], { stdio: 'inherit' });
+      const [code] = await once(child, 'exit');
+      if (code !== 0) process.exitCode = code || 1;
+    }
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
     await db.teardownDB();

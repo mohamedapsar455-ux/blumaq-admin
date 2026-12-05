@@ -1059,3 +1059,9 @@ Repository audit found a clean working tree and index at 2e83b91. See [CODEX_HAN
 The targeted media updater succeeded and replayed in an isolated fixture. Atlas connection attempts failed before any persistent changes. GridFS byte-length handling and runtime draft protection passed backend regression tests. The local checkout preview retains the cart and no longer reports order success.
 
 Results so far are 89/89 backend, 93/93 customer, 6/6 Playwright smoke and a successful production build. Twenty pixel comparisons were generated with the isolated backend. The rendered findings and open verification are in VISUAL_COMPARISON_REPORT.md and CODEX_HANDOVER.md. Phase 3 remains open.
+
+## Phase 3 follow-up
+
+Search parity and homepage feed corrections progressed. The backend suite passed 98/98. Atlas TLS is blocked and persistent writes remain pending. Screenshot and interaction verification remain open.
+
+Browser evidence now covers both viewports for search, shop, product history, wishlist, modals, and cart preview, including the mobile filter retest. Product and mobile cart visual corrections were verified in isolated recaptures. Remaining interactions and the Atlas-backed browser run stay open.

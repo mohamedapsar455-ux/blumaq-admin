@@ -1,0 +1,73 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "product--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2816
+      ],
+      "react": [
+        1440,
+        2816
+      ],
+      "mismatchPercent": 0.1,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": false,
+        "brokenImages": [
+          "Quatrefoil Cluster Ring",
+          "",
+          "Navaratna Twist Ring",
+          "",
+          "Navaratna Classic Ring",
+          "",
+          "Navaratna Square Ring",
+          "",
+          "Men's Trio Diamond Band",
+          ""
+        ]
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56004/api/assets/6b140d252a11f5e3326f107b",
+          "type": "media",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "product--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3803
+      ],
+      "react": [
+        390,
+        3739
+      ],
+      "mismatchPercent": 1.98,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": false,
+        "brokenImages": [
+          "Navaratna Square Ring",
+          "",
+          "Men's Trio Diamond Band",
+          ""
+        ]
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56004/api/assets/6b140d252a11f5e3326f107b",
+          "type": "media",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  ]
+}

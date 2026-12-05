@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/client';
 import useCartStore from '@/stores/cartStore';
@@ -148,7 +148,7 @@ export default function CartPage() {
 
   return (
     <main>
-      <CheckoutHeader step={step === 'done' ? 2 : stepIdx} />
+      <CheckoutHeader step={stepIdx} />
       <div className="wrap">
         <div className="ck">
           <div>
@@ -219,7 +219,7 @@ export default function CartPage() {
         </div>
       </div>
 
-      <div className="ckbar hide-d">
+      <div className="ckbar hide-d" style={{ display: 'flex' }}>
         <div className="pp"><small>Total</small><b>{formatPrice(total)}</b></div>
         {step === 'cart' && (
           <button className="btn gold" onClick={() => goStep('delivery')}>
@@ -262,6 +262,20 @@ function CartStep({ items, unitPrice, updateQty, handleRemove, handleMoveToWish 
 }
 
 function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
+  const [removing, setRemoving] = useState(false);
+  const removal = useRef(null);
+  useEffect(() => () => clearTimeout(removal.current), []);
+
+  function dismiss(action) {
+    if (removal.current !== null) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      action();
+      return;
+    }
+    setRemoving(true);
+    removal.current = setTimeout(action, 350);
+  }
+
   const slug = x.p.slug || x.p.sku || x.p.code;
   const imgSrc = x.p.thumbnail?.asset?._id
     ? assetUrl(x.p.thumbnail.asset._id, 's')
@@ -270,7 +284,7 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
       : '';
 
   return (
-    <div className="ci">
+    <div className={removing ? 'ci rm' : 'ci'}>
       <Link className="im" to={`/product/${slug}`}>
         <img src={imgSrc} alt="" />
       </Link>
@@ -289,8 +303,8 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
           <b>{formatPrice(unitPrice(x) * x.i.q)}</b>
         </div>
         <div className="lk">
-          <button onClick={() => handleRemove(x.i.k)}><Icon name="trash" className="s" /> Remove</button>
-          <button onClick={() => handleMoveToWish(x.i)}><Icon name="heart" className="s" /> Move to wishlist</button>
+          <button disabled={removing} onClick={() => dismiss(() => handleRemove(x.i.k))}><Icon name="trash" className="s" /> Remove</button>
+          <button disabled={removing} onClick={() => dismiss(() => handleMoveToWish(x.i))}><Icon name="heart" className="s" /> Move to wishlist</button>
         </div>
       </div>
     </div>

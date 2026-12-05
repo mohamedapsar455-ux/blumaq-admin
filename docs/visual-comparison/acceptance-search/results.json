@@ -1,0 +1,97 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "search--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        1768
+      ],
+      "react": [
+        1440,
+        1768
+      ],
+      "mismatchPercent": 0.13,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        4171
+      ],
+      "react": [
+        1440,
+        4171
+      ],
+      "mismatchPercent": 0.16,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:53914/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "search--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        2056
+      ],
+      "react": [
+        390,
+        1992
+      ],
+      "mismatchPercent": 3.29,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        5281
+      ],
+      "react": [
+        390,
+        5217
+      ],
+      "mismatchPercent": 1.58,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:53914/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  ]
+}

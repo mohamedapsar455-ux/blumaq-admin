@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SearchPage from '../src/pages/SearchPage.jsx';
 
@@ -53,7 +53,7 @@ describe('SearchPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/2 results for/)).toBeInTheDocument();
     });
-    expect(screen.getByText('Bloom Solitaire Ring')).toBeInTheDocument();
+    expect(within(screen.getByLabelText('Search results')).getByText('Bloom Solitaire Ring')).toBeInTheDocument();
   });
 
   it('runs search on trending chip click', async () => {

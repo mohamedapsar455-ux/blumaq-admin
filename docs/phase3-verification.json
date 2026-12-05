@@ -956,5 +956,83 @@
       "unsupportedOrderAndPayment": "404",
       "directOrderConfirmation": "blocked"
     }
+  },
+  "phase3FollowUp": {
+    "status": "open",
+    "parent": "4afcff2",
+    "atlas": {
+      "database": "blumaq_dev",
+      "srvTargets": 3,
+      "txtRecords": 1,
+      "tlsError": "ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR",
+      "authenticationReached": false,
+      "persistentUpdatesApplied": false,
+      "counts": null
+    },
+    "backend": {
+      "passed": 98,
+      "total": 98
+    },
+    "frontend": {
+      "passed": 93,
+      "total": 93
+    },
+    "playwrightFirstRun": {
+      "passed": 12,
+      "total": 14
+    },
+    "build": {
+      "status": "passed",
+      "javascriptGzipKb": 184.02
+    },
+    "visual": "visual-comparison/acceptance/results.json",
+    "latestFullVisual": {
+      "path": "visual-comparison/acceptance-layout/results.json",
+      "pairs": 20,
+      "withinTwoPercent": 18,
+      "decoded": 20,
+      "consoleErrors": 0,
+      "overflow": 0,
+      "brokenImages": 0,
+      "httpFailures": 0,
+      "aborts": {
+        "media": 10,
+        "xhr": 6
+      }
+    },
+    "targetedRecaptures": [
+      "visual-comparison/acceptance-search/results.json",
+      "visual-comparison/acceptance-cart/results.json",
+      "visual-comparison/acceptance-product/results.json",
+      "visual-comparison/acceptance-contact/results.json"
+    ],
+    "playwrightExpanded": {
+      "passed": 26,
+      "failed": 1,
+      "skipped": 1,
+      "failedCase": "mobile Filter by checkbox timing",
+      "skipReason": "Mobile-only test excluded on desktop",
+      "targetedMobileRetest": "passed"
+    },
+    "interactionMatrix": {
+      "total": 88,
+      "statuses": {
+        "Pending": 35,
+        "Pass": 24,
+        "Partial": 22,
+        "Deferred": 7
+      },
+      "path": "INTERACTION_CHECKLIST.md"
+    },
+    "playwrightFooter": {
+      "passed": 2,
+      "total": 2
+    },
+    "credentialScan": {
+      "configuredValuesChecked": 6,
+      "bundleMatches": 0,
+      "stagedMatches": 0
+    },
+    "latestCombinedWithinTwoPercent": 19
   }
 }

@@ -47,3 +47,7 @@ MongoDB: local MongoDB 7+/8 **as a single-node replica set** (transactions need 
 ## Definition of done (every phase)
 
 Code + tests executed and passing (with output recorded), docs updated (PROGRESS, plus the schema/API docs if changed), §47 report delivered, then stop.
+
+## Phase 3 acceptance follow-up
+
+Phase 3 remains open for Atlas connectivity, visual acceptance and completion of the browser interaction matrix. Phase 4 still requires explicit approval.

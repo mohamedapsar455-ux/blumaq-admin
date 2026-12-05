@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import http from 'http';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import mongoose from 'mongoose';
 import request from 'supertest';
 
@@ -135,10 +137,29 @@ describe('Public Product API', () => {
     expect(r1.json.pagination.pages).toBe(Math.ceil(123 / 10));
   });
 
-  it('searches by text query', async () => {
-    const r = await req('/api/products', { query: { q: 'Solitaire' } });
-    expect(r.status).toBe(200);
-    expect(r.json.data.length).toBeGreaterThan(0);
+  it.each(['ring', 'rings', 'SOLITAIRE', 'BD-R0', 'rose gold', 'bridal', 'Nose Pins', '.*', '[ring]'])(
+    'matches original search selection, order and count for %s', async (q) => {
+      const window = { BQ: {} };
+      const context = { window, BQ: window.BQ };
+      const source = fs.readFileSync(new URL('../../blumaq-store/assets/js/data.js', import.meta.url), 'utf8');
+      vm.runInNewContext(source, context);
+      const { PRODUCTS, CATS } = window.BQ;
+      const categoryNames = new Map(CATS.map(({ id, name }) => [id, name]));
+      const normalize = (value) => value.toLowerCase().replace(/s\b/g, '');
+      const expected = Array.from(PRODUCTS.filter((p) => normalize(
+        p.n + ' ' + p.c + ' ' + categoryNames.get(p.cat) + ' ' + p.m + ' ' + p.t + (p.br ? ' bridal' : ''),
+      ).includes(normalize(q))), (p) => p.c);
+
+      const res = await req('/api/products', { query: { q, limit: '24' } });
+      expect(res.status).toBe(200);
+      expect(res.json.pagination.total).toBe(expected.length);
+      expect(res.json.data.map(({ sku }) => sku)).toEqual(expected.slice(0, 24));
+    },
+  );
+
+  it('rejects search input above the length limit', async () => {
+    const res = await req('/api/products', { query: { q: 'a'.repeat(201) } });
+    expect(res.status).toBe(400);
   });
 
   it('GET /api/products/:code returns single product', async () => {

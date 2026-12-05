@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
 import { formatPrice } from '@/utils/format';
+import { animateCartAdd } from '@/utils/animateCartAdd';
 import { assetUrl } from '@/utils/assets';
 import { Icon } from '@/components/icons/Icons';
 import ProductCard from '@/components/ui/ProductCard';
@@ -95,7 +96,7 @@ export default function ProductPage() {
 
           const catSlug = p.category?.slug;
           if (catSlug) {
-            api.get('/products', { params: { cat: catSlug, limit: 12 } })
+            api.get('/products', { params: { cat: catSlug, limit: 13, sort: 'featured' } })
               .then((r) => {
                 const docs = r.data?.data || [];
                 if (!cancelled) setSimilar(docs.filter((x) => x.sku !== p.sku).slice(0, 12));
@@ -114,12 +115,21 @@ export default function ProductPage() {
     return () => { cancelled = true; };
   }, [productCode]);
 
+  const recentCode = product?.sku || productCode;
   useEffect(() => {
-    const codes = recentlyViewed.filter((c) => c !== productCode).slice(0, 10);
-    if (codes.length === 0) { setRecentProducts([]); return; }
-    Promise.all(codes.map((c) => api.get(`/products/${encodeURIComponent(c)}`).catch(() => null)))
-      .then((all) => setRecentProducts(all.filter(Boolean).map((r) => r.data?.data || r.data).filter(Boolean)));
-  }, [productCode, recentlyViewed.length]);
+    const codes = recentlyViewed.filter((code) => code.toLowerCase() !== recentCode?.toLowerCase()).slice(0, 11);
+    const controller = new AbortController();
+    if (codes.length === 0) {
+      setRecentProducts([]);
+    } else {
+      Promise.all(codes.map((code) =>
+        api.get(`/products/${encodeURIComponent(code)}`, { signal: controller.signal }).catch(() => null)))
+        .then((all) => {
+          if (!controller.signal.aborted) setRecentProducts(all.map((response) => response?.data?.data).filter(Boolean));
+        });
+    }
+    return () => controller.abort();
+  }, [recentCode, recentlyViewed]);
 
   useEffect(() => {
     if (!buyRef.current) return;
@@ -202,6 +212,7 @@ export default function ProductPage() {
       return false;
     }
     addItem(p.sku, sel);
+    animateCartAdd(galleryRef.current?.querySelector('.gslide img'));
     showToast('Added to cart');
     return true;
   }
@@ -223,7 +234,12 @@ export default function ProductPage() {
           <div className="gal">
             <div className="gtrack" ref={galleryRef} onScroll={handleGalleryScroll}>
               {images.map((im, i) => (
-                <div className="gslide" key={i}>
+                <div className="gslide" key={i} onMouseMove={(event) => {
+                  const slide = event.currentTarget;
+                  const { left, top, width, height } = slide.getBoundingClientRect();
+                  const lens = slide.querySelector('.lens');
+                  lens.style.backgroundPosition = `${(event.clientX - left) / width * 100}% ${(event.clientY - top) / height * 100}%`;
+                }}>
                   <img src={im.url} alt={`${p.name} view ${i + 1}`} loading={i ? 'lazy' : undefined} />
                   <div className="lens" style={{ backgroundImage: `url(${im.url})` }} />
                 </div>

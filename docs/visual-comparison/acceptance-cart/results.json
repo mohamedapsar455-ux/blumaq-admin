@@ -1,0 +1,85 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "cart-empty--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        900
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 0,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        900
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 0.09,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-empty--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        844
+      ],
+      "react": [
+        390,
+        844
+      ],
+      "mismatchPercent": 0,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        1161
+      ],
+      "react": [
+        390,
+        1161
+      ],
+      "mismatchPercent": 0.26,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    }
+  ]
+}

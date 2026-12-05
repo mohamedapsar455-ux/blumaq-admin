@@ -1,0 +1,59 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "contact--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2094
+      ],
+      "react": [
+        1440,
+        2094
+      ],
+      "mismatchPercent": 0.44,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=95001",
+          "type": "image",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "contact--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3023
+      ],
+      "react": [
+        390,
+        3023
+      ],
+      "mismatchPercent": 1.47,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=95001",
+          "type": "image",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  ]
+}

@@ -38,15 +38,15 @@ export default function Modal() {
 
   return (
     <>
-      <div className="ov on" onClick={closeModal} />
-      <div className={`pan on pan-${modal}${wide ? ' wide' : ''}`} ref={panelRef}>
-        <div className="pan-top">
-          <h4>{modalTitle(modal)}</h4>
-          <button className="pan-x" onClick={closeModal} aria-label="Close">
+      <div className="ov open" onClick={closeModal} />
+      <div className={`modal open pan-${modal}${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={modalTitle(modal)} ref={panelRef}>
+        <div className="mh">
+          <h3>{modalTitle(modal)}</h3>
+          <button className="mx" onClick={closeModal} aria-label="Close">
             <Icon name="x" />
           </button>
         </div>
-        <div className="pan-body">
+        <div className="mb">
           <ModalContent modal={modal} data={modalData} />
         </div>
       </div>
@@ -436,7 +436,7 @@ function QuickViewPanel({ data }) {
       ? assetUrl(product.thumbnail.asset._id, 'm')
       : '';
   const pricePaise = product.pricePaise || 0;
-  const mrpPaise = product.compareAtPaise || Math.round(pricePaise * 1.12 / 1000) * 10 * 100;
+  const mrpPaise = product.compareAtPaise;
 
   function handleAdd() {
     addItem(product.sku || product.code);
@@ -453,7 +453,7 @@ function QuickViewPanel({ data }) {
         <p className="mute" style={{ margin: '6px 0 10px', fontSize: 13 }}>{product.shortDescription || ''}</p>
         <div className="pr" style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
           <b style={{ fontSize: 22 }}>{formatPrice(pricePaise)}</b>
-          <s className="mute">{formatPrice(mrpPaise)}</s>
+          {mrpPaise > pricePaise && <s className="mute">{formatPrice(mrpPaise)}</s>}
         </div>
         <div className="buy" style={{ marginTop: 14 }}>
           <button className="btn navy" onClick={handleAdd}>

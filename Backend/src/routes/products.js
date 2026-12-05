@@ -24,8 +24,8 @@ function createRouter(env) {
       tag: z.string().optional(),
       metal: z.string().optional(),
       price: z.string().optional(),
-      sort: z.enum(['featured', 'newest', 'price_asc', 'price_desc', 'name']).default('newest'),
-      q: z.string().max(200).optional(),
+      sort: z.enum(['interleaved', 'featured', 'newest', 'price_asc', 'price_desc', 'name']).optional(),
+      q: z.string().max(200).trim().optional(),
     }),
     body: z.object({}).optional(),
     params: z.object({}),
@@ -45,6 +45,7 @@ function createRouter(env) {
       if (metal) filter.metalLabel = metal;
       if (price) {
         const ranges = {
+          'u40': { pricePaise: { $lt: 4000000 } },
           'u25': { pricePaise: { $lt: 2500000 } },
           '25-50': { pricePaise: { $gte: 2500000, $lt: 5000000 } },
           '50-1l': { pricePaise: { $gte: 5000000, $lt: 10000000 } },
@@ -53,21 +54,72 @@ function createRouter(env) {
         };
         if (ranges[price]) Object.assign(filter, ranges[price]);
       }
-      if (q) filter.$text = { $search: q };
 
       const sortMap = {
         featured: { _id: 1 },
+        interleaved: { _id: 1 },
         newest: { createdAt: -1 },
         price_asc: { pricePaise: 1 },
         price_desc: { pricePaise: -1 },
         name: { name: 1 },
       };
-      const sortOrder = sortMap[sort] || sortMap.newest;
-      if (q) sortOrder.score = { $meta: 'textScore' };
+      const sortOrder = { ...sortMap[sort || (q ? 'featured' : 'newest')], _id: 1 };
+      const offset = (page - 1) * limit;
+      const fields = 'sku slug name pricePaise compareAtPaise metalLabel metalColour tags isBridal images thumbnail category';
+      if (sort === 'interleaved' && !q) {
+        const [rows, total] = await Promise.all([
+          Product.aggregate([
+            { $match: filter },
+            { $setWindowFields: {
+              partitionBy: '$category',
+              sortBy: { _id: 1 },
+              output: {
+                position: { $documentNumber: {} },
+                firstProduct: { $first: '$_id', window: { documents: ['unbounded', 'current'] } },
+              },
+            } },
+            { $sort: { position: 1, firstProduct: 1 } },
+            { $skip: offset },
+            { $limit: limit },
+            { $project: { _id: 1 } },
+          ]),
+          Product.countDocuments(filter),
+        ]);
+        const found = await Product.find({ ...filter, _id: { $in: rows.map(({ _id }) => _id) } })
+          .select(fields).populate('thumbnail', 'filename mimeType variants').lean();
+        const byId = new Map(found.map((product) => [String(product._id), product]));
+        return paginated(res, { docs: rows.map(({ _id }) => byId.get(String(_id))).filter(Boolean), total, page, limit });
+      }
+
+      if (q) {
+        const normalize = (value) => value.toLowerCase().replace(/s\b/g, '');
+        const needle = normalize(q);
+        const categories = await Category.find().select('name').lean();
+        const names = new Map(categories.map(({ _id, name }) => [String(_id), name]));
+        const candidates = Product.find(filter).select('name sku category metalLabel tags isBridal')
+          .sort(sortOrder).lean().cursor();
+        const ids = [];
+        let total = 0;
+
+        for await (const product of candidates) {
+          const value = normalize([
+            product.name, product.sku, names.get(String(product.category)),
+            product.metalLabel, ...(product.tags || []), product.isBridal ? 'bridal' : '',
+          ].join(' '));
+          if (!value.includes(needle)) continue;
+          if (total >= offset && ids.length < limit) ids.push(product._id);
+          total++;
+        }
+
+        const found = await Product.find({ ...filter, _id: { $in: ids } }).select(fields)
+          .populate('thumbnail', 'filename mimeType variants').lean();
+        const byId = new Map(found.map((product) => [String(product._id), product]));
+        return paginated(res, { docs: ids.map((id) => byId.get(String(id))).filter(Boolean), total, page, limit });
+      }
 
       const [docs, total] = await Promise.all([
         Product.find(filter)
-          .select('sku slug name pricePaise compareAtPaise metalLabel metalColour tags isBridal images thumbnail category')
+          .select(fields)
           .populate('thumbnail', 'filename mimeType variants')
           .sort(sortOrder)
           .skip((page - 1) * limit)

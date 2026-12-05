@@ -5,6 +5,7 @@ import useSiteData from '@/hooks/useSiteData';
 import ProductCard from '@/components/ui/ProductCard';
 import { Icon } from '@/components/icons/Icons';
 import { storage } from '@/utils/storage';
+import useUiStore from '@/stores/uiStore';
 import { assetUrl } from '@/utils/assets';
 
 const TRENDING = ['Jhumka', 'Solitaire', 'Bridal', 'Rose gold', 'Nose pin', 'Bangles', 'Pendant', 'Gift'];
@@ -12,6 +13,7 @@ const TRENDING = ['Jhumka', 'Solitaire', 'Bridal', 'Rose gold', 'Nose pin', 'Ban
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
   const { categories } = useSiteData();
+  const openModal = useUiStore((state) => state.openModal);
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [results, setResults] = useState([]);
   const [total, setTotal] = useState(0);
@@ -25,16 +27,17 @@ export default function SearchPage() {
   const popularRef = useRef(null);
 
   const doSearch = useCallback(async (q, save) => {
+    abortRef.current?.abort();
     q = q.trim();
     setQuery(q);
     if (q.length < 2) {
       setResults([]);
       setTotal(0);
       setSearched(false);
+      setLoading(false);
       return;
     }
 
-    if (abortRef.current) abortRef.current.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setLoading(true);
@@ -69,12 +72,14 @@ export default function SearchPage() {
   useEffect(() => {
     const initQ = searchParams.get('q');
     if (initQ) doSearch(initQ, true);
-    else if (inputRef.current && window.innerWidth >= 768) inputRef.current.focus();
+    else if (inputRef.current && window.innerWidth >= 900) inputRef.current.focus();
+    return () => { clearTimeout(timerRef.current); abortRef.current?.abort(); };
   }, []);
 
   useEffect(() => {
-    api.get('/products', { params: { tag: 'Bestseller', limit: 10 } })
-      .then((res) => setPopular(res.data?.data || []))
+    Promise.all(['Bestseller', 'Signature'].map((tag) =>
+      api.get('/products', { params: { tag, limit: 10, sort: 'featured' } })))
+      .then((responses) => setPopular(responses.flatMap((res) => res.data?.data || []).slice(0, 10)))
       .catch(() => {});
   }, []);
 
@@ -93,10 +98,8 @@ export default function SearchPage() {
   }
 
   function handleClear() {
-    setQuery('');
-    setResults([]);
-    setTotal(0);
-    setSearched(false);
+    clearTimeout(timerRef.current);
+    doSearch('', false);
     inputRef.current?.focus();
   }
 
@@ -120,17 +123,17 @@ export default function SearchPage() {
             <input
               ref={inputRef}
               type="search"
+              maxLength={200}
+              aria-label="Search jewellery"
               placeholder="Search for rings, jhumkas, bridal…"
               autoComplete="off"
               enterKeyHint="search"
               value={query}
               onChange={handleInput}
             />
-            {query && (
-              <button type="button" onClick={handleClear} aria-label="Clear">
-                <Icon name="x" className="s" />
-              </button>
-            )}
+            <button type="button" onClick={handleClear} aria-label="Clear">
+              <Icon name="x" className="s" />
+            </button>
           </form>
         </div>
 
@@ -145,10 +148,11 @@ export default function SearchPage() {
               </div>
             </div>
 
-            {recents.length > 0 && (
+            {
               <div className="sblock" data-up>
                 <h4>Recent searches <button onClick={clearRecents}>Clear</button></h4>
                 <div className="tchips">
+                  {!recents.length && <span className="mute" style={{ fontSize: '12.5px' }}>Your searches will show here</span>}
                   {recents.map((q) => (
                     <button key={q} onClick={() => handleChip(q)}>
                       <Icon name="clock" className="s" /> {q}
@@ -156,13 +160,13 @@ export default function SearchPage() {
                   ))}
                 </div>
               </div>
-            )}
+            }
 
             <div className="sblock" data-up>
               <h4>Browse categories</h4>
               <div className="tchips" style={{ gap: 8 }}>
                 {categories.map((cat) => {
-                  const imgId = cat.image?.asset?._id || cat.image?.asset;
+                  const imgId = cat.thumbImage;
                   return (
                     <Link key={cat.slug} className="chip" to={`/shop?cat=${cat.slug}`}>
                       {imgId && <img src={assetUrl(imgId, 's')} alt="" />}
@@ -175,29 +179,28 @@ export default function SearchPage() {
           </div>
         )}
 
-        {searched && (
-          <p className="mute" style={{ fontSize: '13px', margin: '6px 0 10px' }}>
-            {total} result{total === 1 ? '' : 's'} for &ldquo;{query}&rdquo;
-          </p>
-        )}
+        <p className="mute" style={{ fontSize: '13px', margin: '6px 0 10px' }}>
+          {searched && <>{total} result{total === 1 ? '' : 's'} for &ldquo;{query}&rdquo;</>}
+        </p>
 
         {searched && results.length === 0 && !loading && (
           <div className="empty">
             <h3>No designs found</h3>
             <p>Try &ldquo;ring&rdquo;, &ldquo;jhumka&rdquo;, &ldquo;bridal&rdquo; or &ldquo;rose gold&rdquo; — or ask our experts.</p>
-            <button className="btn gold" onClick={() => window.open('https://wa.me/918807360600', '_blank', 'noopener')}>Enquire now</button>
+            <button className="btn gold" onClick={() => openModal('enquiry')}>Enquire now</button>
           </div>
         )}
 
         {searched && results.length > 0 && (
-          <div className="grid">
+          <div className="grid" aria-label="Search results">
             {results.map((p, i) => (
               <ProductCard key={p._id || p.sku || i} product={p} index={i} />
             ))}
           </div>
         )}
 
-        {showIdle && popular.length > 0 && (
+      </div>
+      {popular.length > 0 && (
           <section className="sec">
             <div className="wrap shr" data-up>
               <div>
@@ -223,8 +226,7 @@ export default function SearchPage() {
               </div>
             </div>
           </section>
-        )}
-      </div>
+      )}
     </main>
   );
 }

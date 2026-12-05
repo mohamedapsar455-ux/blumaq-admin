@@ -4,9 +4,8 @@ import api from '@/api/client';
 import ProductCard from '@/components/ui/ProductCard';
 import LoadingState from '@/components/ui/LoadingState';
 
-const PAGE_SIZE = 8;
-
 export default function RecommendedFeed({ categories = [] } = {}) {
+  const pageSize = window.innerWidth >= 900 ? 8 : 6;
   const chips = [{ key: 'all', label: 'All' }, ...categories.map((category) => ({
     key: category.slug, label: category.name, thumb: assetUrl(category.thumbImage, 's'),
   }))];
@@ -19,7 +18,7 @@ export default function RecommendedFeed({ categories = [] } = {}) {
   const fetchProducts = useCallback(async (category, pageNum, append) => {
     setLoading(true);
     try {
-      const params = { page: pageNum, limit: PAGE_SIZE, sort: 'newest' };
+      const params = { page: pageNum, limit: pageSize, sort: category === 'all' ? 'interleaved' : 'featured' };
       if (category !== 'all') params.cat = category;
       const res = await api.get('/products', { params });
       const docs = res.data?.data || [];
@@ -31,7 +30,7 @@ export default function RecommendedFeed({ categories = [] } = {}) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [pageSize]);
 
   useEffect(() => {
     setPage(1);
@@ -77,7 +76,7 @@ export default function RecommendedFeed({ categories = [] } = {}) {
 
       <div className="wrap">
         {loading && products.length === 0 ? (
-          <LoadingState count={PAGE_SIZE} />
+          <LoadingState count={pageSize} />
         ) : (
           <div className="grid" id="feed" style={{ marginTop: 10 }}>
             {products.map((p, i) => (

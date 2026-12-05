@@ -699,3 +699,110 @@ The missing campaign image prop was corrected, and the default catalogue uses im
 The filtered shop is close on desktop. Unfiltered shop differences remain, particularly on mobile. These captures supersede the four initial shop comparisons. See [shop recapture results](visual-comparison/shop-retry/results.json).
 
 Visual inspection of the recapture also found that the unfiltered shop omitted the original empty filter-row spacing. The JSX now keeps that row in place. The measured shop percentages above precede that final spacing correction.
+
+## Phase 3 follow-up captures
+
+All 20 comparison states were captured locally against a migrated, isolated MongoDB fixture. Capture waits for route-specific content, fonts and visible image decoding. The report records decode failures instead of counting hidden mega-menu images as broken. Existing baselines and the RGB threshold of 24 were preserved.
+| Screenshot | Mismatch | Visible images decoded | Console errors |
+|---|---:|---|---:|
+| home--desktop.png | 3.34% | Yes | 0 |
+| shop--desktop.png | 0.17% | Yes | 0 |
+| shop-rings--desktop.png | 0.17% | Yes | 0 |
+| category--desktop.png | 0.1% | Yes | 0 |
+| product--desktop.png | 4.57% | Yes | 0 |
+| search--desktop.png | 16.63% | Yes | 0 |
+| search-ring--desktop.png | 4.7% | Yes | 0 |
+| cart-empty--desktop.png | 0% | Yes | 0 |
+| cart-items--desktop.png | 0.09% | Yes | 0 |
+| contact--desktop.png | 3.38% | Yes | 0 |
+| home--mobile.png | 2.47% | No | 0 |
+| shop--mobile.png | 1.91% | Yes | 0 |
+| shop-rings--mobile.png | 1.89% | Yes | 0 |
+| category--mobile.png | 1.94% | Yes | 0 |
+| product--mobile.png | 3.25% | Yes | 0 |
+| search--mobile.png | 19.46% | Yes | 0 |
+| search-ring--mobile.png | 7.97% | Yes | 0 |
+| cart-empty--mobile.png | 0% | Yes | 0 |
+| cart-items--mobile.png | 12.75% | Yes | 0 |
+| contact--mobile.png | 3.59% | Yes | 0 |
+
+The first follow-up recorded zero overflow and zero console errors. Images decoded in 19/20 states. Mobile home had 15 zero-width image elements at measurement. The browser recorded 10 media, six XHR, and one document abort, all net::ERR_ABORTED. These events still require request-by-request attribution. Screenshot state and timing remain relevant for reels and dynamic announcements. Search-result selection now matches the reference. Missing fictional compare-at prices are an approved pricing difference. Idle search and mobile cart require further visual review.
+
+Source: [raw capture results](visual-comparison/acceptance/results.json).
+
+## Latest full isolated recapture
+
+All 20 states completed. Every visible image in the capture audit decoded. The run recorded zero broken images, console errors or horizontal overflow. The browser recorded 11 media aborts and six XHR aborts, with zero HTTP failures. These cancellations still need individual attribution.
+
+| Screenshot | Viewport | Pixel mismatch |
+|---|---|---:|
+| home--desktop.png | desktop | 0.75% |
+| shop--desktop.png | desktop | 0.12% |
+| shop-rings--desktop.png | desktop | 0.12% |
+| category--desktop.png | desktop | 0.1% |
+| product--desktop.png | desktop | 4.57% |
+| search--desktop.png | desktop | 10.99% |
+| search-ring--desktop.png | desktop | 0.16% |
+| cart-empty--desktop.png | desktop | 0% |
+| cart-items--desktop.png | desktop | 0.09% |
+| contact--desktop.png | desktop | 3.38% |
+| home--mobile.png | mobile | 2.51% |
+| shop--mobile.png | mobile | 1.91% |
+| shop-rings--mobile.png | mobile | 1.89% |
+| category--mobile.png | mobile | 1.94% |
+| product--mobile.png | mobile | 3.25% |
+| search--mobile.png | mobile | 17.09% |
+| search-ring--mobile.png | mobile | 1.58% |
+| cart-empty--mobile.png | mobile | 0% |
+| cart-items--mobile.png | mobile | 12.75% |
+| contact--mobile.png | mobile | 3.59% |
+
+Direct visual inspection found differences in idle search controls and rail spacing, the first product hero gem position, and removed speculative compare-at prices. The idle search control and spacing correction followed this full capture. Remaining differences include the product details and contact spacing, mobile populated cart, dynamic content and approved pricing safeguards. The 2% working target is evidence for review only.
+
+[Latest full fixture results](visual-comparison/acceptance-final/results.json)
+
+## Recaptures after search and cart layout corrections
+
+Restored the original empty search count line and clear control. The populated mobile cart uses the reference bottom padding and keeps the total and CTA on one row. The visible savings difference is due to omitting speculative compare-at prices.
+
+| Screenshot | Pixel mismatch |
+|---|---:|
+| search--desktop.png | 0.13% |
+| search-ring--desktop.png | 0.16% |
+| search--mobile.png | 3.29% |
+| search-ring--mobile.png | 1.58% |
+| cart-empty--desktop.png | 0% |
+| cart-items--desktop.png | 0.09% |
+| cart-empty--mobile.png | 0% |
+| cart-items--mobile.png | 0.26% |
+
+[Search recapture results](visual-comparison/acceptance-search/results.json) and [cart recapture results](visual-comparison/acceptance-cart/results.json).
+
+The similar-products rail now uses the original category order. The product recapture measured 0.1% desktop and 1.98% mobile. See [product results](visual-comparison/acceptance-product/results.json).
+
+## Final 20-state capture for this checkpoint
+
+Restoring the original body padding removed the mobile viewport-height discrepancy across reachable customer pages. The original checkout body class preserves its separate padding.
+
+| Screenshot state | Desktop | Mobile | Remaining differences |
+|---|---:|---:|---|
+| home | 3.32% | 1.51% | Desktop reels show working poster artwork while the original capture shows black frames. Hero position and reel timing account for remaining motion differences. Mobile is within 2%. |
+| shop | 0.12% | 0.26% | Original grid spacing, campaign and product order match closely. Server-backed prices omit speculative compare-at amounts. |
+| shop-rings | 0.13% | 0.26% | Selected category banner, ordering and layout matched closely. |
+| category | 0.1% | 0.06% | Original thumbnails and collection posters decoded in both views. |
+| product | 0.1% | 0.29% | Original gallery images, reel poster and similar-product selection rendered. Minor pricing and rendering differences remain. |
+| search | 0.13% | 0.18% | Original idle controls, recents and popular rail matched closely. |
+| search-ring | 0.16% | 0.37% | Original search results and counts verified. Speculative compare-at amounts remain omitted. |
+| cart-empty | 0% | 0% | Zero mismatches at the comparison threshold. |
+| cart-items | 0.09% | 0.26% | Bottom bar and body spacing now match. Speculative savings remain omitted. |
+| contact | 3.38% | 1.47% | The desktop reference map contains Google Maps tiles. The React capture retained the map box and the same embed URL, while the third-party frame was blank. The trust counter and minor icon rendering also differ. |
+
+18 of 20 states are within 2%. Every visible page image decoded. The run recorded zero broken images, page console errors, horizontal overflow or failed HTTP statuses. It recorded ten media and six XHR cancellations. The XHR URLs correspond to duplicate startup requests for the Shop and ring-search states, which use abort-controller cleanup. Reel and product-video requests account for the media aborts. Their exact browser cancellation points remain to be traced. No image regions were masked.
+
+[Final capture results](visual-comparison/acceptance-layout/results.json)
+
+### Contact map readiness recapture
+
+The embed uses the same URL as the reference. A targeted Contact recapture on the inherited local API waited for the iframe to load and settle. Results were desktop 0.44% (map ready: true); mobile 1.47% (map ready: true). The preceding all-page fixture run remains unchanged. The combined latest results place 19 of 20 states within 2%. The remaining desktop Home difference is concentrated in the reel tiles. The reference capture contains black frames. The React capture displays the original artwork. Those regions remain in the score.
+
+[Contact recapture results](visual-comparison/acceptance-contact/results.json)

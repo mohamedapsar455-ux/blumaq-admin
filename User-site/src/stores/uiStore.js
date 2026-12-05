@@ -22,7 +22,7 @@ const useUiStore = create((set) => ({
 
   addRecentlyViewed(code) {
     set((state) => {
-      const items = [code, ...state.recentlyViewed.filter((c) => c !== code)].slice(0, 20);
+      const items = [code, ...state.recentlyViewed.filter((c) => c !== code)].slice(0, 12);
       storage.set('recent', items);
       return { recentlyViewed: items };
     });

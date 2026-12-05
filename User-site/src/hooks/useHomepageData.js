@@ -15,7 +15,7 @@ export default function useHomepageData() {
       try {
         const [homeRes, giftsRes] = await Promise.all([
           api.get('/homepage'),
-          api.get('/products', { params: { price: 'u25', sort: 'price_asc', limit: 12 } }),
+          api.get('/products', { params: { price: 'u40', sort: 'price_asc', limit: 12 } }),
         ]);
 
         const home = homeRes.data?.data || homeRes.data || {};
