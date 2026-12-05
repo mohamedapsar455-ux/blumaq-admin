@@ -1,0 +1,530 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import api from '@/api/client';
+import { formatPrice } from '@/utils/format';
+import { assetUrl } from '@/utils/assets';
+import { Icon } from '@/components/icons/Icons';
+import ProductCard from '@/components/ui/ProductCard';
+import LoadingState from '@/components/ui/LoadingState';
+import useCartStore from '@/stores/cartStore';
+import useWishlistStore from '@/stores/wishlistStore';
+import useUiStore from '@/stores/uiStore';
+import useSiteData from '@/hooks/useSiteData';
+
+const PUR = [
+  { k: '14 KT', f: 0.86 },
+  { k: '18 KT', f: 1 },
+  { k: '22 KT', f: 1.11 },
+];
+
+const METAL_COLOURS = [
+  { key: 'Yellow', color: '#e0b866' },
+  { key: 'Rose', color: '#e4a993' },
+  { key: 'White', color: '#e6e6e6' },
+];
+
+const REEL_MAP = {
+  rings: 'reel-rings',
+  earrings: 'reel-earrings',
+  jhumkas: 'reel-jhumka',
+  necklaces: 'reel-necklace',
+  pendants: 'reel-diamond',
+  bangles: 'reel-bridal',
+  bracelets: 'reel-diamond',
+  nosepins: 'reel-diamond',
+};
+
+function getSizes(catSlug) {
+  if (catSlug === 'rings') return ['8', '10', '12', '14', '16', '18', '20', '22'];
+  if (catSlug === 'bangles') return ['2.2', '2.4', '2.6', '2.8'];
+  return ['6.5 in', '7 in', '7.5 in'];
+}
+
+function needsSize(catSlug) {
+  return ['rings', 'bangles', 'bracelets'].includes(catSlug);
+}
+
+function pinMsg(v) {
+  const local = /^62/.test(v);
+  const d = new Date();
+  d.setDate(d.getDate() + (local ? 2 : 5));
+  const dateStr = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  return local
+    ? `Delivery by <b>${dateStr}</b> · Try at home available in Madurai`
+    : `Delivery by <b>${dateStr}</b> · Free insured shipping`;
+}
+
+export default function ProductPage() {
+  const { code } = useParams();
+  const [searchParams] = useSearchParams();
+  const productCode = code || searchParams.get('code') || '';
+
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [similar, setSimilar] = useState([]);
+  const [recentProducts, setRecentProducts] = useState([]);
+  const [error, setError] = useState(null);
+
+  const { rates } = useSiteData();
+  const addItem = useCartStore((s) => s.addItem);
+  const toggleWish = useWishlistStore((s) => s.toggle);
+  const hasWish = useWishlistStore((s) => s.has(productCode));
+  const showToast = useUiStore((s) => s.showToast);
+  const openModal = useUiStore((s) => s.openModal);
+  const addRecentlyViewed = useUiStore((s) => s.addRecentlyViewed);
+  const recentlyViewed = useUiStore((s) => s.recentlyViewed);
+
+  const [sel, setSel] = useState({ pur: '18 KT', col: 'Yellow', q: 'GH-SI', size: '' });
+  const [galleryIdx, setGalleryIdx] = useState(0);
+  const [custOpen, setCustOpen] = useState(true);
+  const [pincode, setPincode] = useState(() => {
+    try { return localStorage.getItem('bq_pin') || ''; } catch { return ''; }
+  });
+  const [pinResult, setPinResult] = useState('');
+  const [stickyShow, setStickyShow] = useState(false);
+
+  const galleryRef = useRef(null);
+  const buyRef = useRef(null);
+  const sizeRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    async function load() {
+      try {
+        const res = await api.get(`/products/${encodeURIComponent(productCode)}`);
+        const p = res.data?.data || res.data;
+        if (!cancelled) {
+          setProduct(p);
+          setLoading(false);
+          document.title = `${p.name} | Blumaq Diamonds`;
+          addRecentlyViewed(p.sku || productCode);
+          if (p.metalColour === 'rose') setSel((s) => ({ ...s, col: 'Rose' }));
+
+          const catSlug = p.category?.slug;
+          if (catSlug) {
+            api.get('/products', { params: { cat: catSlug, limit: 12 } })
+              .then((r) => {
+                const docs = r.data?.data || [];
+                if (!cancelled) setSimilar(docs.filter((x) => x.sku !== p.sku).slice(0, 12));
+              })
+              .catch(() => {});
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setError('Product not found');
+          setLoading(false);
+        }
+      }
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [productCode]);
+
+  useEffect(() => {
+    const codes = recentlyViewed.filter((c) => c !== productCode).slice(0, 10);
+    if (codes.length === 0) { setRecentProducts([]); return; }
+    Promise.all(codes.map((c) => api.get(`/products/${encodeURIComponent(c)}`).catch(() => null)))
+      .then((all) => setRecentProducts(all.filter(Boolean).map((r) => r.data?.data || r.data).filter(Boolean)));
+  }, [productCode, recentlyViewed.length]);
+
+  useEffect(() => {
+    if (!buyRef.current) return;
+    const obs = new IntersectionObserver((entries) => {
+      const show = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
+      setStickyShow(show);
+    });
+    obs.observe(buyRef.current);
+    return () => obs.disconnect();
+  }, [product]);
+
+  useEffect(() => {
+    if (pincode) setPinResult(pinMsg(pincode));
+  }, []);
+
+  const price = useCallback(() => {
+    if (!product) return 0;
+    const f = PUR.find((x) => x.k === sel.pur)?.f || 1;
+    return product.pricePaise * f * (sel.q === 'EF-VVS' ? 1.12 : 1);
+  }, [product, sel.pur, sel.q]);
+
+  if (loading) return (
+    <main><div className="wrap" style={{ paddingTop: 14 }}>
+      <LoadingState count={1} type="detail" />
+    </div></main>
+  );
+
+  if (error || !product) return (
+    <main><div className="wrap" style={{ padding: '4rem 0', textAlign: 'center' }}>
+      <h2>Product not found</h2>
+      <p className="mute">The product you're looking for doesn't exist or has been removed.</p>
+      <Link className="btn gold" to="/shop">Browse all designs</Link>
+    </div></main>
+  );
+
+  const p = product;
+  const catSlug = p.category?.slug || '';
+  const catName = p.category?.name || '';
+  const images = (p.images || []).map((im) => ({
+    url: im.asset ? assetUrl(im.asset._id || im.asset, 'l') : '',
+    thumbUrl: im.asset ? assetUrl(im.asset._id || im.asset, 's') : '',
+  })).filter((im) => im.url);
+  const reel = REEL_MAP[catSlug];
+  const totalSlides = images.length + (reel ? 1 : 0);
+  const sizes = getSizes(catSlug);
+  const showSize = needsSize(catSlug);
+  const gold22Rate = rates?.gold22 || 0;
+
+  function scrollGallery(idx) {
+    if (galleryRef.current) {
+      galleryRef.current.scrollTo({ left: galleryRef.current.clientWidth * idx, behavior: 'smooth' });
+    }
+    setGalleryIdx(idx);
+  }
+
+  function handleGalleryScroll() {
+    if (!galleryRef.current) return;
+    const idx = Math.round(galleryRef.current.scrollLeft / galleryRef.current.clientWidth);
+    setGalleryIdx(idx);
+  }
+
+  function handleWish() {
+    const added = toggleWish(p.sku);
+    showToast(added ? 'Added to wishlist' : 'Removed from wishlist');
+  }
+
+  function handlePinSubmit(e) {
+    e.preventDefault();
+    const v = e.target.elements.pin.value;
+    if (!/^\d{6}$/.test(v)) {
+      setPinResult('<span style="color:var(--err)">Enter a valid 6-digit pincode</span>');
+      return;
+    }
+    try { localStorage.setItem('bq_pin', v); } catch {}
+    setPincode(v);
+    setPinResult(pinMsg(v));
+  }
+
+  function doAdd() {
+    if (showSize && !sel.size) {
+      showToast('Please select a size');
+      sizeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    addItem(p.sku, sel);
+    showToast('Added to cart');
+    return true;
+  }
+
+  function handleBuyNow() {
+    if (doAdd()) {
+      setTimeout(() => { window.location.href = '/cart'; }, 600);
+    }
+  }
+
+  const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(p.pricePaise)}. Please share more details.`);
+
+  return (
+    <main>
+      <div className="wrap" style={{ paddingTop: 14 }}>
+        {/* PDP grid */}
+        <div className="pdp">
+          {/* Gallery */}
+          <div className="gal">
+            <div className="gtrack" ref={galleryRef} onScroll={handleGalleryScroll}>
+              {images.map((im, i) => (
+                <div className="gslide" key={i}>
+                  <img src={im.url} alt={`${p.name} view ${i + 1}`} loading={i ? 'lazy' : undefined} />
+                  <div className="lens" style={{ backgroundImage: `url(${im.url})` }} />
+                </div>
+              ))}
+              {reel && (
+                <div className="gslide" data-v>
+                  <video
+                    src={`/assets/v/${reel}.mp4`}
+                    poster={`/assets/v/${reel}.jpg`}
+                    muted
+                    loop
+                    playsInline
+                  />
+                </div>
+              )}
+            </div>
+
+            <button className={`wl${hasWish ? ' on' : ''}`} onClick={handleWish}>
+              <Icon name="heart" />
+            </button>
+
+            <span className="gcount">{galleryIdx + 1} / {totalSlides}</span>
+
+            <div className="gthumbs">
+              {images.map((im, i) => (
+                <button key={i} className={i === galleryIdx ? 'on' : ''} onClick={() => scrollGallery(i)}>
+                  <img src={im.thumbUrl} alt="" />
+                </button>
+              ))}
+              {reel && (
+                <button
+                  className={galleryIdx === images.length ? 'on' : ''}
+                  onClick={() => scrollGallery(images.length)}
+                >
+                  <img src={`/assets/v/${reel}.jpg`} alt="" />
+                  <span className="pl"><Icon name="play" className="s" /></span>
+                </button>
+              )}
+            </div>
+
+            <div className="certs">
+              Certified by <span>IGI</span><span>BIS 916</span><span>Dosham-free</span>
+            </div>
+          </div>
+
+          {/* Product info */}
+          <div className="pinfo" data-up>
+            <div className="bc">
+              <Link to="/">Home</Link> / <Link to={`/shop?cat=${catSlug}`}>{catName}</Link>
+            </div>
+
+            <h1>{p.name}</h1>
+            <div className="code">Product code: {p.sku} · {p.metalLabel}</div>
+
+            {/* Purity options */}
+            <div className="pur">
+              {PUR.map((x) => {
+                const pVal = p.pricePaise * x.f * (sel.q === 'EF-VVS' ? 1.12 : 1);
+                return (
+                  <button
+                    key={x.k}
+                    className={sel.pur === x.k ? 'on' : ''}
+                    onClick={() => setSel((s) => ({ ...s, pur: x.k }))}
+                  >
+                    <small>{x.k}</small>
+                    <b>{formatPrice(pVal)}</b>
+                    <em>Select</em>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pnote">
+              Price inclusive of GST · Final value confirmed against today's gold rate
+              {gold22Rate ? ` (₹${gold22Rate.toLocaleString('en-IN')}/g 22K)` : ''}
+            </div>
+
+            <div className="prow">
+              <span className="vc"><Icon name="video" className="s" /></span>
+              Want a closer look?{' '}
+              <button className="lk" onClick={() => openModal('vcall', { code: p.sku, name: p.name })}>
+                Book a video call
+              </button>
+            </div>
+
+            {/* Pincode check */}
+            <div className="pbox">
+              <form className="pin" onSubmit={handlePinSubmit}>
+                <label><Icon name="pin" className="s" />Deliver to</label>
+                <div className="ib">
+                  <input name="pin" inputMode="numeric" placeholder="Enter pincode" defaultValue={pincode} />
+                  <button type="submit">Check</button>
+                </div>
+                <div className="res" dangerouslySetInnerHTML={{
+                  __html: pinResult || '<span class="mute">Check delivery date & try-at-home availability</span>',
+                }} />
+              </form>
+            </div>
+
+            {p.shortDescription && <p className="summ">{p.shortDescription}</p>}
+
+            {/* Customize */}
+            <div className={`cust${custOpen ? ' open' : ''}`}>
+              <button type="button" onClick={() => setCustOpen((o) => !o)}>
+                Customise this design <Icon name="plus" className="s" />
+              </button>
+              <div className="cb">
+                <div>
+                  <div className="opts">
+                    <div className="ogrp">
+                      <span>Metal</span>
+                      {METAL_COLOURS.map((m) => (
+                        <button
+                          key={m.key}
+                          className={`opt${sel.col === m.key ? ' on' : ''}`}
+                          onClick={() => setSel((s) => ({ ...s, col: m.key }))}
+                        >
+                          <i style={{ background: m.color }} />{m.key}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="ogrp">
+                      <span>Diamond</span>
+                      <button className={`opt${sel.q === 'GH-SI' ? ' on' : ''}`} onClick={() => setSel((s) => ({ ...s, q: 'GH-SI' }))}>
+                        GH-SI
+                      </button>
+                      <button className={`opt${sel.q === 'EF-VVS' ? ' on' : ''}`} onClick={() => setSel((s) => ({ ...s, q: 'EF-VVS' }))}>
+                        EF-VVS
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Size */}
+            {showSize && (
+              <div className="size" ref={sizeRef}>
+                <b>Size</b>
+                <select value={sel.size} onChange={(e) => setSel((s) => ({ ...s, size: e.target.value }))}>
+                  <option value="">Select size</option>
+                  {sizes.map((s) => <option key={s}>{s}</option>)}
+                </select>
+                <button className="lk" style={{ color: '#2f6fb7', fontWeight: 500 }} onClick={() => openModal('sizer')}>
+                  Size guide · Free sizer
+                </button>
+              </div>
+            )}
+
+            {/* Buy buttons */}
+            <div className="buy" ref={buyRef}>
+              <button className="btn navy" onClick={doAdd}>
+                <Icon name="bag" className="s" />Add to cart
+              </button>
+              <button className="btn gold" onClick={handleBuyNow}>Buy now</button>
+            </div>
+
+            {/* Secondary actions */}
+            <div className="buy2">
+              <button onClick={() => openModal('enquiry', { code: p.sku })}>
+                <Icon name="mail" className="s" />Enquire
+              </button>
+              <a className="w" target="_blank" rel="noopener" href={`https://wa.me/918807360600?text=${waMsg}`}>
+                <Icon name="wa" className="s" />WhatsApp
+              </a>
+              <button onClick={() => {
+                if (navigator.share) navigator.share({ title: p.name, url: window.location.href });
+                else { navigator.clipboard?.writeText(window.location.href); showToast('Link copied'); }
+              }}>
+                <Icon name="share" className="s" />Share
+              </button>
+            </div>
+
+            {/* Assurance */}
+            <div className="assure">
+              <div><Icon name="ex" />Lifetime exchange</div>
+              <div><Icon name="ret" />15-day returns</div>
+              <div><Icon name="shield" />Certified & hallmarked</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Product details tabs */}
+        <div className="ptabs">
+          <div className="tbl">
+            <h4>Product details</h4>
+            <dl>
+              <dt>Product code</dt><dd>{p.sku}</dd>
+              <dt>Category</dt><dd>{catName}</dd>
+              <dt>Metal</dt><dd>{p.metalLabel}</dd>
+              <dt>Diamond</dt><dd>Natural · GH colour · SI clarity</dd>
+              <dt>Certification</dt><dd>IGI certified · BIS hallmarked</dd>
+              <dt>Dosham</dt><dd>Dosham-free diamonds</dd>
+              {p.isBridal && <><dt>Occasion</dt><dd>Bridal · Engagement</dd></>}
+            </dl>
+            <p>Every Blumaq piece is crafted in-house in Madurai, hand-set and quality-checked under 10x magnification. Exact gross weight and diamond carat are shared on enquiry and printed on your certificate.</p>
+          </div>
+
+          <div>
+            <div className="promise">
+              <h4>The Blumaq promise</h4>
+              <div className="pg">
+                <div><Icon name="ex" />Lifetime exchange</div>
+                <div><Icon name="ret" />15-day returns</div>
+                <div><Icon name="shield" />Certified jewellery</div>
+                <div><Icon name="ship" />Free insured shipping</div>
+              </div>
+            </div>
+            <div className="cert">
+              <h4>Certified by IGI</h4>
+              <p>Every diamond comes with an independent International Gemological Institute certificate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Similar products rail */}
+      {similar.length > 0 && (
+        <SimilarRail title="Similar <em>designs</em>" kick="You may also like" products={similar} />
+      )}
+
+      {/* Recently viewed rail */}
+      {recentProducts.length > 0 && (
+        <SimilarRail title="Recently <em>viewed</em>" kick="Your history" products={recentProducts} />
+      )}
+
+      {/* Sticky bottom bar (mobile) */}
+      <div className={`pbar${stickyShow ? ' show' : ''}`}>
+        <div className="pp">
+          <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
+          <b>{formatPrice(price())}</b>
+        </div>
+        <button className="btn line sm" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
+          <Icon name="mail" className="s" />
+        </button>
+        <button className="btn gold" onClick={doAdd}>Add to cart</button>
+      </div>
+
+      {/* Sticky top bar (desktop scroll) */}
+      <div className={`pstick${stickyShow ? ' show' : ''}`}>
+        <div className="nm">
+          {images[0] && <img src={images[0].thumbUrl} alt="" />}
+          {p.name}
+        </div>
+        <div className="pu">
+          <span>{sel.pur} · {sel.col} Gold · {sel.q}</span>
+          <b>{formatPrice(price())}</b>
+        </div>
+        <button className="btn gold" onClick={doAdd}>Add to cart</button>
+      </div>
+    </main>
+  );
+}
+
+function SimilarRail({ title, kick, products }) {
+  const railRef = useRef(null);
+
+  function scroll(dir) {
+    if (!railRef.current) return;
+    const w = railRef.current.clientWidth * 0.8;
+    railRef.current.scrollBy({ left: dir * w, behavior: 'smooth' });
+  }
+
+  return (
+    <section className="sec">
+      <div className="wrap shr" data-up>
+        <div>
+          <span className="k">{kick}</span>
+          <h2 dangerouslySetInnerHTML={{ __html: title }} />
+        </div>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+          <div className="rarr">
+            <button aria-label="Previous" onClick={() => scroll(-1)}>
+              <svg className="i s" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+            </button>
+            <button aria-label="Next" onClick={() => scroll(1)}>
+              <svg className="i s" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="rail-w">
+        <div className="rail" ref={railRef}>
+          {products.map((p, i) => (
+            <ProductCard key={p._id || i} product={p} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

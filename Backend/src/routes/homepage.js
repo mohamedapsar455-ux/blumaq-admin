@@ -1,0 +1,68 @@
+const express = require('express');
+const HomepageSection = require('../models/HomepageSection');
+const Banner = require('../models/Banner');
+const Announcement = require('../models/Announcement');
+const Category = require('../models/Category');
+const Product = require('../models/Product');
+const MetalRate = require('../models/MetalRate');
+const { success } = require('../utils/response');
+
+function createRouter(env) {
+  const router = express.Router();
+  const previewDrafts = env.DEV_PREVIEW_DRAFTS === 'true';
+
+  router.get('/', async (_req, res, next) => {
+    try {
+      const [sections, banners, announcement, categories, rates] = await Promise.all([
+        HomepageSection.find({ enabled: true })
+          .populate('videos.video', 'filename mimeType variants size')
+          .populate('videos.poster', 'filename mimeType variants')
+          .sort({ order: 1 })
+          .lean(),
+        Banner.find({ type: 'hero', published: true })
+          .populate('image', 'filename mimeType variants')
+          .populate('layout.gemImage', 'filename mimeType variants')
+          .populate('layout.scatterImage', 'filename mimeType variants')
+          .sort({ displayOrder: 1 })
+          .lean(),
+        Announcement.findOne({ status: 'active' }).lean(),
+        Category.find({ status: 'active', showOnHome: true, archivedAt: null })
+          .select('name slug thumbImage homeImage homeTileSize displayOrder stats')
+          .populate('thumbImage', 'filename mimeType variants')
+          .populate('homeImage', 'filename mimeType variants')
+          .sort({ displayOrder: 1 })
+          .lean(),
+        MetalRate.aggregate([
+          { $sort: { metal: 1, karat: 1, effectiveFrom: -1 } },
+          { $group: { _id: { metal: '$metal', karat: '$karat' }, rate: { $first: '$$ROOT' } } },
+          { $replaceRoot: { newRoot: '$rate' } },
+          { $sort: { metal: 1, karat: -1 } },
+        ]),
+      ]);
+
+      const pFilter = previewDrafts
+        ? { archivedAt: null }
+        : { status: 'published', isActive: true, archivedAt: null };
+
+      const trending = await Product.find({ ...pFilter, tags: 'Bestseller' })
+        .select('sku slug name pricePaise metalLabel tags thumbnail')
+        .populate('thumbnail', 'filename mimeType variants')
+        .sort({ createdAt: -1 })
+        .limit(12)
+        .lean();
+
+      return success(res, {
+        announcement,
+        banners,
+        sections,
+        categories,
+        rates,
+        trending,
+      });
+    } catch (err) { next(err); }
+  });
+
+  return router;
+}
+
+module.exports = { createRouter };

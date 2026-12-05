@@ -7,6 +7,7 @@ const { logger } = require('./utils/logger');
 const { sanitize } = require('./middleware/sanitize');
 const { notFound } = require('./middleware/notFound');
 const { errorHandler } = require('./middleware/errorHandler');
+const { mountRoutes } = require('./routes');
 
 function createApp(env) {
   const app = express();
@@ -33,7 +34,7 @@ function createApp(env) {
   app.use(
     rateLimit({
       windowMs: 15 * 60 * 1000,
-      max: 300,
+      max: env.NODE_ENV === 'production' ? 300 : 5000,
       standardHeaders: true,
       legacyHeaders: false,
       message: { success: false, error: { code: 'RATE_LIMIT', message: 'Too many requests' } },
@@ -61,7 +62,7 @@ function createApp(env) {
     });
   });
 
-  // Future routes will be mounted here
+  mountRoutes(app, env);
 
   app.use(notFound);
   app.use(errorHandler);

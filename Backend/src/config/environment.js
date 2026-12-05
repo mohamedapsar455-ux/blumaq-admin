@@ -4,6 +4,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().min(1),
+  MONGODB_DB_NAME: z.string().trim().min(1).optional(),
   JWT_STAFF_SECRET: z.string().min(32),
   JWT_CUSTOMER_SECRET: z.string().min(32),
   REFRESH_TOKEN_SECRET: z.string().min(32),

@@ -9,7 +9,7 @@ async function start() {
   const env = loadEnv();
   const app = createApp(env);
 
-  await connectDB(env.MONGODB_URI);
+  await connectDB(env.MONGODB_URI, env.MONGODB_DB_NAME);
 
   app.listen(env.PORT, () => {
     logger.info(`Blumaq Diamonds API listening on port ${env.PORT} [${env.NODE_ENV}]`);

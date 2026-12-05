@@ -6,7 +6,7 @@
 2. Read `docs/MASTER_SPECIFICATION.md`, then the docs for the area you will touch:
    `UI_REFERENCE.md` (customer UI) · `ADMIN_SCREENSHOT_MAP.md` (admin UI) · `DATABASE_SCHEMA.md` · `API_DOCUMENTATION.md` · `PERMISSION_MATRIX.md` · `GRIDFS_ASSET_ARCHITECTURE.md` · `PRICING_ENGINE.md` · `MIGRATION_PLAN.md` · `SECURITY_REQUIREMENTS.md` · `TEST_PLAN.md` · `DEVELOPMENT_PLAN.md`.
 3. The full original requirement text is `phase-1.md`. It is authoritative.
-4. Work on **one phase only**. Do not start the next phase until the user approves the current one.
+4. Work on **one phase only** (phases may have subtasks A–G). Do not start the next phase until the user approves the current one.
 
 ## What this project is
 

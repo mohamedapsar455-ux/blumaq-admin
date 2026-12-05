@@ -3,7 +3,7 @@ const { logger } = require('../utils/logger');
 
 let isConnected = false;
 
-async function connectDB(uri) {
+async function connectDB(uri, dbName) {
   if (isConnected) return;
 
   mongoose.set('strictQuery', true);
@@ -22,7 +22,7 @@ async function connectDB(uri) {
     logger.warn('MongoDB disconnected');
   });
 
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { dbName });
 }
 
 async function disconnectDB() {

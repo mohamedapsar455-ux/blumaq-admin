@@ -1,6 +1,6 @@
 # REST API Architecture — DESIGN
 
-> Status: **designed in Phase 1, not implemented.** An OpenAPI 3.1 document (`Backend/docs/openapi.yaml`, served at `/api/docs` in non-production) will be generated from route validators starting in Phase 2. Keep this file in sync.
+> Status: **designed in Phase 1, partially implemented in Phase 2E.** Core public and admin endpoints for products, categories, homepage, settings, assets and auth are live. Remaining endpoints (customers, orders, coupons, etc.) are designed here and will be implemented in later phases. Keep this file in sync.
 
 ## Conventions
 

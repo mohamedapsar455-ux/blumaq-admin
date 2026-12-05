@@ -1,0 +1,583 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Icon } from '@/components/icons/Icons';
+import { formatPrice } from '@/utils/format';
+import { assetUrl } from '@/utils/assets';
+import useUiStore from '@/stores/uiStore';
+import useWishlistStore from '@/stores/wishlistStore';
+import useCartStore from '@/stores/cartStore';
+import { storage } from '@/utils/storage';
+import api from '@/api/client';
+
+const WA = 'https://wa.me/918807360600?text=';
+
+export default function Modal() {
+  const modal = useUiStore((s) => s.modal);
+  const modalData = useUiStore((s) => s.modalData);
+  const closeModal = useUiStore((s) => s.closeModal);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (modal) {
+      document.body.classList.add('no-scroll');
+    } else {
+      document.body.classList.remove('no-scroll');
+    }
+    return () => document.body.classList.remove('no-scroll');
+  }, [modal]);
+
+  useEffect(() => {
+    function onKey(e) { if (e.key === 'Escape') closeModal(); }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [closeModal]);
+
+  if (!modal) return null;
+
+  const wide = ['wish', 'sizer', 'quickview'].includes(modal);
+
+  return (
+    <>
+      <div className="ov on" onClick={closeModal} />
+      <div className={`pan on pan-${modal}${wide ? ' wide' : ''}`} ref={panelRef}>
+        <div className="pan-top">
+          <h4>{modalTitle(modal)}</h4>
+          <button className="pan-x" onClick={closeModal} aria-label="Close">
+            <Icon name="x" />
+          </button>
+        </div>
+        <div className="pan-body">
+          <ModalContent modal={modal} data={modalData} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function modalTitle(name) {
+  const titles = {
+    login: 'Account',
+    wish: 'Wishlist',
+    vcall: 'Book a video call',
+    sizer: 'Ring size guide',
+    pin: 'Check delivery',
+    enquiry: 'Enquire',
+    quickview: 'Quick view',
+    voucher: 'Apply voucher',
+    gift: 'Gift message',
+  };
+  return titles[name] || '';
+}
+
+function ModalContent({ modal, data }) {
+  switch (modal) {
+    case 'wish': return <WishlistPanel />;
+    case 'login': return <LoginPanel />;
+    case 'vcall': return <VideoCallPanel data={data} />;
+    case 'sizer': return <RingSizerPanel />;
+    case 'pin': return <PincodePanel />;
+    case 'enquiry': return <EnquiryPanel data={data} />;
+    case 'quickview': return <QuickViewPanel data={data} />;
+    case 'voucher': return <VoucherPanel />;
+    case 'gift': return <GiftPanel />;
+    default: return null;
+  }
+}
+
+/* ---------- Wishlist ---------- */
+function WishlistPanel() {
+  const items = useWishlistStore((s) => s.items);
+  const toggle = useWishlistStore((s) => s.toggle);
+  const showToast = useUiStore((s) => s.showToast);
+  const [products, setProducts] = useState({});
+
+  useEffect(() => {
+    items.forEach((code) => {
+      if (products[code]) return;
+      api.get(`/products/${code}`)
+        .then((res) => {
+          const p = res.data?.data;
+          if (p) setProducts((prev) => ({ ...prev, [code]: p }));
+        })
+        .catch(() => {});
+    });
+  }, [items]);
+
+  if (items.length === 0) {
+    return (
+      <div className="ok" style={{ padding: '30px 16px', textAlign: 'center' }}>
+        <div className="tick"><Icon name="heart" /></div>
+        <h3>No favourites yet</h3>
+        <p>Tap the heart on any design to save it here.</p>
+        <Link className="btn gold bl" to="/shop" onClick={() => useUiStore.getState().closeModal()}>Start shopping</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ fontSize: 13, marginBottom: 12 }}>{items.length} saved design{items.length === 1 ? '' : 's'}</p>
+      {items.map((code) => {
+        const p = products[code];
+        if (!p) return <div key={code} className="mute" style={{ padding: '8px 0', fontSize: 13 }}>{code} — loading…</div>;
+        const imgSrc = p.thumbnail?.asset?._id ? assetUrl(p.thumbnail.asset._id, 's') : p.images?.[0]?.asset?._id ? assetUrl(p.images[0].asset._id, 's') : '';
+        return (
+          <div key={code} style={{ display: 'flex', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line, #eee)', alignItems: 'center' }}>
+            <Link to={`/product/${p.slug || p.sku}`} onClick={() => useUiStore.getState().closeModal()} style={{ flex: '0 0 60px' }}>
+              <img src={imgSrc} alt="" style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8 }} />
+            </Link>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ fontSize: 13 }}>{p.name}</b>
+              <div style={{ fontSize: 13 }}>{formatPrice(p.pricePaise || 0)}</div>
+            </div>
+            <button style={{ color: 'var(--err, red)', fontSize: 12 }} onClick={() => { toggle(code); showToast('Removed from wishlist'); }}>Remove</button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- Login ---------- */
+function LoginPanel() {
+  const closeModal = useUiStore((s) => s.closeModal);
+  const showToast = useUiStore((s) => s.showToast);
+  const [step, setStep] = useState(0);
+  const [mobile, setMobile] = useState('');
+  const [otp, setOtp] = useState('');
+  const [error, setError] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (step === 0) {
+      if (!/^[6-9]\d{9}$/.test(mobile)) { setError('Enter a valid 10-digit mobile'); return; }
+      setError('');
+      setStep(1);
+      showToast(`OTP sent to +91 ${mobile}`);
+    } else {
+      if (otp.length !== 4) { setError('Enter the 4-digit OTP'); return; }
+      storage.set('user', { m: mobile });
+      closeModal();
+      showToast('You are logged in');
+    }
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Login or sign up with your mobile number</p>
+      <form noValidate onSubmit={handleSubmit}>
+        <div className={`fld${error && step === 0 ? ' err' : ''}`}>
+          <label htmlFor="f-login-mobile">Mobile number</label>
+          <div className="in">
+            <span className="pre">+91</span>
+            <input
+              id="f-login-mobile"
+              type="tel"
+              placeholder="10-digit mobile"
+              inputMode="numeric"
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            />
+          </div>
+          {error && step === 0 && <div className="er">{error}</div>}
+        </div>
+        {step === 1 && (
+          <div className={`fld${error && step === 1 ? ' err' : ''}`}>
+            <label htmlFor="f-login-otp">Enter OTP (demo: any 4 digits)</label>
+            <div className="in">
+              <input
+                id="f-login-otp"
+                type="tel"
+                placeholder="• • • •"
+                inputMode="numeric"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                autoFocus
+              />
+            </div>
+            {error && step === 1 && <div className="er">{error}</div>}
+          </div>
+        )}
+        <button className="btn navy bl" type="submit">{step === 0 ? 'Get OTP' : 'Verify & continue'}</button>
+        <p className="mute" style={{ fontSize: '11.5px', textAlign: 'center', margin: '12px 0 0' }}>
+          By continuing you agree to our Terms &amp; Privacy Policy
+        </p>
+      </form>
+    </div>
+  );
+}
+
+/* ---------- Video Call ---------- */
+function VideoCallPanel({ data }) {
+  const [done, setDone] = useState(false);
+  const [booked, setBooked] = useState({ slot: '', mobile: '' });
+  const [errors, setErrors] = useState({});
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const v = (n) => (fd.get(n) || '').trim();
+    const errs = {};
+    if (!v('name')) errs.name = 'Name is required';
+    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a valid mobile';
+    if (!v('slot')) errs.slot = 'Pick a slot';
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    setBooked({ slot: v('slot'), mobile: v('mobile') });
+    setDone(true);
+  }
+
+  if (done) {
+    return (
+      <div className="ok" style={{ padding: '20px 16px', textAlign: 'center' }}>
+        <div className="tick"><Icon name="check" /></div>
+        <h3>Video call booked</h3>
+        <p>{booked.slot}. We&apos;ll WhatsApp you a link on +91 {booked.mobile}.</p>
+        <button className="btn navy bl" onClick={() => useUiStore.getState().closeModal()}>Done</button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>See the design live with our expert — free, no obligation</p>
+      {data?.name && <p className="mute" style={{ fontSize: 13, marginBottom: 10 }}>Product: {data.name}</p>}
+      <form noValidate onSubmit={handleSubmit}>
+        <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
+        <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
+        <div className={`fld${errors.slot ? ' err' : ''}`} data-f="slot">
+          <label>Preferred slot *</label>
+          <div className="in">
+            <select name="slot" defaultValue="">
+              <option value="" disabled>Choose a slot</option>
+              <option>Today · 11 AM – 1 PM</option>
+              <option>Today · 4 PM – 6 PM</option>
+              <option>Tomorrow · 11 AM – 1 PM</option>
+              <option>Tomorrow · 4 PM – 8 PM</option>
+            </select>
+          </div>
+          {errors.slot && <div className="er">{errors.slot}</div>}
+        </div>
+        <button className="btn bl" style={{ background: 'var(--vid)', color: '#fff' }} type="submit">
+          <Icon name="video" className="s" /> Book video call
+        </button>
+      </form>
+    </div>
+  );
+}
+
+/* ---------- Ring Sizer ---------- */
+function RingSizerPanel() {
+  const rows = [[10, 15.9, 50], [12, 16.5, 52], [14, 17.2, 54], [16, 17.8, 56], [18, 18.5, 58], [20, 19.1, 60], [22, 19.8, 62], [24, 20.4, 64]];
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>
+        Find your ring size — or ask for a FREE ring sizer
+      </p>
+      <p style={{ fontSize: 13, color: 'var(--mute)' }}>
+        Wrap a strip of paper around your finger, mark the overlap and measure the length in mm. Match it to the circumference below.
+      </p>
+      <table className="sgtable">
+        <thead>
+          <tr><th>Indian size</th><th>Diameter (mm)</th><th>Circumference (mm)</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r[0]}><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{r[2]}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <a
+        className="btn gold bl"
+        style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+        target="_blank"
+        rel="noopener"
+        href={WA + encodeURIComponent('Hi Blumaq, please send me a FREE ring sizer.')}
+      >
+        <Icon name="wa" className="s" /> Request free ring sizer
+      </a>
+    </div>
+  );
+}
+
+/* ---------- Pincode ---------- */
+function PincodePanel() {
+  const [pin, setPin] = useState('');
+  const [result, setResult] = useState('');
+  const [error, setError] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!/^[1-9]\d{5}$/.test(pin)) {
+      setError('Enter a valid 6-digit pincode');
+      return;
+    }
+    setError('');
+    storage.set('pin', pin);
+    const local = /^62/.test(pin);
+    const d = new Date();
+    d.setDate(d.getDate() + (local ? 2 : 5));
+    const dateStr = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    setResult(
+      `Delivery by ${dateStr}${local ? ' · Try at home available in Madurai' : ' · Free insured shipping'}`
+    );
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Enter your pincode for delivery date &amp; try-at-home availability</p>
+      <form noValidate onSubmit={handleSubmit}>
+        <div className={`fld${error ? ' err' : ''}`} data-f="pin">
+          <label htmlFor="f-modal-pin">Pincode</label>
+          <div className="in">
+            <input
+              id="f-modal-pin"
+              type="tel"
+              placeholder="e.g. 625020"
+              inputMode="numeric"
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            />
+          </div>
+          {error && <div className="er">{error}</div>}
+        </div>
+        <button className="btn navy bl" type="submit">Check</button>
+      </form>
+      {result && (
+        <div style={{ marginTop: 12, fontSize: 13, color: 'var(--ok)' }}>
+          <Icon name="check" className="s" /> {result}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Enquiry ---------- */
+function EnquiryPanel({ data }) {
+  const showToast = useUiStore((s) => s.showToast);
+  const [done, setDone] = useState(false);
+  const [submitted, setSubmitted] = useState({ name: '', mobile: '', msg: '' });
+  const [errors, setErrors] = useState({});
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const v = (n) => (fd.get(n) || '').trim();
+    const errs = {};
+    if (!v('name')) errs.name = 'Name is required';
+    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a valid mobile';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
+    if (!v('loc')) errs.loc = 'Location is required';
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
+    const log = storage.get('enq', []);
+    log.push({ t: Date.now(), code: data?.code || '', name: v('name'), mobile: v('mobile'), email: v('email'), loc: v('loc') });
+    storage.set('enq', log);
+
+    const productInfo = data?.name ? ` about ${data.name} (${data.code})` : '';
+    const msg = `Hi Blumaq Diamonds, I would like to enquire${productInfo}.\nName: ${v('name')}\nMobile: ${v('mobile')}\nEmail: ${v('email')}\nLocation: ${v('loc')}`;
+
+    setSubmitted({ name: v('name').split(' ')[0], mobile: v('mobile'), msg });
+    setDone(true);
+    showToast('Enquiry submitted');
+  }
+
+  if (done) {
+    return (
+      <div className="ok" style={{ padding: '20px 16px', textAlign: 'center' }}>
+        <div className="tick"><Icon name="check" /></div>
+        <h3>Thank you, {submitted.name}!</h3>
+        <p>Your enquiry is received. We&apos;ll call you on +91 {submitted.mobile} shortly.</p>
+        <a className="btn wa bl" target="_blank" rel="noopener" href={WA + encodeURIComponent(submitted.msg)}>
+          <Icon name="wa" className="s" /> Also send on WhatsApp
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Our diamond consultant will call you within 2 working hours</p>
+      <form noValidate onSubmit={handleSubmit}>
+        <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
+        <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
+        <ModalField name="email" label="Email *" type="email" placeholder="you@email.com" error={errors.email} />
+        <ModalField name="loc" label="Location *" type="text" placeholder="City / Area" error={errors.loc} />
+        <label className="chk"><input type="checkbox" defaultChecked /> Send me updates on WhatsApp</label>
+        <button className="btn gold bl" type="submit">Submit enquiry</button>
+      </form>
+    </div>
+  );
+}
+
+/* ---------- Quick View ---------- */
+function QuickViewPanel({ data }) {
+  const addItem = useCartStore((s) => s.addItem);
+  const showToast = useUiStore((s) => s.showToast);
+  const closeModal = useUiStore((s) => s.closeModal);
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!data?.code) return;
+    api.get(`/products/${data.code}`)
+      .then((res) => { setProduct(res.data?.data || null); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, [data?.code]);
+
+  if (loading) return <p className="mute" style={{ padding: 16 }}>Loading…</p>;
+  if (!product) return <p className="mute" style={{ padding: 16 }}>Product not found.</p>;
+
+  const imgSrc = product.images?.[0]?.asset?._id
+    ? assetUrl(product.images[0].asset._id, 'm')
+    : product.thumbnail?.asset?._id
+      ? assetUrl(product.thumbnail.asset._id, 'm')
+      : '';
+  const pricePaise = product.pricePaise || 0;
+  const mrpPaise = product.compareAtPaise || Math.round(pricePaise * 1.12 / 1000) * 10 * 100;
+
+  function handleAdd() {
+    addItem(product.sku || product.code);
+    showToast('Added to cart');
+  }
+
+  return (
+    <div style={{ display: 'grid', gap: 14, padding: 16 }}>
+      <div style={{ borderRadius: 12, overflow: 'hidden', background: 'var(--tile)', aspectRatio: '1' }}>
+        <img src={imgSrc} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      </div>
+      <div>
+        <h3 className="serif" style={{ fontSize: 22, color: 'var(--navy)' }}>{product.name}</h3>
+        <p className="mute" style={{ margin: '6px 0 10px', fontSize: 13 }}>{product.shortDescription || ''}</p>
+        <div className="pr" style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
+          <b style={{ fontSize: 22 }}>{formatPrice(pricePaise)}</b>
+          <s className="mute">{formatPrice(mrpPaise)}</s>
+        </div>
+        <div className="buy" style={{ marginTop: 14 }}>
+          <button className="btn navy" onClick={handleAdd}>
+            <Icon name="bag" className="s" /> Add to cart
+          </button>
+          <Link className="btn gold" to={`/product/${product.slug || product.sku}`} onClick={closeModal}>
+            View details
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Voucher ---------- */
+function VoucherPanel() {
+  const closeModal = useUiStore((s) => s.closeModal);
+  const showToast = useUiStore((s) => s.showToast);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+
+  const vouchers = [
+    ['BLUMAQ5', '5% off on diamond value'],
+    ['FIRST2K', '₹2,000 off on first order above ₹40,000'],
+    ['GIFT1K', '₹1,000 off on gifts above ₹20,000'],
+  ];
+
+  function apply(v) {
+    if (!['BLUMAQ5', 'FIRST2K', 'GIFT1K'].includes(v)) {
+      setError('This voucher code is not valid');
+      return;
+    }
+    storage.set('voucher', v);
+    closeModal();
+    showToast(`Voucher ${v} applied`);
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    apply(code.trim().toUpperCase());
+  }
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Choose an offer or enter a code</p>
+      <form noValidate onSubmit={handleSubmit}>
+        <div className={`fld${error ? ' err' : ''}`} data-f="code">
+          <label htmlFor="f-voucher-code">Voucher code</label>
+          <div className="in">
+            <input
+              id="f-voucher-code"
+              type="text"
+              placeholder="Enter code"
+              style={{ textTransform: 'uppercase' }}
+              value={code}
+              onChange={(e) => { setCode(e.target.value); setError(''); }}
+            />
+          </div>
+          {error && <div className="er">{error}</div>}
+        </div>
+        <button className="btn navy bl" type="submit">Apply</button>
+      </form>
+      <div className="vlist">
+        {vouchers.map(([v, desc]) => (
+          <div key={v} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--line, #eee)' }}>
+            <span><b>{v}</b><br /><small className="mute">{desc}</small></span>
+            <button style={{ color: 'var(--navy)', fontWeight: 600, fontSize: 13 }} onClick={() => apply(v)}>Apply</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Gift ---------- */
+function GiftPanel() {
+  const closeModal = useUiStore((s) => s.closeModal);
+  const showToast = useUiStore((s) => s.showToast);
+  const [errors, setErrors] = useState({});
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const v = (n) => (fd.get(n) || '').trim();
+    const errs = {};
+    if (!v('to')) errs.to = 'Recipient name is required';
+    if (!v('from')) errs.from = 'Your name is required';
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    storage.set('gift', { to: v('to'), msg: v('msg').slice(0, 200), from: v('from') });
+    closeModal();
+    showToast('Gift message added');
+  }
+
+  const g = storage.get('gift', {});
+
+  return (
+    <div style={{ padding: 16 }}>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Free gift wrap &amp; hand-written card</p>
+      <form noValidate onSubmit={handleSubmit}>
+        <ModalField name="to" label="To *" type="text" placeholder="Recipient name" defaultValue={g.to} error={errors.to} />
+        <ModalField name="msg" label="Message" type="textarea" placeholder="Write something special (max 200 characters)" defaultValue={g.msg} />
+        <ModalField name="from" label="From *" type="text" placeholder="Your name" defaultValue={g.from} error={errors.from} />
+        <button className="btn gold bl" type="submit">Save message</button>
+      </form>
+    </div>
+  );
+}
+
+/* ---------- Shared field component ---------- */
+function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue }) {
+  const id = `f-modal-${name}`;
+  return (
+    <div className={`fld${error ? ' err' : ''}`} data-f={name}>
+      <label htmlFor={id}>{label}</label>
+      <div className={`in${type === 'textarea' ? ' ta' : ''}`}>
+        {prefix && <span className="pre">{prefix}</span>}
+        {type === 'textarea' ? (
+          <textarea id={id} name={name} placeholder={placeholder} defaultValue={defaultValue || ''} />
+        ) : (
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} defaultValue={defaultValue || ''} />
+        )}
+      </div>
+      {error && <div className="er">{error}</div>}
+    </div>
+  );
+}

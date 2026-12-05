@@ -1,6 +1,6 @@
 # Database Schema (MongoDB + Mongoose) — DESIGN
 
-> Status: **designed in Phase 1, not implemented.** Implementation in Phase 3 onward. Update this file whenever a schema changes.
+> Status: **designed in Phase 1, implemented in Phase 2B.** All 34 Mongoose models are in `Backend/src/models/`. Update this file whenever a schema changes.
 > Conventions: all collections use `timestamps: true` (`createdAt`, `updatedAt`); money is stored as **integer paise** (`Number`, safe-integer validated) or `Decimal128` for rates (see §Money); soft delete uses `archivedAt: Date|null` + `archivedBy`; every importable record has `legacyId` (MySQL) and/or `sourceRef` (static site) for idempotent migration.
 
 ## Money and units

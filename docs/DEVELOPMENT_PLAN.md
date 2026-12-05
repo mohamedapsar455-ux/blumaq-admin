@@ -1,6 +1,6 @@
-# Development Plan
+# Development Plan (Revised — 7 Phases)
 
-> One phase per session (or several sessions per phase). **Stop at the end of every phase and wait for approval** (spec §47). Each phase ends with the §47 report, and PROGRESS.md is updated.
+> **Stop at the end of every phase and wait for approval** (spec §47). Each phase ends with the §47 report, and PROGRESS.md is updated. Phases may have subtasks (A–G) that run sequentially within the phase.
 
 ## Ports and environment
 
@@ -10,42 +10,39 @@
 | Admin-panel | 5174 | `VITE_API_BASE_URL=http://localhost:5000/api` |
 | Backend | 5000 | `PORT, NODE_ENV, MONGODB_URI, JWT_STAFF_SECRET, JWT_CUSTOMER_SECRET, REFRESH_TOKEN_SECRET, CSRF_SECRET, CREDENTIAL_ENCRYPTION_KEY, USER_SITE_URL, ADMIN_PANEL_URL, DEV_PREVIEW_DRAFTS, UPLOAD_MAX_IMAGE_MB, UPLOAD_MAX_VIDEO_MB, RAZORPAY_* (placeholders), SMTP_* (placeholders)` |
 
-Windows: use `npm.cmd` from PowerShell when the execution policy blocks `npm.ps1`. Commands are documented for both CMD and PowerShell in the README (Phase 2).
+Windows: use `npm.cmd` from PowerShell when the execution policy blocks `npm.ps1`. Commands are documented for both CMD and PowerShell in the README.
 
 MongoDB: local MongoDB 7+/8 **as a single-node replica set** (transactions need it), or Atlas. The connection URI is configured via `MONGODB_URI` in `Backend/.env`.
 
 ## Phases
 
-| # | Phase | Key deliverables | Depends on / blockers |
+| # | Phase | Subtasks | Status |
 |---|---|---|---|
-| 1 | Project audit | Audit, inventories, baselines, all docs | ✅ done |
-| 2 | Project foundation | Clean stray placeholders, configure User-site (gsap, lenis), Admin-panel (Vite app), Backend (config, middleware, logging, health), env examples, README, Playwright + Vitest, git init | ✅ done |
-| 3 | MongoDB foundation | Connection (replica set), base schemas, indexes, validation, connectivity test | MongoDB available |
-| 4 | GridFS asset system | Upload/stream/range/variants/ETag/usage/deletion APIs + tests | 3 |
-| 5 | Static data & asset migration | `migrate-static.js`, idempotency test, migration report | 4 |
-| 6 | Product & category APIs | Public list/detail/search/facets/sort/pagination | 5 |
-| 7 | Customer UI conversion | Layout, Header/Nav/Mega/Search, Footer, all 7 pages in JSX with existing CSS, modals, motion lifecycle; visual diff against baselines | 1 baselines |
-| 8 | Dynamic customer website | Wire APIs, GridFS images, homepage content; remove data.js dependency; visual re-verify | 6, 7 |
-| 9 | Admin foundation | Sidebar (exact order, search, collapse, auto-expand), topbar, footer, layout, auth, protected routes, backend RBAC | **admin screenshots** |
-| 10 | Dashboard & categories | Analytics cards, category CRUD, home status sync | 9; "Total Sale" definition |
-| 11 | Product management | List, add/edit form (9 sections), images, SKU, status, Bulk Product | 9; Bulk Product meaning |
-| 12 | Pricing engine | Rates, formula, preview, recalc, tests | **PRICING_ENGINE.md answers** |
-| 13 | Promotion | Banners, Latest Product, Announcement, homepage sections | 9; banner mapping approval |
-| 14 | Content | Blog categories, blogs, policies (versioned), social links, RTE | approved policy text |
-| 15 | Customers | Registration/login/account/addresses; admin customer list | auth method decision (OTP vs password) |
-| 16 | Shopping | Wishlist, cart, coupons, wishlist analytics, merge | 12 |
-| 17 | Checkout & orders | Checkout, orders, payments (sandbox), admin orders, status, invoice, tracking | payment method approval |
-| 18 | Enquiries & employees | General + product enquiry, roles, employees, enforcement | 9 |
-| 19 | Business setup | Company/business info, verification, branding, maintenance | 9 |
-| 20 | Third-party | SMS, Mail, Payments, reCAPTCHA, Maps, FCM, social login | provider approvals + credentials |
-| 21 | System setup | Environment (read-only), sitemap, analytics, currency, languages, clean DB | 9 |
-| 22 | Legacy migration | Authorized MySQL export → staging migration | **authorized export** |
-| 23 | QA | Full visual/functional/API/security/build verification | all |
-| 24 | Deployment | Staging, Atlas, hosting, domains, SSL, backups, rollback | approval |
+| 1 | Project Audit | Audit, inventories, baselines, all design docs | ✅ Done |
+| 2 | Backend Foundation | **A** Project foundation · **B** MongoDB foundation · **C** GridFS asset storage · **D** Data & asset migration · **E** REST APIs · **F** Testing · **G** Documentation | ✅ Done (2A–2G) |
+| 3 | Customer UI Conversion | Static React pages matching reference HTML, all 7 pages + shared chrome, modals, motion lifecycle; visual diff against baselines | ✅ Done (3A–3G) |
+| 4 | Dynamic Customer Website | Wire APIs, GridFS images, homepage content; remove data.js dependency; visual re-verify | ⏳ Pending |
+| 5 | Admin Panel | All admin features: layout, auth, RBAC, dashboard, CRUD for all modules, pricing engine, promotions, content, customers, shopping, checkout, orders, enquiries, employees, business setup, integrations, system setup | ⏳ Pending (blocked on admin screenshots) |
+| 6 | QA & Integration | Full visual/functional/API/security/build verification, legacy migration (if authorized), final fixes | ⏳ Pending |
+| 7 | Deployment | Staging, Atlas, hosting, domains, SSL, backups, rollback | ⏳ Pending |
 
-## Suggested ordering note
+## Phase 2 subtask detail
 
-Phases 2–8 (customer side) can proceed without admin screenshots. Phase 9 should start only once screenshots arrive; otherwise the admin would be built from the text spec alone and would need rework.
+| Sub | Name | Key deliverables | Depends on |
+|---|---|---|---|
+| 2A | Project Foundation | Clean placeholders, Backend structure (config, middleware, logging, health), User-site (gsap, lenis, store.css), Admin-panel (Vite app), env examples, README, Playwright + Vitest, git init | ✅ Done |
+| 2B | MongoDB Foundation | 34 Mongoose models, all indexes, validation, connectivity test, mongodb-memory-server | ✅ Done |
+| 2C | GridFS Asset Storage | Upload pipeline, sharp variant generation (s/m/l webp), streaming, checksum dedup, secure deletion | ✅ Done |
+| 2D | Data & Asset Migration | 123 products, 8 categories, 264 unique media files, banners/logos/videos, rates, settings, MigrationMap idempotency | ✅ Done |
+| 2E | REST APIs | Products, categories, homepage, settings, assets, admin auth (JWT HttpOnly), protected CRUD, Zod validation | ✅ Done |
+| 2F | Testing | 81 tests across 5 files: health, schemas, gridfs, migration, api — all passing | ✅ Done |
+| 2G | Documentation | PROGRESS.md updated, DEVELOPMENT_PLAN.md updated, Phase 3 handover | ✅ Done |
+
+## Notes
+
+- Phases 2–4 (backend + customer side) can proceed without admin screenshots.
+- Phase 5 should start only once admin screenshots arrive; otherwise the admin would be built from the text spec alone and would need rework.
+- The original 24-phase plan from Phase 1 was consolidated into this 7-phase plan on 2026-12-03 at the user's direction.
 
 ## Definition of done (every phase)
 

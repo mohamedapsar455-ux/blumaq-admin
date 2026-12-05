@@ -1,6 +1,6 @@
 # GridFS Asset Architecture — DESIGN
 
-> Phase 1 design for spec §7. Implemented in Phase 4.
+> Phase 1 design for spec §7. **Implemented in Phase 2C** (`Backend/src/services/asset.service.js`). Static data migrated in Phase 2D (`Backend/scripts/migrate-static.js`).
 
 ## Storage
 

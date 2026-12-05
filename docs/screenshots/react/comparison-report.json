@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-04T17:15:28.640Z",
+  "results": [
+    {
+      "file": "home--desktop.png",
+      "viewport": "desktop",
+      "page": "home",
+      "captured": true,
+      "outputKB": 4279,
+      "baselineKB": 7103,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "shop--desktop.png",
+      "viewport": "desktop",
+      "page": "shop",
+      "captured": true,
+      "outputKB": 396,
+      "baselineKB": 2023,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "shop-rings--desktop.png",
+      "viewport": "desktop",
+      "page": "shop-rings",
+      "captured": true,
+      "outputKB": 397,
+      "baselineKB": 2087,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "category--desktop.png",
+      "viewport": "desktop",
+      "page": "category",
+      "captured": true,
+      "outputKB": 976,
+      "baselineKB": 1444,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "product--desktop.png",
+      "viewport": "desktop",
+      "page": "product",
+      "captured": true,
+      "outputKB": 144,
+      "baselineKB": 1288,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "search--desktop.png",
+      "viewport": "desktop",
+      "page": "search",
+      "captured": true,
+      "outputKB": 139,
+      "baselineKB": 652,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "search-ring--desktop.png",
+      "viewport": "desktop",
+      "page": "search-ring",
+      "captured": true,
+      "outputKB": 149,
+      "baselineKB": 3398,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "cart-empty--desktop.png",
+      "viewport": "desktop",
+      "page": "cart-empty",
+      "captured": true,
+      "outputKB": 44,
+      "baselineKB": 45,
+      "comparison": "SIMILAR"
+    },
+    {
+      "file": "cart-items--desktop.png",
+      "viewport": "desktop",
+      "page": "cart-items",
+      "captured": true,
+      "outputKB": 44,
+      "baselineKB": 133,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "contact--desktop.png",
+      "viewport": "desktop",
+      "page": "contact",
+      "captured": true,
+      "outputKB": 796,
+      "baselineKB": 798,
+      "comparison": "SIMILAR"
+    },
+    {
+      "file": "home--mobile.png",
+      "viewport": "mobile",
+      "page": "home",
+      "captured": true,
+      "outputKB": 1329,
+      "baselineKB": 2561,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "shop--mobile.png",
+      "viewport": "mobile",
+      "page": "shop",
+      "captured": true,
+      "outputKB": 180,
+      "baselineKB": 793,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "shop-rings--mobile.png",
+      "viewport": "mobile",
+      "page": "shop-rings",
+      "captured": true,
+      "outputKB": 181,
+      "baselineKB": 803,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "category--mobile.png",
+      "viewport": "mobile",
+      "page": "category",
+      "captured": true,
+      "outputKB": 313,
+      "baselineKB": 531,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "product--mobile.png",
+      "viewport": "mobile",
+      "page": "product",
+      "captured": true,
+      "outputKB": 104,
+      "baselineKB": 552,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "search--mobile.png",
+      "viewport": "mobile",
+      "page": "search",
+      "captured": true,
+      "outputKB": 97,
+      "baselineKB": 206,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "search-ring--mobile.png",
+      "viewport": "mobile",
+      "page": "search-ring",
+      "captured": true,
+      "outputKB": 111,
+      "baselineKB": 1344,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "cart-empty--mobile.png",
+      "viewport": "mobile",
+      "page": "cart-empty",
+      "captured": true,
+      "outputKB": 41,
+      "baselineKB": 37,
+      "comparison": "SIMILAR"
+    },
+    {
+      "file": "cart-items--mobile.png",
+      "viewport": "mobile",
+      "page": "cart-items",
+      "captured": true,
+      "outputKB": 41,
+      "baselineKB": 113,
+      "comparison": "SIGNIFICANT_DIFF"
+    },
+    {
+      "file": "contact--mobile.png",
+      "viewport": "mobile",
+      "page": "contact",
+      "captured": true,
+      "outputKB": 330,
+      "baselineKB": 337,
+      "comparison": "SIMILAR"
+    }
+  ]
+}
