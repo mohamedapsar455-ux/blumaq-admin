@@ -148,3 +148,7 @@ The latest user handover reopens Phase 3 acceptance. Phase 4 still requires expl
 Search now uses API-backed literal matching against reference fields and order. The UI restores category thumbnails, recents, suggestions, the popular rail and the enquiry drawer. Home trending and gift selection and interleaved recommendations use the original rules with database-backed results.
 
 Atlas SRV and node DNS passed. All three TLS handshakes failed before authentication. No persistent media update ran. No product publication state changed.
+
+## 2026-12-06 Phase 3 verification checkpoint
+
+The listener on port 5000 was still the in-memory dev-server.js fixture when inspected. Direct MongoDB authentication to the configured Atlas blumaq_dev database could not begin because all three Atlas nodes returned ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR. The outside-sandbox diagnostic resolved all three SRV records and opened TCP on each. The TLS alerts persisted. The targeted updater was therefore not run against Atlas. Actual counts, allocated storage, persistence and duplicate checks remain unverified. No persistent writes or uploads were attempted.

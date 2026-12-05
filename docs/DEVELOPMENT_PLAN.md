@@ -51,3 +51,7 @@ Code + tests executed and passing (with output recorded), docs updated (PROGRESS
 ## Phase 3 acceptance follow-up
 
 Phase 3 remains open for Atlas connectivity, visual acceptance and completion of the browser interaction matrix. Phase 4 still requires explicit approval.
+
+## 2026-12-06 Phase 3 acceptance gate
+
+Phase 3 remains open for the authenticated Atlas integration run and complete interaction review. Phase 4 requires explicit user approval.

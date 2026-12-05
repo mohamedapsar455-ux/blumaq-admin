@@ -208,3 +208,139 @@ test('32–34 header scroll class, back-to-top, and mobile footer expansion', as
     await expect(column).not.toHaveClass(/\bopen\b/);
   }
 });
+
+test('70, 71, 75, 78 and 79 cart quantity and validated delivery preview', async ({ page, isMobile }) => {
+  await page.addInitScript(() => localStorage.setItem('bq_cart', JSON.stringify([
+    { k: 'BD-R01|18 KT|12|Yellow', c: 'BD-R01', pur: '18 KT', size: '12', col: 'Yellow', q: 1 },
+  ])));
+  await page.goto('/cart');
+  await page.locator('.ci select').selectOption('2');
+  await expect(page.locator('.ci select')).toHaveValue('2');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bq_cart'))[0].q)).toBe(2);
+  const placeOrder = page.getByRole('button', { name: 'Place order', exact: true }).filter({ visible: true });
+  if (isMobile) await expect(page.locator('.ckbar')).toHaveCSS('position', 'fixed');
+  await placeOrder.click();
+  await expect(page).toHaveURL(/#delivery$/);
+  await expect(page.locator('.steps .st.on').last()).toContainText('Delivery');
+  const next = page.getByRole('button', { name: 'Continue to payment', exact: true }).filter({ visible: true });
+  await next.click();
+  await expect(page.locator('#adf .fld.err')).toHaveCount(6);
+  for (const [name, value] of Object.entries({
+    name: 'Preview Test', mobile: '9876543210', email: 'preview@example.test',
+    addr: 'Fixture address', pin: '625001', city: 'Madurai',
+  })) await page.locator(`#adf [name="${name}"]`).fill(value);
+  await next.click();
+  await expect(page).toHaveURL(/#payment$/);
+  await expect(page.locator('.steps .st.on').last()).toContainText('Payment');
+  await expect(page.locator('.payopt input')).toHaveCount(4);
+  await page.evaluate(() => { location.hash = 'cart'; });
+  await page.getByRole('button', { name: 'Move to wishlist' }).click();
+  await expect(page.getByText('Your cart is empty')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('bq_wish'))).toContain('BD-R01');
+});
+
+test('11, 12, 52, 53, 55 and 63 catalogue media, campaign position and gallery counter', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/shop?cat=rings');
+  await expect(page.locator('.lban')).toContainText('Diamond Rings');
+  await expect(page.locator('.lgrid .grid > :nth-child(6)')).toHaveClass(/camp/);
+  const first = page.locator('.lgrid .pc').first();
+  await expect(first.locator('img.a')).toBeVisible();
+  await expect(first.locator('img.b')).toHaveCount(1);
+  await expect(page.locator('.lgrid .pc').nth(1)).toHaveAttribute('style', /--d:\s*80ms/);
+  await page.goto('/product/BD-R01');
+  await expect(page.locator('.gcount')).toHaveText('1 / 4');
+  await page.locator('.gthumbs button').nth(1).click();
+  await expect(page.locator('.gcount')).toHaveText('2 / 4');
+  await page.locator('.pin input').fill('123');
+  await page.locator('.pin button').click();
+  await expect(page.locator('.pin .res')).toContainText(/valid 6-digit pincode/i);
+});
+
+test('24, 25 and 74 local voucher and gift previews update the cart summary', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bq_cart', JSON.stringify([
+    { k: 'BD-R01|18 KT|12|Yellow', c: 'BD-R01', pur: '18 KT', size: '12', col: 'Yellow', q: 1 },
+  ])));
+  await page.goto('/cart');
+  await page.getByRole('button', { name: 'Apply voucher' }).click();
+  const voucher = page.getByRole('dialog', { name: 'Apply voucher' });
+  await voucher.getByLabel('Voucher code').fill('invalid');
+  await voucher.locator('form').getByRole('button', { name: 'Apply' }).click();
+  await expect(voucher).toContainText('This voucher code is not valid');
+  await voucher.getByLabel('Voucher code').fill('blumaq5');
+  await voucher.locator('form').getByRole('button', { name: 'Apply' }).click();
+  await expect(voucher).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Change voucher' })).toBeVisible();
+  await page.getByRole('button', { name: 'remove', exact: true }).filter({ visible: true }).last().click();
+  await expect(page.getByRole('button', { name: 'Apply voucher' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Add gift message' }).click();
+  const gift = page.getByRole('dialog', { name: 'Gift message' });
+  await gift.getByPlaceholder('Recipient name').fill('Fixture Recipient');
+  await gift.getByPlaceholder('Your name').fill('Fixture Sender');
+  await gift.getByPlaceholder('Write something special (max 200 characters)').fill('Fixture message');
+  await gift.getByRole('button', { name: 'Save message' }).click();
+  await expect(page.getByText('Gift message for Fixture Recipient')).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(gift.getByPlaceholder('Recipient name')).toHaveValue('Fixture Recipient');
+});
+
+test('84 and 86 category data and contact WhatsApp handoff preview', async ({ page }) => {
+  await page.goto('/categories');
+  await expect(page.locator('.catlist .catrow')).toHaveCount(8);
+  const rings = page.locator('.catrow').filter({ has: page.getByRole('heading', { name: 'Rings', exact: true }) });
+  await expect(rings.locator('small')).toContainText(/30 designs.*from/);
+  await expect(rings.locator('.pl a')).toHaveCount(4);
+
+  await page.goto('/contact');
+  for (const [name, value] of Object.entries({
+    name: 'Preview Test', mobile: '9876543210', email: 'preview@example.test',
+    loc: 'Fixture location', msg: 'Fixture enquiry',
+  })) await page.locator(`form.ccard [name="${name}"]`).fill(value);
+  await page.getByRole('button', { name: 'Submit enquiry' }).click();
+  const handoff = page.getByRole('link', { name: 'Also send on WhatsApp' });
+  await expect(handoff).toBeVisible();
+  const url = new URL(await handoff.getAttribute('href'));
+  expect(url.hostname).toBe('wa.me');
+  expect(url.searchParams.get('text')).toContain('Fixture enquiry');
+  await page.getByRole('button', { name: 'Send another enquiry' }).click();
+  await expect(page.getByRole('button', { name: 'Submit enquiry' })).toBeVisible();
+});
+
+test('13 and 14 scroll reveal observes cards inserted by async catalogue updates', async ({ page }) => {
+  await page.goto('/shop?cat=rings');
+  const cards = page.locator('.lgrid .pc');
+  await expect(cards).toHaveCount(12);
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.first()).toHaveClass(/\bin\b/);
+  await page.getByRole('button', { name: 'Load more', exact: true }).click();
+  await expect(cards).toHaveCount(24);
+  await cards.nth(12).scrollIntoViewIfNeeded();
+  await expect(cards.nth(12)).toHaveClass(/\bin\b/);
+});
+
+test('19 and 21 enquiry and pincode dialogs validate and prepare local handoffs', async ({ page }) => {
+  await page.goto('/shop?cat=rings');
+  await page.getByRole('button', { name: 'Pincode', exact: true }).click();
+  const pin = page.getByRole('dialog', { name: 'Check delivery' });
+  await pin.getByLabel('Pincode').fill('12');
+  await pin.getByRole('button', { name: 'Check' }).click();
+  await expect(pin).toContainText('Enter a valid 6-digit pincode');
+  await pin.getByLabel('Pincode').fill('625001');
+  await pin.getByRole('button', { name: 'Check' }).click();
+  await expect(pin).toContainText('Try at home available in Madurai');
+  expect(await page.evaluate(() => localStorage.getItem('bq_pin'))).toContain('625001');
+  await pin.getByRole('button', { name: 'Close' }).click();
+
+  await page.locator('.lgrid .camp').click();
+  const enquiry = page.getByRole('dialog', { name: 'Enquire' });
+  await enquiry.getByRole('button', { name: 'Submit enquiry' }).click();
+  await expect(enquiry.locator('.fld.err')).toHaveCount(4);
+  for (const [name, value] of Object.entries({
+    name: 'Preview Test', mobile: '9876543210', email: 'preview@example.test', loc: 'Fixture location',
+  })) await enquiry.locator(`[name="${name}"]`).fill(value);
+  await enquiry.getByRole('button', { name: 'Submit enquiry' }).click();
+  const link = enquiry.getByRole('link', { name: 'Also send on WhatsApp' });
+  await expect(link).toBeVisible();
+  expect(new URL(await link.getAttribute('href')).searchParams.get('text')).toContain('Fixture location');
+});

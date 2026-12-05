@@ -1,5 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
+const { routeFixture, apiOrigin } = require('./phase3-fixture');
+
+test.beforeEach(async ({ context }) => routeFixture(context));
+
 test.describe('Smoke tests', () => {
   test('User-site home page loads', async ({ page }) => {
     await page.goto('/');
@@ -27,7 +31,7 @@ test.describe('Smoke tests', () => {
   });
 
   test('Backend health check responds', async ({ request }) => {
-    const res = await request.get('http://localhost:5000/api/health');
+    const res = await request.get(`${apiOrigin()}/api/health`);
     expect(res.ok()).toBeTruthy();
     const body = await res.json();
     expect(body.success).toBe(true);

@@ -23,12 +23,20 @@ export default function CartPage() {
   const addWish = useWishlistStore((s) => s.toggle);
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
+  const modal = useUiStore((s) => s.modal);
 
   const [products, setProducts] = useState({});
   const [voucher, setVoucher] = useState(() => storage.get('voucher', ''));
-  const [gift] = useState(() => storage.get('gift', null));
+  const [gift, setGift] = useState(() => storage.get('gift', null));
   const [addr, setAddr] = useState(() => storage.get('addr', {}));
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (modal === null) {
+      setVoucher(storage.get('voucher', ''));
+      setGift(storage.get('gift', null));
+    }
+  }, [modal]);
 
   useEffect(() => {
     function onHash() {

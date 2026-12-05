@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 
 const SELECTOR = '[data-up],[data-zoom],.lgrid .pc';
 
@@ -7,31 +7,40 @@ export default function useScrollReveal(deps = []) {
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const root = rootRef.current || document;
+    const root = rootRef.current || document.body;
+    const observer = reduce ? null : new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
 
-    if (reduce) {
-      root.querySelectorAll(SELECTOR).forEach((el) => el.classList.add('in'));
-      return;
+    function visit(node, apply) {
+      if (!(node instanceof Element)) return;
+      if (node.matches(SELECTOR)) apply(node);
+      node.querySelectorAll(SELECTOR).forEach(apply);
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('in');
-            io.unobserve(e.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-    );
+    function observe(element) {
+      if (element.classList.contains('in')) return;
+      if (observer) observer.observe(element);
+      else element.classList.add('in');
+    }
 
-    const els = root.querySelectorAll(SELECTOR);
-    els.forEach((el) => {
-      if (!el.classList.contains('in')) io.observe(el);
+    visit(root, observe);
+    const mutations = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.removedNodes) visit(node, (element) => observer?.unobserve(element));
+        for (const node of record.addedNodes) visit(node, observe);
+      }
     });
+    mutations.observe(root, { childList: true, subtree: true });
 
-    return () => io.disconnect();
+    return () => {
+      mutations.disconnect();
+      observer?.disconnect();
+    };
   }, deps);
 
   return rootRef;

@@ -147,3 +147,9 @@ Backend Vitest passed 98/98, including literal substring, plural and special-cha
 The expanded browser suite recorded 26 passed, one failure and one inapplicable desktop case. The mobile filter had already updated by the time Playwright captured the failure snapshot. The test now clicks and waits for the controlled checkbox state instead of requiring it to change synchronously. The targeted mobile rerun passed. The suite reproduced and then verified fixes for the shop pagination race, modal backdrop and gallery pointer checks. The per-ID interaction matrix still has incomplete coverage.
 
 The additional desktop and mobile header, back-to-top and footer tests both passed. The final frontend build succeeded at about 184 KB gzip for the main JS chunk. The standard large-chunk warning remains. The previously accepted checkout and production draft safeguards remained in place.
+
+## 2026-12-06 final acceptance attempt
+
+Backend 98/98 and User-site 93/93 passed. The production build succeeded at 184.14 KB gzip for the JS chunk with the existing size warning. The clean full isolated Playwright run had 43 passes and one inapplicable desktop skip for the mobile-only filter test. Both smoke projects used the selected test API, including health and checkout preview. The production-draft checks and checkout safety passed. Six configured server-only credential values were checked without displaying them, with zero client bundle matches.
+
+The isolated public API test verified 62 ring matches, eight categories, three banners, six drawable reel posters and all six GridFS video byte-range responses. The isolated backend fallback checks passed. Actual Atlas integration remained blocked before authentication.

@@ -31,3 +31,10 @@ Atlas resolved three SRV targets and one TXT record. All node names resolved. TL
 Next, confirm Cluster0 is active and verify the actual approved connection egress IP in the Blumaq-Diamonds project access list. If that is already correct, verify outbound MongoDB TLS on port 27017 through the approved network. The previously recorded Atlas counts remain historical.
 
 The last 20-state capture restored the reference mobile body spacing and measured 18 states within 2%. Desktop home reel frames and the desktop external map account for the two larger differences. Browser proof remains incomplete for the IDs recorded as pending or partial.
+
+## 2026-12-06 Phase 3 verification checkpoint
+
+The listener on port 5000 was still the in-memory dev-server.js fixture when inspected. Direct MongoDB authentication to the configured Atlas blumaq_dev database could not begin because all three Atlas nodes returned ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR. The outside-sandbox diagnostic resolved all three SRV records and opened TCP on each. The TLS alerts persisted. The targeted updater was therefore not run against Atlas. Actual counts, allocated storage, persistence and duplicate checks remain unverified. No persistent writes or uploads were attempted.
+When access is available, verify the actual Atlas connection before using restore-phase3-media.js and run the customer captures against that API. Do not use a successful localhost response alone as identity evidence.
+
+The independent run ended with 40 verified, 19 partially verified, 22 pending and seven deferred interactions. The full isolated browser suite passed. The fixture audit captured all seven pages at desktop, tablet and mobile widths. See PHASE_3_TEST_REPORT.md and VISUAL_COMPARISON_REPORT.md for raw results.

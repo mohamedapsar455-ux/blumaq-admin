@@ -1,0 +1,672 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "home--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        8668
+      ],
+      "react": [
+        1440,
+        8668
+      ],
+      "mismatchPercent": 1.27,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d57",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813961506afa65879d75",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d61",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d4e",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d43",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d6b",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813961506afa65879d75",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "shop--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        3519
+      ],
+      "react": [
+        1440,
+        3519
+      ],
+      "mismatchPercent": 0.12,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?page=1&limit=12&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        3549
+      ],
+      "react": [
+        1440,
+        3549
+      ],
+      "mismatchPercent": 0.12,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?page=1&limit=12&cat=rings&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "category--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2661
+      ],
+      "react": [
+        1440,
+        2661
+      ],
+      "mismatchPercent": 0.1,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "product--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2816
+      ],
+      "react": [
+        1440,
+        2816
+      ],
+      "mismatchPercent": 0.1,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813961506afa65879d75",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "search--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        1768
+      ],
+      "react": [
+        1440,
+        1768
+      ],
+      "mismatchPercent": 0.13,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        4171
+      ],
+      "react": [
+        1440,
+        4171
+      ],
+      "mismatchPercent": 0.17,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "cart-empty--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        900
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 0,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        900
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 0.09,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "contact--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2094
+      ],
+      "react": [
+        1440,
+        2094
+      ],
+      "mismatchPercent": 2.86,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=91559",
+          "type": "image",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "home--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        9133
+      ],
+      "react": [
+        390,
+        9133
+      ],
+      "mismatchPercent": 0.39,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "shop--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3893
+      ],
+      "react": [
+        390,
+        3893
+      ],
+      "mismatchPercent": 0.26,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?page=1&limit=12&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3923
+      ],
+      "react": [
+        390,
+        3923
+      ],
+      "mismatchPercent": 0.26,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?page=1&limit=12&cat=rings&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "category--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3415
+      ],
+      "react": [
+        390,
+        3415
+      ],
+      "mismatchPercent": 0.12,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "product--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3803
+      ],
+      "react": [
+        390,
+        3803
+      ],
+      "mismatchPercent": 0.29,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813961506afa65879d75",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "search--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        2056
+      ],
+      "react": [
+        390,
+        2056
+      ],
+      "mismatchPercent": 0.18,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        5281
+      ],
+      "react": [
+        390,
+        5281
+      ],
+      "mismatchPercent": 0.37,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "cart-empty--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        844
+      ],
+      "react": [
+        390,
+        844
+      ],
+      "mismatchPercent": 0,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        1161
+      ],
+      "react": [
+        390,
+        1161
+      ],
+      "mismatchPercent": 0.26,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "contact--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3023
+      ],
+      "react": [
+        390,
+        3023
+      ],
+      "mismatchPercent": 1.47,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": false,
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "home--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d61",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813861506afa65879d4e",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "shop--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?page=1&limit=12&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?page=1&limit=12&cat=rings&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "category--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "product--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/assets/6b14813961506afa65879d75",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "search--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:50945/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "cart-empty--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "contact--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=91559",
+          "type": "image",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    }
+  ]
+}

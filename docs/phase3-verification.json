@@ -1034,5 +1034,78 @@
       "stagedMatches": 0
     },
     "latestCombinedWithinTwoPercent": 19
+  },
+  "phase3FinalAttempt": {
+    "date": "2026-12-06",
+    "parent": "6bbbea5",
+    "status": "open",
+    "atlas": {
+      "target": "blumaq_dev",
+      "localListener": "in-memory fixture",
+      "srvNodes": 3,
+      "tcpConnected": 3,
+      "tlsError": "ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR",
+      "authenticationReached": false,
+      "counts": null,
+      "allocatedStorage": null,
+      "persistentUpdaterRun": false
+    },
+    "backend": {
+      "passed": 98,
+      "total": 98
+    },
+    "visual": {
+      "path": "visual-comparison/final-isolated/results.json",
+      "environment": "isolated fixture",
+      "captured": 30,
+      "compared": 20,
+      "tablet": 10,
+      "withinTwoPercent": 19,
+      "decoded": 30,
+      "brokenImages": 0,
+      "overflow": 0,
+      "consoleErrors": 0,
+      "httpFailures": 0,
+      "abortsDuringCapture": {
+        "media": 12,
+        "xhr": 9,
+        "mapTileImages": 2
+      },
+      "abortsDuringTeardown": 0
+    },
+    "interactions": {
+      "total": 88,
+      "counts": {
+        "Pending": 22,
+        "Pass": 40,
+        "Partial": 19,
+        "Deferred": 7
+      }
+    },
+    "frontend": {
+      "passed": 93,
+      "total": 93
+    },
+    "playwright": {
+      "passed": 43,
+      "failed": 0,
+      "skipped": 1,
+      "environment": "isolated fixture"
+    },
+    "build": {
+      "status": "passed",
+      "javascriptGzipKb": 184.14
+    },
+    "security": {
+      "productionDraftAndCheckoutPreview": "passed in isolated suites",
+      "configuredValuesScanned": 6,
+      "clientMatches": 0
+    },
+    "gridfs": {
+      "reelsVerified": 6,
+      "byteRangeStatus": 206,
+      "posterImagesVerified": 6,
+      "originalFallback": "passed isolated backend regression"
+    }
   }
 }

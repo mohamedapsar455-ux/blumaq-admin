@@ -1065,3 +1065,10 @@ Results so far are 89/89 backend, 93/93 customer, 6/6 Playwright smoke and a suc
 Search parity and homepage feed corrections progressed. The backend suite passed 98/98. Atlas TLS is blocked and persistent writes remain pending. Screenshot and interaction verification remain open.
 
 Browser evidence now covers both viewports for search, shop, product history, wishlist, modals, and cart preview, including the mobile filter retest. Product and mobile cart visual corrections were verified in isolated recaptures. Remaining interactions and the Atlas-backed browser run stay open.
+
+## 2026-12-06 Phase 3 verification checkpoint
+
+The listener on port 5000 was still the in-memory dev-server.js fixture when inspected. Direct MongoDB authentication to the configured Atlas blumaq_dev database could not begin because all three Atlas nodes returned ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR. The outside-sandbox diagnostic resolved all three SRV records and opened TCP on each. The TLS alerts persisted. The targeted updater was therefore not run against Atlas. Actual counts, allocated storage, persistence and duplicate checks remain unverified. No persistent writes or uploads were attempted.
+Independent fixture verification proceeded. Phase 3 remains open.
+
+The clean isolated browser suite passed with 43 passes and one inapplicable skip. The build and regression suites passed. The scroll reveal observer covers asynchronously inserted cards, and cart preview voucher and gift state now resync after dialog closure. The interaction target of 81 verified remains open.

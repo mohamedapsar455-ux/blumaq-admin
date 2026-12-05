@@ -191,7 +191,7 @@ export default function ShopPage() {
           </button>
           <button className="tb on hide-m" data-mode="all">All designs</button>
           <button className="tb hide-m" data-mode="store" onClick={() => useUiStore.getState().showToast('Showing designs available at our Anna Nagar store')}>Designs in store</button>
-          <button className="tb" onClick={() => openModal('pin')}>
+          <button className="tb" aria-label="Pincode" onClick={() => openModal('pin')}>
             <svg className="i s" viewBox="0 0 24 24">
               <path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" />
               <circle cx="12" cy="9.5" r="2.5" />

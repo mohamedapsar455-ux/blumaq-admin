@@ -18,6 +18,7 @@ const pages = [
 const viewports = [
   ['desktop', { width: 1440, height: 900 }],
   ['mobile', { width: 390, height: 844 }],
+  ...(process.argv.includes('--tablet') ? [['tablet', { width: 768, height: 1024 }]] : []),
 ];
 const cart = [
   { k: 'BD-R01|18 KT|12|Yellow', c: 'BD-R01', pur: '18 KT', size: '12', col: 'Yellow', q: 1 },
@@ -101,8 +102,10 @@ async function capture(browser, viewportName, viewport, name, route) {
       url: response.url(), status: response.status(), type: response.request().resourceType(),
     });
   });
+  let closing = false;
   page.on('requestfailed', (request) => failedRequests.push({
     url: request.url(), type: request.resourceType(), error: request.failure()?.errorText,
+    phase: closing ? 'context-close' : 'capture',
   }));
   try {
     if (name === 'cart-items') {
@@ -152,10 +155,11 @@ async function capture(browser, viewportName, viewport, name, route) {
       };
     });
     await page.screenshot({ path: path.join(output, 'react', file), fullPage: true, animations: 'disabled' });
-    return { file, viewport: viewportName, ...await compare(file), layout, mapFrameReady, consoleErrors, failedRequests };
+    return { file, viewport: viewportName, ...(viewportName === 'tablet' ? {} : await compare(file)), layout, mapFrameReady, consoleErrors, failedRequests };
   } catch (error) {
     return { file, viewport: viewportName, error: error.message, consoleErrors, failedRequests };
   } finally {
+    closing = true;
     await context.close();
   }
 }
@@ -172,7 +176,7 @@ async function main() {
         if (selectedPages && !selectedPages.includes(page)) continue;
         const result = await capture(browser, name, viewport, page, route);
         results.push(result);
-        console.log(result.file, result.error || `${result.mismatchPercent}%`);
+        console.log(result.file, result.error || (result.mismatchPercent == null ? 'layout captured' : `${result.mismatchPercent}%`));
       }
     }
   } finally {

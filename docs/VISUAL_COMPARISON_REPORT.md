@@ -806,3 +806,34 @@ Restoring the original body padding removed the mobile viewport-height discrepan
 The embed uses the same URL as the reference. A targeted Contact recapture on the inherited local API waited for the iframe to load and settle. Results were desktop 0.44% (map ready: true); mobile 1.47% (map ready: true). The preceding all-page fixture run remains unchanged. The combined latest results place 19 of 20 states within 2%. The remaining desktop Home difference is concentrated in the reel tiles. The reference capture contains black frames. The React capture displays the original artwork. Those regions remain in the score.
 
 [Contact recapture results](visual-comparison/acceptance-contact/results.json)
+
+## 2026-12-06 isolated recapture
+
+The browser captured all seven pages at 1440?900, 768?1024 and 390?844 across 30 page states. The existing 20 desktop/mobile baselines were compared without changing the threshold or masking pixels. Tablet captures were checked for layout and image decoding.
+
+| State | Pixel mismatch |
+|---|---:|
+| home--desktop.png | 1.27% |
+| shop--desktop.png | 0.12% |
+| shop-rings--desktop.png | 0.12% |
+| category--desktop.png | 0.1% |
+| product--desktop.png | 0.1% |
+| search--desktop.png | 0.13% |
+| search-ring--desktop.png | 0.17% |
+| cart-empty--desktop.png | 0% |
+| cart-items--desktop.png | 0.09% |
+| contact--desktop.png | 2.86% |
+| home--mobile.png | 0.39% |
+| shop--mobile.png | 0.26% |
+| shop-rings--mobile.png | 0.26% |
+| category--mobile.png | 0.12% |
+| product--mobile.png | 0.29% |
+| search--mobile.png | 0.18% |
+| search-ring--mobile.png | 0.37% |
+| cart-empty--mobile.png | 0% |
+| cart-items--mobile.png | 0.26% |
+| contact--mobile.png | 1.47% |
+
+19 of 20 states were within 2%. Desktop Home measured 1.27% with real reel posters and no artificial black frames. Desktop Contact measured 2.86%, with remaining variability in the third-party map. The other 29 states rendered with no observed horizontal overflow. Across all 30 states, all visible page images decoded and there were zero console errors, broken images, HTTP failures, or overflow cases. Capture logging recorded 12 GridFS video cancellations, nine catalogue XHR cancellations, and two Google Maps tile cancellations. All occurred before context teardown. The XHRs were the initial requests in the Shop and ring-search cases. Subsequent requests rendered the expected data. Video and tile cancellations were not traced to an individual browser-level cause.
+
+[Raw isolated results](visual-comparison/final-isolated/results.json)
