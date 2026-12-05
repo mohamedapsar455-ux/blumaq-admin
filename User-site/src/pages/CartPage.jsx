@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import api from '@/api/client';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
@@ -10,43 +10,30 @@ import { assetUrl } from '@/utils/assets';
 import { storage } from '@/utils/storage';
 import CheckoutHeader from '@/components/layout/CheckoutHeader';
 
-const PUR = [
-  { k: '14 KT', f: 0.86 },
-  { k: '18 KT', f: 1 },
-  { k: '22 KT', f: 1.11 },
-];
-
 const WA = 'https://wa.me/918807360600?text=';
-
-function purFactor(purLabel) {
-  const p = PUR.find((x) => x.k === purLabel);
-  return p ? p.f : 1;
-}
 
 export default function CartPage() {
   const [step, setStep] = useState(() => {
     const h = window.location.hash.slice(1);
-    return ['cart', 'delivery', 'payment', 'done'].includes(h) ? h : 'cart';
+    return ['cart', 'delivery', 'payment'].includes(h) ? h : 'cart';
   });
-  const navigate = useNavigate();
   const cartItems = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
-  const clearCart = useCartStore((s) => s.clearCart);
   const addWish = useWishlistStore((s) => s.toggle);
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
 
   const [products, setProducts] = useState({});
   const [voucher, setVoucher] = useState(() => storage.get('voucher', ''));
-  const [gift, setGift] = useState(() => storage.get('gift', null));
+  const [gift] = useState(() => storage.get('gift', null));
   const [addr, setAddr] = useState(() => storage.get('addr', {}));
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
     function onHash() {
       const h = window.location.hash.slice(1);
-      if (['cart', 'delivery', 'payment', 'done'].includes(h)) setStep(h);
+      if (['cart', 'delivery', 'payment'].includes(h)) setStep(h);
     }
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -68,14 +55,8 @@ export default function CartPage() {
 
   const items = cartItems.map((i) => ({ i, p: products[i.c] })).filter((x) => x.p);
 
-  const unitPrice = useCallback((x) => {
-    return (x.p.pricePaise || 0) * purFactor(x.i.pur);
-  }, []);
-
-  const mrpPrice = useCallback((x) => {
-    const base = x.p.compareAtPaise || Math.round(x.p.pricePaise * 1.12 / 1000) * 10 * 100;
-    return base * purFactor(x.i.pur);
-  }, []);
+  const unitPrice = (x) => x.p.pricePaise || 0;
+  const mrpPrice = (x) => x.p.compareAtPaise || unitPrice(x);
 
   const sub = items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
   const mr = items.reduce((a, x) => a + mrpPrice(x) * x.i.q, 0);
@@ -128,23 +109,7 @@ export default function CartPage() {
   }
 
   function handlePlaceOrder() {
-    const pay = document.querySelector('input[name=pay]:checked')?.value || 'Payment link';
-    const no = 'BQ' + Date.now().toString().slice(-7);
-    const msg = `Hi Blumaq Diamonds, I placed order ${no}:\n` +
-      items.map((x) => `• ${x.p.name} (${x.p.sku}, ${x.i.pur}, ${x.i.col}${x.i.size ? ', size ' + x.i.size : ''}) x${x.i.q}`).join('\n') +
-      `\nTotal: ${formatPrice(total)}\nPayment: ${pay}\nName: ${addr.name} · +91 ${addr.mobile}` +
-      (gift ? `\nGift message to ${gift.to}: ${gift.msg}` : '');
-
-    storage.set('lastorder', { no, total, items: items.length, msg });
-    const orders = storage.get('orders', []);
-    orders.push({ no, t: Date.now(), cart: cartItems, total, addr, pay });
-    storage.set('orders', orders);
-    clearCart();
-    storage.set('voucher', '');
-    storage.set('gift', null);
-    setVoucher('');
-    setGift(null);
-    goStep('done');
+    showToast('Online orders and payments are currently unavailable.');
   }
 
   function removeVoucher() {
@@ -158,34 +123,6 @@ export default function CartPage() {
     if (p.thumbnail?._id) return assetUrl(p.thumbnail._id, 's');
     if (p.images?.[0]?.asset?._id) return assetUrl(p.images[0].asset._id, 's');
     return '';
-  }
-
-  if (step === 'done') {
-    const o = storage.get('lastorder', {});
-    return (
-      <main>
-        <CheckoutHeader step={2} />
-        <div className="wrap">
-          <div className="ck" style={{ display: 'block' }}>
-            <div className="done">
-              <div className="tick"><Icon name="check" /></div>
-              <h2 className="serif" style={{ fontSize: 30, color: 'var(--navy)' }}>Order placed!</h2>
-              <p className="mute">Order <b>{o.no || ''}</b> · {o.items || 0} item(s) · {formatPrice(o.total || 0)}</p>
-              <p className="mute" style={{ maxWidth: '44ch', margin: '0 auto 20px' }}>
-                Our team will call you within 2 working hours to confirm today&apos;s gold rate, sizing and delivery. A confirmation has been prepared on WhatsApp.
-              </p>
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-                <a className="btn wa" target="_blank" rel="noopener" href={WA + encodeURIComponent(o.msg || '')}>
-                  <Icon name="wa" className="s" /> Send on WhatsApp
-                </a>
-                <Link className="btn navy" to="/shop">Continue shopping</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-        <TrustBar />
-      </main>
-    );
   }
 
   if (items.length === 0 && cartItems.length === 0) {

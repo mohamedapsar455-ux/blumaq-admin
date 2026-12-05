@@ -16,7 +16,7 @@ export default function ProductCard({ product, index = 0 }) {
   const p = product;
   const slug = p.slug || p.sku || p.code;
   const pricePaise = p.pricePaise ?? p.price ?? 0;
-  const mrpPaise = Math.round(pricePaise * 1.12 / 1000) * 10 * 100;
+  const mrpPaise = p.compareAtPaise;
   const thumbUrl = p.thumbnail?.url
     ? `${p.thumbnail.url}${p.thumbnail.url.includes('?') ? '&' : '/'}s`
     : assetUrl(p.thumbnail?.asset || p.thumbnail, 's');
@@ -70,7 +70,7 @@ export default function ProductCard({ product, index = 0 }) {
         <h3><Link to={`/product/${slug}`}>{p.name}</Link></h3>
         <div className="pr">
           <b>{formatPrice(pricePaise)}</b>
-          <s>{formatPrice(mrpPaise)}</s>
+          {mrpPaise > pricePaise && <s>{formatPrice(mrpPaise)}</s>}
         </div>
         <div className="ac">
           <button className="ad" onClick={handleAdd}>Add to cart</button>

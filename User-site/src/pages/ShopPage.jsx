@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
+import { assetUrl } from '@/utils/assets';
 import useSiteData from '@/hooks/useSiteData';
 import ProductCard from '@/components/ui/ProductCard';
 import LoadingState from '@/components/ui/LoadingState';
@@ -9,7 +10,7 @@ import CampaignBanner from '@/components/shop/CampaignBanner';
 import useUiStore from '@/stores/uiStore';
 
 const SORT_MAP = {
-  pop: 'newest',
+  pop: 'featured',
   new: 'newest',
   lo: 'price_asc',
   hi: 'price_desc',
@@ -17,20 +18,9 @@ const SORT_MAP = {
 
 const PAGE_SIZE = 12;
 
-const BANNER_IMAGES = {
-  rings: '/assets/b/ring-teal.webp',
-  earrings: '/assets/b/earring-hero.webp',
-  jhumkas: '/assets/b/jhumka-hero.webp',
-  necklaces: '/assets/b/bridal-necklace.webp',
-  pendants: '/assets/b/model-blue2.webp',
-  bangles: '/assets/b/hands-teal.webp',
-  bracelets: '/assets/b/bracelet-teal.webp',
-  nosepins: '/assets/b/model-saree.webp',
-};
-
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { categories } = useSiteData();
+  const { categories, settings } = useSiteData();
   const openModal = useUiStore((s) => s.openModal);
   const closeModal = useUiStore((s) => s.closeModal);
 
@@ -155,9 +145,11 @@ export default function ShopPage() {
         ? `${filters.tag} Jewellery`
         : 'Diamond Jewellery';
 
-  const bannerImg = activeCat
-    ? (BANNER_IMAGES[activeCat.slug] || '/assets/b/model-blue3.webp')
-    : '/assets/b/model-blue3.webp';
+  const shopMedia = settings?.sections?.find((section) => section.key === 'promo_duo')?.media;
+  const banner = activeCat?.bannerImage?.filename?.startsWith('BD-')
+    ? activeCat.lifestyleImage || shopMedia?.shopFallback
+    : activeCat?.bannerImage || shopMedia?.everyday;
+  const bannerImg = assetUrl(banner, 'l');
 
   const bannerTitle = activeCat
     ? `Diamond <em>${activeCat.name}</em>`
@@ -174,7 +166,7 @@ export default function ShopPage() {
 
         <div className="lban" data-up>
           <div className="bg">
-            <img src={bannerImg} alt="" />
+            {bannerImg && <img src={bannerImg} alt="" />}
           </div>
           <div className="tx">
             <b dangerouslySetInnerHTML={{ __html: bannerTitle }} />
@@ -213,17 +205,19 @@ export default function ShopPage() {
           </select>
         </div>
 
-        {activeFilters.length > 0 && (
-          <div className="fby">
-            Filtered by{' '}
-            {activeFilters.map((f) => (
-              <button key={f.key} className="x" onClick={() => removeFilter(f.key)}>
-                {f.label} <b>×</b>
-              </button>
-            ))}
-            <button className="x" onClick={clearAllFilters}>Clear all</button>
-          </div>
-        )}
+        <div className="fby">
+          {activeFilters.length > 0 && (
+            <>
+              Filtered by{' '}
+              {activeFilters.map((f) => (
+                <button key={f.key} className="x" onClick={() => removeFilter(f.key)}>
+                  {f.label} <b>×</b>
+                </button>
+              ))}
+              <button className="x" onClick={clearAllFilters}>Clear all</button>
+            </>
+          )}
+        </div>
 
         <div className="lmain">
           <aside className="side">
@@ -249,7 +243,7 @@ export default function ShopPage() {
               <>
                 <div className="grid">
                   {products.map((p, i) => (
-                    <ProductGridItem key={p._id || p.sku || i} product={p} index={i} />
+                    <ProductGridItem key={p._id || p.sku || i} product={p} index={i} campaignImage={shopMedia?.custom} />
                   ))}
                 </div>
                 <div className="more" style={{ flexDirection: 'column', alignItems: 'center', gap: '8px', display: products.length < total ? '' : 'none' }}>
@@ -292,11 +286,11 @@ export default function ShopPage() {
   );
 }
 
-function ProductGridItem({ product, index }) {
+function ProductGridItem({ product, index, campaignImage }) {
   if (index === 5) {
     return (
       <>
-        <CampaignBanner />
+        <CampaignBanner image={campaignImage} />
         <ProductCard product={product} index={index} />
       </>
     );

@@ -1,4 +1,5 @@
 const express = require('express');
+const { publicProductFilter, applyPublicCategoryStats } = require('../services/catalogue.service');
 const mongoose = require('mongoose');
 const { z } = require('zod');
 const Category = require('../models/Category');
@@ -10,18 +11,25 @@ const { success, created, paginated, fail } = require('../utils/response');
 function createRouter(env) {
   const router = express.Router();
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const visibleProducts = publicProductFilter(env);
 
   // ---- Public: list categories ----
   router.get('/', async (_req, res, next) => {
     try {
       const docs = await Category.find({ status: 'active', archivedAt: null })
-        .select('name slug thumbImage bannerImage homeImage lifestyleImage reelVideo homeTileSize displayOrder showOnHome stats')
+        .select('name slug thumbImage bannerImage homeImage lifestyleImage reelVideo homeTileSize displayOrder showOnHome stats featuredProducts')
+        .populate({
+          path: 'featuredProducts',
+          match: visibleProducts,
+          select: 'name slug thumbnail',
+        })
         .populate('thumbImage', 'filename mimeType variants')
         .populate('bannerImage', 'filename mimeType variants')
         .populate('homeImage', 'filename mimeType variants')
         .populate('lifestyleImage', 'filename mimeType variants')
         .sort({ displayOrder: 1 })
         .lean();
+      await applyPublicCategoryStats(docs, env);
       return success(res, docs);
     } catch (err) { next(err); }
   });
@@ -29,7 +37,8 @@ function createRouter(env) {
   // ---- Public: single category with paginated products ----
   router.get('/:slug', async (req, res, next) => {
     try {
-      const category = await Category.findOne({ slug: req.params.slug, status: 'active' })
+      const category = await Category.findOne({ slug: req.params.slug, status: 'active', archivedAt: null })
+        .select('-featuredProducts')
         .populate('bannerImage', 'filename mimeType variants')
         .populate('lifestyleImage', 'filename mimeType variants')
         .lean();
@@ -38,10 +47,7 @@ function createRouter(env) {
 
       const page = Math.max(1, parseInt(req.query.page) || 1);
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
-      const previewDrafts = env.DEV_PREVIEW_DRAFTS === 'true';
-      const pFilter = previewDrafts
-        ? { category: category._id, archivedAt: null }
-        : { category: category._id, status: 'published', isActive: true, archivedAt: null };
+      const pFilter = { ...visibleProducts, category: category._id };
 
       const [products, total] = await Promise.all([
         Product.find(pFilter)
@@ -54,6 +60,7 @@ function createRouter(env) {
         Product.countDocuments(pFilter),
       ]);
 
+      await applyPublicCategoryStats([category], env);
       return success(res, {
         category,
         products: { docs: products, total, page, limit, pages: Math.ceil(total / limit) },

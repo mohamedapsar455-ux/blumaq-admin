@@ -1,0 +1,2 @@
+# Visual captures and diffs can be regenerated with scripts/visual-compare.cjs.
+*.png

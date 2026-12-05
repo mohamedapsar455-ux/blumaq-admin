@@ -109,6 +109,24 @@ describe('GridFS Asset Service', () => {
     expect(retrieved.length).toBeLessThan(buffer.length);
   });
 
+  it.each(['m', 'l'])('serves original bytes when the %s variant is missing', async (variant) => {
+    const buffer = await createTestImage(700, 500);
+    const asset = await assetService.uploadAsset({
+      buffer,
+      originalFilename: 'small-only.webp',
+      mimeType: 'image/webp',
+      assetType: 'product_image',
+    });
+    expect(asset.variants.map((entry) => entry.name).sort()).toEqual(['original', 's']);
+
+    const result = await assetService.getAssetStream(asset._id, variant);
+    const chunks = [];
+    for await (const chunk of result.stream) chunks.push(chunk);
+    expect(Buffer.concat(chunks)).toEqual(buffer);
+    expect(result.contentType).toBe('image/webp');
+    expect(result.size).toBe(buffer.length);
+  });
+
   it('deletes an asset and all its GridFS files', async () => {
     const buffer = await createTestImage(800, 600);
     const asset = await assetService.uploadAsset({

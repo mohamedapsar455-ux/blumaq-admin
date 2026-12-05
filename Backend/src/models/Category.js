@@ -9,6 +9,7 @@ const categorySchema = new mongoose.Schema(
     bannerImage: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' },
     homeImage: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' },
     lifestyleImage: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' },
+    featuredProducts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
     reelVideo: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' },
     homeTileSize: { type: String, enum: ['normal', 'big', 'tall'], default: 'normal' },
     showOnHome: { type: Boolean, default: true },

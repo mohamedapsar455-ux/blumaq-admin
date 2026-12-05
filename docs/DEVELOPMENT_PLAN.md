@@ -20,11 +20,11 @@ MongoDB: local MongoDB 7+/8 **as a single-node replica set** (transactions need 
 |---|---|---|---|
 | 1 | Project Audit | Audit, inventories, baselines, all design docs | ✅ Done |
 | 2 | Backend Foundation | **A** Project foundation · **B** MongoDB foundation · **C** GridFS asset storage · **D** Data & asset migration · **E** REST APIs · **F** Testing · **G** Documentation | ✅ Done (2A–2G) |
-| 3 | Customer UI Conversion | Static React pages matching reference HTML, all 7 pages + shared chrome, modals, motion lifecycle; visual diff against baselines | ✅ Done (3A–3G) |
-| 4 | Dynamic Customer Website | Wire APIs, GridFS images, homepage content; remove data.js dependency; visual re-verify | ⏳ Pending |
-| 5 | Admin Panel | All admin features: layout, auth, RBAC, dashboard, CRUD for all modules, pricing engine, promotions, content, customers, shopping, checkout, orders, enquiries, employees, business setup, integrations, system setup | ⏳ Pending (blocked on admin screenshots) |
-| 6 | QA & Integration | Full visual/functional/API/security/build verification, legacy migration (if authorized), final fixes | ⏳ Pending |
-| 7 | Deployment | Staging, Atlas, hosting, domains, SSL, backups, rollback | ⏳ Pending |
+| 3 | Exact HTML-to-React Customer Website Conversion | Seven customer pages, shared chrome, modals, motion, original media and rendered comparisons | Implementation complete. Acceptance corrections and verification in progress. |
+| 4 | Exact Admin Panel Replica, Dashboard, Product Management and Jewellery Pricing Engine | Admin UI, product administration and the approved pricing engine | Pending explicit approval and reference screenshots |
+| 5 | Promotions, Content, Customers, Shopping and Orders | Content administration and customer transactional workflows | Pending |
+| 6 | Employees, Enquiries, Business Setup, Third-Party Integrations and System Settings | Back-office administration and integrations | Pending |
+| 7 | Legacy Migration, Full Testing and Deployment | Authorized legacy migration, QA and deployment | Pending |
 
 ## Phase 2 subtask detail
 

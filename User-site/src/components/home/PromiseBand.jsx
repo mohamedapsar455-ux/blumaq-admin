@@ -1,12 +1,13 @@
+import MediaImage from '@/components/ui/MediaImage';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 
-export default function PromiseBand() {
+export default function PromiseBand({ media } = {}) {
   return (
     <section className="band" style={{ marginTop: 44 }}>
       <div className="rays" />
       <div className="wrap">
-        <img className="gem" src="/assets/c/dia-2.webp" alt="" data-spin />
+        <MediaImage className="gem" asset={media?.gem} variant="l" alt="" data-spin />
         <div className="tx">
           <span className="kick" style={{ fontSize: '11px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold2)' }}>
             The Blumaq promise

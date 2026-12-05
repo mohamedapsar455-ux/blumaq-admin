@@ -1,0 +1,23 @@
+# Codex handover
+
+## Takeover checkpoint
+
+The working tree and index were clean at 2e83b91 (Phase 3 customer UI conversion and closure checks). No newer commits were present. The original store is in blumaq-store, the React customer site in User-site, the Express API and migration scripts in Backend, and the admin scaffold in Admin-panel. Playwright and audit tooling live in e2e and scripts. The historical Phase 2 handover is represented by MIGRATION_REPORT.md.
+
+Phases 1 and 2 delivered the audit, architecture, database, migrations and GridFS API. Phase 3 delivered the seven React customer pages, reusable chrome, homepage sections, catalogue, product galleries, local cart and wishlist, UI panels, and animation hooks. Historical tests and screenshots are recorded in the prior reports. Some reports use screenshot file size as a similarity proxy, and PROGRESS.md previously listed Phase 3 approval and a different Phase 4. The latest user handover supersedes those entries.
+
+The remaining Phase 3 work is original-media reconciliation, GridFS fallback tests, rendered visual comparison, production draft and transaction safeguards, interaction verification and regression testing. First compare the original image assignments to the current React components and the existing GridFS migration map. The backend and customer development ports were already listening at takeover.
+
+## Implemented and verified
+
+- Added database media slots and the targeted reference updater in Backend/scripts/restore-phase3-media.js. It resolves exact source keys from migration_map, reuses all existing GridFS binaries, preserves configured references, and is safe to rerun. Category menu product references use normal product visibility checks.
+- Wired the original hero, bridal story, category tiles and thumbnails, all-jewellery promos, category featured products, collection posters, catalogue promo and category banner, store image, 4Cs, reels, promise-band gem and product lifestyle images to their existing API references. Shared fallback images cover unavailable references or image errors. No new jewellery images or production media were uploaded.
+- Fixed resized image response lengths. Verified original, all variant sizes and missing-variant fallback using isolated fixtures, including 18np2041-1-l.webp.
+- Added the development-only draft guard in the backend and removed fake local checkout success. Backend 89/89, customer 93/93 and Playwright 6/6 passed. Customer production build succeeded and the credential scan found zero matches.
+- Pixel diffs, layout observations, screenshot failures and residual differences are documented in VISUAL_COMPARISON_REPORT.md and visual-comparison results. Original reference files, customer baselines and the admin project were preserved.
+
+## Pending acceptance
+
+Atlas could not be reached on either attempt. The restore command stopped before changing persistent references, and the current Atlas metrics could not be measured. Historical migration metrics were 123 products, 8 categories, 261 unique assets, 755 GridFS files, 794 GridFS chunks and 78.49 MB storage. The Nose Pins lifestyle image is absent in the original.
+
+The next action is to establish connectivity to the existing blumaq_dev database, run the targeted media updater, verify the resulting references and capture the customer pages through the updated Atlas-backed API. Remaining visual differences and complete interaction execution are still open. Business approval remains pending for pricing, admin screenshots and later transactional functionality. Phase 4 requires explicit approval.

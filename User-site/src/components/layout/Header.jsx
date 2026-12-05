@@ -6,7 +6,7 @@ import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
 
-export default function Header({ categories = [], rates }) {
+export default function Header({ categories = [], rates, media }) {
   const [scrolled, setScrolled] = useState(false);
   const cartItems = useCartStore((s) => s.items);
   const wishItems = useWishlistStore((s) => s.items);
@@ -63,7 +63,7 @@ export default function Header({ categories = [], rates }) {
         </div>
       </div>
 
-      <MegaMenu categories={categories} rates={rates} />
+      <MegaMenu categories={categories} rates={rates} media={media} />
     </header>
   );
 }

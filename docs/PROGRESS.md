@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-05 (Phase 3 closure checks complete — approved, Git checkpoint created)_
+_Last updated: 2026-12-05 (Codex takeover audit)_
 
 ## Current phase
 
-**Phase 3 — Customer UI Conversion: CLOSED. Ready for Phase 4.**
+**Phase 3 — Customer UI Conversion: implementation complete, acceptance corrections in progress.**
 
 ## Phases (revised 7-phase plan)
 
@@ -12,11 +12,11 @@ _Last updated: 2026-12-05 (Phase 3 closure checks complete — approved, Git che
 |---|---|
 | 1 Project Audit | ✅ Complete (approved) |
 | 2 Backend Foundation | ✅ Complete (2A–2G, approved) |
-| 3 Customer UI Conversion | ✅ Complete (3A–3G, approved + closure checks) |
-| 4 Dynamic Customer Website | ⏳ Pending |
-| 5 Admin Panel | ⏳ Pending (blocked on screenshots) |
-| 6 QA & Integration | ⏳ Pending |
-| 7 Deployment | ⏳ Pending |
+| 3 Customer UI Conversion | ✅ Implementation complete (3A–3G), acceptance pending |
+| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | ⏳ Pending |
+| 5 Promotions, Content, Customers, Shopping and Orders | ⏳ Pending (blocked on screenshots) |
+| 6 Employees, Enquiries, Business Setup, Integrations and Settings | ⏳ Pending |
+| 7 Legacy Migration, Full Testing and Deployment | ⏳ Pending |
 
 ## Phase 3 subtask status
 
@@ -1050,6 +1050,12 @@ Phase 4 (Dynamic Customer Website) will:
 | 9 | Documentation updated | ✅ PHASE_3_HANDOVER.md and PROGRESS.md updated with closure results. VISUAL_COMPARISON_REPORT.md bug description corrected. |
 | 10 | Git checkpoint | ✅ Committed as "Phase 3: closure checks — dynamic GridFS images, hardcoded fallbacks removed" |
 
-## Next implementation task
+## Codex takeover checkpoint
 
-**Phase 4: Dynamic Customer Website** — Wire APIs, GridFS images, homepage content; remove data.js dependency; visual re-verify. APPROVED to proceed.
+Repository audit found a clean working tree and index at 2e83b91. See [CODEX_HANDOVER.md](CODEX_HANDOVER.md). The previous closure checks above are historical. Next, reconcile original images against GridFS and run the remaining Phase 3 verification. Phase 4 requires explicit approval.
+
+### Phase 3 acceptance verification
+
+The targeted media updater succeeded and replayed in an isolated fixture. Atlas connection attempts failed before any persistent changes. GridFS byte-length handling and runtime draft protection passed backend regression tests. The local checkout preview retains the cart and no longer reports order success.
+
+Results so far are 89/89 backend, 93/93 customer, 6/6 Playwright smoke and a successful production build. Twenty pixel comparisons were generated with the isolated backend. The rendered findings and open verification are in VISUAL_COMPARISON_REPORT.md and CODEX_HANDOVER.md. Phase 3 remains open.

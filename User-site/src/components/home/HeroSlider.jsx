@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import { assetUrl } from '@/utils/assets';
+import MediaImage from '@/components/ui/MediaImage';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 
 const SLIDES = [
   {
     bgClass: '',
-    scatter: '/assets/c/dia-scatter.webp',
-    gem: '/assets/c/dia-1.webp',
     gemClass: 'hgem',
     kick: 'Natural · IGI certified',
     heading: 'Brilliance, <em>certified</em> for life',
@@ -18,7 +18,6 @@ const SLIDES = [
   },
   {
     bgClass: 'teal',
-    gem: '/assets/c/necklace-bridal.webp',
     gemClass: 'hgem neck',
     kick: 'The bridal edit',
     heading: 'Heirlooms for your <em>big day</em>',
@@ -29,7 +28,6 @@ const SLIDES = [
   },
   {
     bgClass: 'model',
-    bgImg: '/assets/b/model-saree.webp',
     bgStyle: { objectPosition: '70% 22%' },
     kick: 'Everyday diamonds',
     heading: 'Light, lovely & <em>yours</em>',
@@ -42,7 +40,7 @@ const SLIDES = [
 
 const INTERVAL = 6000;
 
-export default function HeroSlider() {
+export default function HeroSlider({ banners = [] } = {}) {
   const [current, setCurrent] = useState(0);
   const timerRef = useRef(null);
   const touchRef = useRef(null);
@@ -55,6 +53,7 @@ export default function HeroSlider() {
 
   useEffect(() => {
     clearTimeout(timerRef.current);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     timerRef.current = setTimeout(() => go(current + 1), INTERVAL);
     return () => clearTimeout(timerRef.current);
   }, [current, go]);
@@ -81,50 +80,55 @@ export default function HeroSlider() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {SLIDES.map((s, i) => (
-          <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
-            <div className="bg">
-              {s.bgImg ? (
-                <img src={s.bgImg} alt="" style={s.bgStyle} />
-              ) : (
-                <>
-                  <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
-                  {s.scatter && (
-                    <div className="scat" style={{ backgroundImage: `url(${s.scatter})` }} />
-                  )}
-                </>
-              )}
-            </div>
-            {s.gem && <img className={s.gemClass} src={s.gem} alt="" />}
-            <div className="tx">
-              <span className="kick">{s.kick}</span>
-              {s.headingTag === 'h1' ? (
-                <h1 dangerouslySetInnerHTML={{ __html: s.heading }} />
-              ) : (
-                <h2 dangerouslySetInnerHTML={{ __html: s.heading }} />
-              )}
-              <p>{s.desc}</p>
-              <div className="acts">
-                {s.cta1.href ? (
-                  <Link className="btn gold" to={s.cta1.href}>
-                    {s.cta1.text} <Icon name="arr" className="s" />
-                  </Link>
+        {SLIDES.map((s, i) => {
+          const banner = banners.find((item) => item.displayOrder === i);
+          const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
+          const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
+          return (
+            <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
+              <div className="bg">
+                {s.bgStyle ? (
+                  <MediaImage asset={banner?.image} variant="l" style={s.bgStyle} />
                 ) : (
-                  <button className="btn gold" onClick={() => handleAction(s.cta1.action)}>
-                    {s.cta1.text} <Icon name="arr" className="s" />
-                  </button>
-                )}
-                {s.cta2.href ? (
-                  <Link className="btn lt" to={s.cta2.href}>{s.cta2.text}</Link>
-                ) : (
-                  <button className="btn lt" onClick={() => handleAction(s.cta2.action)}>
-                    {s.cta2.text}
-                  </button>
+                  <>
+                    <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
+                    {scatter && (
+                      <div className="scat" style={{ backgroundImage: `url(${scatter})` }} />
+                    )}
+                  </>
                 )}
               </div>
+              {s.gemClass && <MediaImage className={s.gemClass} asset={gem} variant="l" />}
+              <div className="tx">
+                <span className="kick">{s.kick}</span>
+                {s.headingTag === 'h1' ? (
+                  <h1 dangerouslySetInnerHTML={{ __html: s.heading }} />
+                ) : (
+                  <h2 dangerouslySetInnerHTML={{ __html: s.heading }} />
+                )}
+                <p>{s.desc}</p>
+                <div className="acts">
+                  {s.cta1.href ? (
+                    <Link className="btn gold" to={s.cta1.href}>
+                      {s.cta1.text} <Icon name="arr" className="s" />
+                    </Link>
+                  ) : (
+                    <button className="btn gold" onClick={() => handleAction(s.cta1.action)}>
+                      {s.cta1.text} <Icon name="arr" className="s" />
+                    </button>
+                  )}
+                  {s.cta2.href ? (
+                    <Link className="btn lt" to={s.cta2.href}>{s.cta2.text}</Link>
+                  ) : (
+                    <button className="btn lt" onClick={() => handleAction(s.cta2.action)}>
+                      {s.cta2.text}
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="hdots">

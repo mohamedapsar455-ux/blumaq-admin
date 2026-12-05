@@ -1,0 +1,1903 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "home--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        8668
+      ],
+      "react": [
+        1440,
+        8626
+      ],
+      "mismatchPercent": 37.47,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/s",
+          "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/s",
+          "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/s",
+          "http://localhost:5000/api/assets/6b12f55db3d6cfc2f700c6f7/l",
+          "http://localhost:5000/api/assets/6b12f55ab3d6cfc2f700c6cb/l",
+          "http://localhost:5000/api/assets/6b12f55fb3d6cfc2f700c711/l",
+          "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "Starburst Cluster Ring",
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5d1/s",
+          "http://localhost:5000/api/assets/6b12f54eb3d6cfc2f700c601/s",
+          "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5d9/s",
+          "http://localhost:5000/api/assets/6b12f54eb3d6cfc2f700c5f1/s",
+          "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c9/s",
+          "Cluster Nose Pin",
+          "Solitaire Nose Pin",
+          "Linear Nose Pin",
+          "Star Nose Pin",
+          "Swirl Drop Studs",
+          "",
+          "Square Motif Studs",
+          "",
+          "Quatrefoil Studs",
+          "",
+          "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/s",
+          "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/s",
+          "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/s",
+          "Infinity Chain Bracelet",
+          "Wave Chain Bracelet",
+          "Feather Chain Bracelet",
+          "Triple Cluster Bracelet",
+          "Double Heart Bracelet",
+          "Heart Knot Bracelet",
+          "Twin Bloom Bracelet",
+          "Leaf Spray Bracelet",
+          "cut",
+          "colour",
+          "clarity",
+          "carat",
+          "Blumaq Diamonds store"
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f55db3d6cfc2f700c6f7/l",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f55ab3d6cfc2f700c6cb/l",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f55fb3d6cfc2f700c711/l",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54eb3d6cfc2f700c601/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5d1/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5d9/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54eb3d6cfc2f700c5f1/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c9/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f556b3d6cfc2f700c68a/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f556b3d6cfc2f700c69a/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c641/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c651/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f555b3d6cfc2f700c682/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f553b3d6cfc2f700c659/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "shop--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        3519
+      ],
+      "react": [
+        1440,
+        3503
+      ],
+      "mismatchPercent": 31.72,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f555b3d6cfc2f700c67a/s",
+          "http://localhost:5000/api/assets/6b12f554b3d6cfc2f700c672/s",
+          "http://localhost:5000/api/assets/6b12f554b3d6cfc2f700c669/s",
+          "http://localhost:5000/api/assets/6b12f553b3d6cfc2f700c661/s",
+          "http://localhost:5000/api/assets/6b12f553b3d6cfc2f700c659/s",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c651/s",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c641/s",
+          "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c639/s",
+          "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "http://localhost:5000/api/assets/6b12f550b3d6cfc2f700c629/s",
+          "http://localhost:5000/api/assets/6b12f550b3d6cfc2f700c621/s"
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/products?page=1&limit=12&sort=newest",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f554b3d6cfc2f700c669/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f555b3d6cfc2f700c67a/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f554b3d6cfc2f700c672/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f553b3d6cfc2f700c659/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f553b3d6cfc2f700c661/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c651/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c641/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c639/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f554b3d6cfc2f700c672/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f554b3d6cfc2f700c669/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f555b3d6cfc2f700c67a/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f550b3d6cfc2f700c629/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f550b3d6cfc2f700c621/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        3549
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 88.15,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "shopMedia is not defined",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "shopMedia is not defined",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/products?page=1&limit=12&cat=rings&sort=newest",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1ee/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f517b3d6cfc2f700c20e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c206/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1e6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1f6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f514b3d6cfc2f700c1d6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1de/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1c6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1b5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1ce/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1be/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c195/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c19d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c184/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c18d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/products?page=1&limit=12&cat=rings&sort=newest",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50fb3d6cfc2f700c174/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50fb3d6cfc2f700c17c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50eb3d6cfc2f700c164/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50eb3d6cfc2f700c16c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50db3d6cfc2f700c154/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50db3d6cfc2f700c15c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "category--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2661
+      ],
+      "react": [
+        1440,
+        2661
+      ],
+      "mismatchPercent": 15.6,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/m",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/m",
+          "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/m",
+          "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/m",
+          "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/m",
+          "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/m",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/m",
+          "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/m"
+        ]
+      },
+      "consoleErrors": [
+        "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <a> a \n\n  ...\n    <App>\n      <Routes>\n        <RenderedRoute match={{params:{}, ...}} routeContext={{...}}>\n          <DefaultLayout>\n            <AnnouncementBar>\n            <Header>\n            <Outlet>\n              <RenderedRoute match={{params:{}, ...}} routeContext={{outlet:null, ...}}>\n                <CategoryPage>\n                  <main>\n                    <div className=\"wrap\">\n                      <div>\n                      <div>\n                      <div className=\"catlist\">\n                        <LinkWithRef className=\"catrow\" to=\"/shop?cat=...\" data-up={true} style={{--d:\"0ms\"}}>\n>                         <a\n>                           className=\"catrow\"\n>                           data-up={true}\n>                           style={{--d:\"0ms\"}}\n>                           href=\"/shop?cat=rings\"\n>                           onClick={function handleClick}\n>                           ref={function}\n>                           target={undefined}\n>                           data-discover=\"true\"\n>                         >\n                            <div>\n                            <div className=\"tx\">\n                              <h3>\n                              <small>\n                              <div className=\"pl\">\n                                <LinkWithRef to={\"/shop?ca...\"} onClick={function onClick}>\n>                                 <a\n>                                   href={\"/shop?cat=rings&price=u25\"}\n>                                   onClick={function handleClick}\n>                                   ref={function}\n>                                   target={undefined}\n>                                   data-discover=\"true\"\n>                                 >\n                                ...\n                        ...\n                    ...\n            ...\n",
+        "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. a <a>",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/m",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "product--desktop.png",
+      "viewport": "desktop",
+      "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/product/BD-R01\", waiting until \"networkidle\"\u001b[22m\n",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c03b/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f517b3d6cfc2f700c20e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c206/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1f6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1e6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1ee/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f514b3d6cfc2f700c1d6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1de/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1c6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1ce/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1b5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c03b/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1be/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c195/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c19d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c184/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c18d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "search--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        1768
+      ],
+      "react": [
+        1440,
+        1687
+      ],
+      "mismatchPercent": 31.11,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c43e/s",
+          "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c306/s",
+          "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c296/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c24e/s",
+          "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "Floral Spray Ring",
+          "",
+          "Starburst Cluster Ring",
+          "",
+          "Bloom Solitaire Ring",
+          ""
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c43e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c296/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c306/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c24e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "search-ring--desktop.png",
+      "viewport": "desktop",
+      "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/search?q=ring\", waiting until \"networkidle\"\u001b[22m\n",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1ce/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1c6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1ee/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1e6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c19d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c18d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50eb3d6cfc2f700c16c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50db3d6cfc2f700c154/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c184/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c195/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50fb3d6cfc2f700c17c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50fb3d6cfc2f700c174/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50db3d6cfc2f700c15c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50eb3d6cfc2f700c164/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50cb3d6cfc2f700c144/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50cb3d6cfc2f700c14c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50bb3d6cfc2f700c13c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c12c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50bb3d6cfc2f700c134/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f509b3d6cfc2f700c114/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f509b3d6cfc2f700c11c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "cart-empty--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        900
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 0.02,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        900
+      ],
+      "react": [
+        1440,
+        900
+      ],
+      "mismatchPercent": 1.5,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s"
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "contact--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2094
+      ],
+      "react": [
+        1440,
+        2094
+      ],
+      "mismatchPercent": 0.45,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=95001",
+          "type": "image",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "home--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        9133
+      ],
+      "react": [
+        390,
+        9459
+      ],
+      "mismatchPercent": 43.49,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "Emerald Chandelier Earrings",
+          "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "Starburst Cluster Ring",
+          "Bloom Solitaire Ring",
+          "Sunburst Nose Pin",
+          "Heart Nose Pin",
+          "Flower Nose Pin",
+          "Star Bezel Nose Pin",
+          "Trio Nose Pin",
+          "Cluster Nose Pin",
+          "Solitaire Nose Pin",
+          "Linear Nose Pin",
+          "Star Nose Pin",
+          "Swirl Drop Studs",
+          "",
+          "Square Motif Studs",
+          "",
+          "Quatrefoil Studs",
+          "",
+          "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/s",
+          "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/s",
+          "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/s",
+          "Infinity Chain Bracelet",
+          "Wave Chain Bracelet",
+          "Feather Chain Bracelet",
+          "Triple Cluster Bracelet",
+          "Double Heart Bracelet",
+          "Heart Knot Bracelet",
+          "Twin Bloom Bracelet",
+          "Leaf Spray Bracelet",
+          "cut",
+          "colour",
+          "clarity",
+          "carat"
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f55db3d6cfc2f700c6f7/l",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f55ab3d6cfc2f700c6cb/l",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f55fb3d6cfc2f700c711/l",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "shop--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3893
+      ],
+      "react": [
+        390,
+        844
+      ],
+      "mismatchPercent": 89.52,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [
+        "shopMedia is not defined"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/products?page=1&limit=12&sort=newest",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3923
+      ],
+      "react": [
+        390,
+        844
+      ],
+      "mismatchPercent": 89.01,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [
+        "shopMedia is not defined"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/products?page=1&limit=12&cat=rings&sort=newest",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "category--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3415
+      ],
+      "react": [
+        390,
+        3351
+      ],
+      "mismatchPercent": 17.77,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [
+        "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <a> a \n\n  ...\n    <App>\n      <Routes>\n        <RenderedRoute match={{params:{}, ...}} routeContext={{...}}>\n          <DefaultLayout>\n            <AnnouncementBar>\n            <Header>\n            <Outlet>\n              <RenderedRoute match={{params:{}, ...}} routeContext={{outlet:null, ...}}>\n                <CategoryPage>\n                  <main>\n                    <div className=\"wrap\">\n                      <div>\n                      <div>\n                      <div className=\"catlist\">\n                        <LinkWithRef className=\"catrow\" to=\"/shop?cat=...\" data-up={true} style={{--d:\"0ms\"}}>\n>                         <a\n>                           className=\"catrow\"\n>                           data-up={true}\n>                           style={{--d:\"0ms\"}}\n>                           href=\"/shop?cat=rings\"\n>                           onClick={function handleClick}\n>                           ref={function}\n>                           target={undefined}\n>                           data-discover=\"true\"\n>                         >\n                            <div>\n                            <div className=\"tx\">\n                              <h3>\n                              <small>\n                              <div className=\"pl\">\n                                <LinkWithRef to={\"/shop?ca...\"} onClick={function onClick}>\n>                                 <a\n>                                   href={\"/shop?cat=rings&price=u25\"}\n>                                   onClick={function handleClick}\n>                                   ref={function}\n>                                   target={undefined}\n>                                   data-discover=\"true\"\n>                                 >\n                                ...\n                        ...\n                    ...\n            ...\n",
+        "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. a <a>",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54cb3d6cfc2f700c5c0/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f531b3d6cfc2f700c416/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f551b3d6cfc2f700c631/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f552b3d6cfc2f700c649/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54db3d6cfc2f700c5e1/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "product--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3803
+      ],
+      "react": [
+        390,
+        3739
+      ],
+      "mismatchPercent": 6.72,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c03b/s",
+          "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c206/s",
+          "http://localhost:5000/api/assets/6b12f517b3d6cfc2f700c20e/s",
+          "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1f6/s",
+          "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1fe/s",
+          "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1e6/s",
+          "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1ee/s",
+          "",
+          "Men's Grid Ring",
+          "",
+          "Trio Chevron Band",
+          "",
+          "Lotus Solitaire Ring",
+          "",
+          "Butterfly Ring",
+          "",
+          "Rose Marquise Wrap Ring",
+          "",
+          "Ruby Halo Ring",
+          "",
+          "Twin Petal Ring",
+          "",
+          "Diamond Leaf Ring",
+          ""
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c03b/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c206/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f517b3d6cfc2f700c20e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1f6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f516b3d6cfc2f700c1fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1ee/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1e6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "search--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        2056
+      ],
+      "react": [
+        390,
+        1852
+      ],
+      "mismatchPercent": 34.32,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c43e/s",
+          "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c306/s",
+          "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c296/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c24e/s",
+          "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c12c/s",
+          "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c09b/s",
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c03b/s"
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f54fb3d6cfc2f700c611/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c2fe/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c43e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f534b3d6cfc2f700c436/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f523b3d6cfc2f700c306/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c28e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51eb3d6cfc2f700c296/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c246/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f51bb3d6cfc2f700c24e/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c093/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f503b3d6cfc2f700c09b/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c12c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c03b/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "search-ring--mobile.png",
+      "viewport": "mobile",
+      "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:5173/search?q=ring\", waiting until \"networkidle\"\u001b[22m\n",
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c1a5/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1c6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f513b3d6cfc2f700c1ce/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1e6/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f515b3d6cfc2f700c1ee/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c18d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50fb3d6cfc2f700c17c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c184/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f510b3d6cfc2f700c195/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f512b3d6cfc2f700c1ad/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f511b3d6cfc2f700c19d/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50fb3d6cfc2f700c174/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50eb3d6cfc2f700c164/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50db3d6cfc2f700c15c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50cb3d6cfc2f700c144/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50eb3d6cfc2f700c16c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50db3d6cfc2f700c154/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50cb3d6cfc2f700c14c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50bb3d6cfc2f700c134/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50bb3d6cfc2f700c13c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c124/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f50ab3d6cfc2f700c12c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f509b3d6cfc2f700c114/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f509b3d6cfc2f700c11c/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "cart-empty--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        844
+      ],
+      "react": [
+        390,
+        844
+      ],
+      "mismatchPercent": 0.33,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "cart-items--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        1161
+      ],
+      "react": [
+        390,
+        1071
+      ],
+      "mismatchPercent": 15.16,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": [
+          "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s"
+        ]
+      },
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH",
+        "Failed to load resource: net::ERR_CONTENT_LENGTH_MISMATCH"
+      ],
+      "failedRequests": [
+        {
+          "url": "http://localhost:5000/api/assets/6b12f4feb3d6cfc2f700c033/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        },
+        {
+          "url": "http://localhost:5000/api/assets/6b12f544b3d6cfc2f700c4fb/s",
+          "type": "image",
+          "error": "net::ERR_CONTENT_LENGTH_MISMATCH"
+        }
+      ]
+    },
+    {
+      "file": "contact--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3023
+      ],
+      "react": [
+        390,
+        2959
+      ],
+      "mismatchPercent": 2.83,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=95001",
+          "type": "image",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  ]
+}

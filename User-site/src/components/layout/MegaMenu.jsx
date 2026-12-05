@@ -127,31 +127,15 @@ function CategoryMega({ category, featured }) {
   );
 }
 
-function featuredImg(cat) {
-  const a = cat.bannerImage || cat.homeImage || cat.lifestyleImage;
-  if (!a) return '';
-  return assetUrl(a._id || a, 'm');
-}
-
 const PLACEHOLDER_SRC = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" fill="none"><rect width="260" height="260" rx="8" fill="%23f0ede8"/><path d="M110 155l20-50 20 50M118 143h24" stroke="%23c4b8a8" stroke-width="2"/></svg>'
 );
 
-export default function MegaMenu({ categories = [], rates }) {
-  const allFeatured = categories
-    .filter((c) => featuredImg(c))
-    .slice(0, 2)
-    .map((c) => ({
-      href: `/shop?cat=${c.slug}`,
-      img: featuredImg(c),
-      label: c.name,
-    }));
-  if (allFeatured.length === 0 && categories.length >= 2) {
-    allFeatured.push(
-      { href: `/shop?cat=${categories[0].slug}`, img: PLACEHOLDER_SRC, label: categories[0].name },
-      { href: `/shop?cat=${categories[1].slug}`, img: PLACEHOLDER_SRC, label: categories[1].name },
-    );
-  }
+export default function MegaMenu({ categories = [], rates, media }) {
+  const allFeatured = [
+    { href: '/shop?tag=Bridal', img: assetUrl(media?.bridal, 'm') || PLACEHOLDER_SRC, label: 'Bridal edit' },
+    { href: '/shop?cat=jhumkas', img: assetUrl(media?.jhumkas, 'm') || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
+  ];
 
   const rateText = rates
     ? `Gold 22K ₹${Math.round(rates.gold22).toLocaleString('en-IN')}/g · ${rates.date || ''}`
@@ -170,7 +154,11 @@ export default function MegaMenu({ categories = [], rates }) {
         {categories.map((cat) => (
           <div className="mi" key={cat.slug}>
             <Link className="nl" to={`/shop?cat=${cat.slug}`}>{cat.name}</Link>
-            <CategoryMega category={cat} featured={cat.featured} />
+            <CategoryMega category={cat} featured={cat.featuredProducts?.map((product) => ({
+              href: `/product/${product.slug}`,
+              img: assetUrl(product.thumbnail, 's') || PLACEHOLDER_SRC,
+              label: product.name,
+            }))} />
           </div>
         ))}
 

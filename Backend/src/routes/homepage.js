@@ -1,4 +1,5 @@
 const express = require('express');
+const { publicProductFilter, applyPublicCategoryStats } = require('../services/catalogue.service');
 const HomepageSection = require('../models/HomepageSection');
 const Banner = require('../models/Banner');
 const Announcement = require('../models/Announcement');
@@ -9,7 +10,7 @@ const { success } = require('../utils/response');
 
 function createRouter(env) {
   const router = express.Router();
-  const previewDrafts = env.DEV_PREVIEW_DRAFTS === 'true';
+  const visibleProducts = publicProductFilter(env);
 
   router.get('/', async (_req, res, next) => {
     try {
@@ -40,11 +41,8 @@ function createRouter(env) {
         ]),
       ]);
 
-      const pFilter = previewDrafts
-        ? { archivedAt: null }
-        : { status: 'published', isActive: true, archivedAt: null };
-
-      const trending = await Product.find({ ...pFilter, tags: 'Bestseller' })
+      await applyPublicCategoryStats(categories, env);
+      const trending = await Product.find({ ...visibleProducts, tags: 'Bestseller' })
         .select('sku slug name pricePaise metalLabel tags thumbnail')
         .populate('thumbnail', 'filename mimeType variants')
         .sort({ createdAt: -1 })

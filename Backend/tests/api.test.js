@@ -1,8 +1,23 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import http from 'http';
 import mongoose from 'mongoose';
+import request from 'supertest';
 
-let db, server, base;
+let db, server, base, createApp;
+const appEnv = {
+  NODE_ENV: 'development',
+  PORT: 0,
+  JWT_STAFF_SECRET: 'a'.repeat(32),
+  JWT_CUSTOMER_SECRET: 'b'.repeat(32),
+  REFRESH_TOKEN_SECRET: 'c'.repeat(32),
+  CSRF_SECRET: 'd'.repeat(32),
+  CREDENTIAL_ENCRYPTION_KEY: 'e'.repeat(32),
+  USER_SITE_URL: 'http://localhost:5173',
+  ADMIN_PANEL_URL: 'http://localhost:5174',
+  DEV_PREVIEW_DRAFTS: 'true',
+  UPLOAD_MAX_IMAGE_MB: 5,
+  UPLOAD_MAX_VIDEO_MB: 50,
+};
 
 async function req(path, options = {}) {
   const url = new URL(path, base);
@@ -28,6 +43,9 @@ beforeAll(async () => {
   // Run migration to seed data
   const { runMigration } = await import('../scripts/migrate-static.js');
   await runMigration({ log: () => {} });
+  const { restoreMedia } = await import('../scripts/restore-phase3-media.js');
+  await restoreMedia();
+  await restoreMedia();
 
   // Load all models (migration only loads the ones it uses)
   await import('../src/models/index.js');
@@ -45,21 +63,8 @@ beforeAll(async () => {
   });
 
   // Create the app with test env
-  const { createApp } = await import('../src/app.js');
-  const app = createApp({
-    NODE_ENV: 'test',
-    PORT: 0,
-    JWT_STAFF_SECRET: 'a'.repeat(32),
-    JWT_CUSTOMER_SECRET: 'b'.repeat(32),
-    REFRESH_TOKEN_SECRET: 'c'.repeat(32),
-    CSRF_SECRET: 'd'.repeat(32),
-    CREDENTIAL_ENCRYPTION_KEY: 'e'.repeat(32),
-    USER_SITE_URL: 'http://localhost:5173',
-    ADMIN_PANEL_URL: 'http://localhost:5174',
-    DEV_PREVIEW_DRAFTS: 'true',
-    UPLOAD_MAX_IMAGE_MB: 5,
-    UPLOAD_MAX_VIDEO_MB: 50,
-  });
+  ({ createApp } = await import('../src/app.js'));
+  const app = createApp(appEnv);
 
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, resolve));
@@ -155,6 +160,36 @@ describe('Public Product API', () => {
     const r = await req('/api/products', { query: { cat: 'nonexistent' } });
     expect(r.status).toBe(200);
     expect(r.json.pagination.total).toBe(0);
+  });
+});
+
+describe('Production product visibility', () => {
+  it.each(['false', 'true'])('excludes draft products with preview set to %s', async (preview) => {
+    const api = request(createApp({
+      ...appEnv,
+      NODE_ENV: 'production',
+      DEV_PREVIEW_DRAFTS: preview,
+    }));
+
+    const list = await api.get('/api/products').expect(200);
+    expect(list.body.pagination.total).toBe(0);
+
+    const category = await api.get('/api/categories/rings').expect(200);
+    expect(category.body.data.products.total).toBe(0);
+    expect(category.body.data.category.stats).toEqual({ productCount: 0, minPricePaise: null });
+    const categories = await api.get('/api/categories').expect(200);
+    const rings = categories.body.data.find((item) => item.slug === 'rings');
+    expect(rings.featuredProducts).toEqual([]);
+    expect(rings.stats).toEqual({ productCount: 0, minPricePaise: null });
+
+    const homepage = await api.get('/api/homepage').expect(200);
+    expect(homepage.body.data.trending).toEqual([]);
+    expect(homepage.body.data.categories.every((item) => item.stats.productCount === 0)).toBe(true);
+
+    await api.get('/api/products/BD-R01').expect(404);
+    await api.get('/api/products/bd-r01').expect(404);
+    await api.post('/api/orders').send({ sku: 'BD-R01', pricePaise: 1 }).expect(404);
+    await api.post('/api/payments').send({ sku: 'BD-R01', pricePaise: 1 }).expect(404);
   });
 });
 
@@ -374,6 +409,15 @@ describe('Protected Admin Category API', () => {
 
 // ==================== Asset Serving API ====================
 
+async function uploadWideTestAsset() {
+  const sharp = require('sharp');
+  const { uploadAsset } = require('../src/services/asset.service');
+  const buffer = await sharp({
+    create: { width: 1500, height: 1000, channels: 3, background: '#112233' },
+  }).webp().toBuffer();
+  return uploadAsset({ buffer, originalFilename: 'wide-fixture.webp', mimeType: 'image/webp', assetType: 'product_image' });
+}
+
 describe('Asset Serving API', () => {
   it('GET /api/assets/:id serves an asset', async () => {
     const asset = await mongoose.model('Asset').findOne({ assetType: 'product_image', status: 'active' });
@@ -384,17 +428,38 @@ describe('Asset Serving API', () => {
     expect(res.headers.get('cache-control')).toContain('immutable');
   });
 
-  it('GET /api/assets/:id/s serves a small variant', async () => {
+  it.each(['s', 'm', 'l'])('serves a complete %s variant', async (variant) => {
     const asset = await mongoose.model('Asset').findOne({
-      assetType: 'product_image',
       status: 'active',
-      'variants.name': 's',
-    });
-    if (!asset) return;
-    const url = new URL(`/api/assets/${asset._id}/s`, base);
+      'variants.name': variant,
+    }) || await uploadWideTestAsset();
+    const expectedSize = asset.variants.find((entry) => entry.name === variant).size;
+    const url = new URL(`/api/assets/${asset._id}/${variant}`, base);
     const res = await fetch(url);
     expect(res.status).toBe(200);
-    expect(res.headers.get('content-type')).toMatch(/image/);
+    expect(res.headers.get('content-type')).toBe('image/webp');
+    expect(Number(res.headers.get('content-length'))).toBe(expectedSize);
+    expect((await res.arrayBuffer()).byteLength).toBe(expectedSize);
+  });
+
+  it('falls back to the original 18np2041-1-l.webp for m and l', async () => {
+    const asset = await mongoose.model('Asset').findOne({ filename: '18np2041-1-l.webp' });
+    expect(asset).toBeTruthy();
+    expect(asset.variants.map(({ name }) => name).sort()).toEqual(['original', 's']);
+
+    const fetchVariant = async (variant) => {
+      const response = await fetch(new URL(`/api/assets/${asset._id}/${variant}`, base));
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('image/webp');
+      return Buffer.from(await response.arrayBuffer());
+    };
+    const original = await fetchVariant('original');
+    expect(await fetchVariant('m')).toEqual(original);
+    expect(await fetchVariant('l')).toEqual(original);
+  });
+
+  it('returns 400 for an invalid asset ID', async () => {
+    expect((await req('/api/assets/invalid')).status).toBe(400);
   });
 
   it('returns 404 for nonexistent asset', async () => {

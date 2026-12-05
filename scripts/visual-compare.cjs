@@ -1,153 +1,203 @@
-/**
- * Phase 3 Visual Comparison — capture React site screenshots and compare with baselines.
- *
- * Baselines: docs/baselines/customer/ (20 screenshots, captured from blumaq-store reference)
- * React captures: docs/screenshots/react/ (20 screenshots from localhost:5173)
- *
- * Convention: {page}--{viewport}.png
- *   Desktop: 1440×900, DPR 1
- *   Mobile: 390×844, DPR 1
- *   reducedMotion: 'reduce' (disables GSAP/Lenis for stable screenshots)
- */
-const { chromium } = require('playwright');
-const fs = require('fs');
-const path = require('path');
+﻿const { chromium } = require('playwright');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const sharp = require('../Backend/node_modules/sharp');
 
-const BASE_URL = 'http://localhost:5173';
-const BASELINE_DIR = path.resolve(__dirname, '../docs/baselines/customer');
-const OUTPUT_DIR = path.resolve(__dirname, '../docs/screenshots/react');
-
-const PAGES = [
-  { name: 'home', path: '/', waitFor: '.hero,.stories' },
-  { name: 'shop', path: '/shop', waitFor: '.lgrid,.grid' },
-  { name: 'shop-rings', path: '/shop?cat=rings', waitFor: '.lgrid,.grid' },
-  { name: 'category', path: '/categories', waitFor: '.catrow,.cat-list' },
-  { name: 'product', path: '/product/BD-R01', waitFor: '.pdp,.pinfo' },
-  { name: 'search', path: '/search', waitFor: '.search,#sq' },
-  { name: 'search-ring', path: '/search?q=ring', waitFor: '.search,#sq' },
-  { name: 'cart-empty', path: '/cart', waitFor: '.done,.ck,.cart' },
-  { name: 'cart-items', path: '/cart', waitFor: '.ck,.cart', setup: 'addCartItem' },
-  { name: 'contact', path: '/contact', waitFor: '.contact,#cf' },
+const root = path.resolve(__dirname, '..');
+const defaultOutput = process.argv.includes('--isolated') ? 'docs/visual-comparison/isolated' : 'docs/visual-comparison';
+const output = path.resolve(root, process.env.PHASE3_VISUAL_OUTPUT || defaultOutput);
+const baselines = path.join(root, 'docs/baselines/customer');
+const baseUrl = 'http://localhost:5173';
+const threshold = 24;
+const pages = [
+  ['home', '/'], ['shop', '/shop'], ['shop-rings', '/shop?cat=rings'],
+  ['category', '/categories'], ['product', '/product/BD-R01'],
+  ['search', '/search'], ['search-ring', '/search?q=ring'],
+  ['cart-empty', '/cart'], ['cart-items', '/cart'], ['contact', '/contact'],
+];
+const viewports = [
+  ['desktop', { width: 1440, height: 900 }],
+  ['mobile', { width: 390, height: 844 }],
+];
+const cart = [
+  { k: 'BD-R01|18 KT|12|Yellow', c: 'BD-R01', pur: '18 KT', size: '12', col: 'Yellow', q: 1 },
+  { k: 'BD-N06|18 KT||Yellow', c: 'BD-N06', pur: '18 KT', size: '', col: 'Yellow', q: 2 },
 ];
 
-const VIEWPORTS = [
-  { name: 'desktop', width: 1440, height: 900 },
-  { name: 'mobile', width: 390, height: 844 },
-];
+async function decode(file) {
+  return sharp(file).flatten({ background: '#fff' }).toColourspace('srgb')
+    .removeAlpha().raw().toBuffer({ resolveWithObject: true });
+}
 
-async function addCartItem(page) {
-  await page.goto(`${BASE_URL}/product/BD-R01`, { waitUntil: 'networkidle', timeout: 15000 });
-  await page.waitForTimeout(1500);
-  // Click "Add to cart" — try multiple selectors
-  for (const sel of ['#addc', 'button:has-text("Add to cart")', '.buy .btn']) {
-    const btn = page.locator(sel).first();
-    if (await btn.isVisible().catch(() => false)) {
-      await btn.click().catch(() => {});
-      await page.waitForTimeout(500);
-      break;
+async function compare(file) {
+  const before = await decode(path.join(baselines, file));
+  const after = await decode(path.join(output, 'react', file));
+  const width = Math.max(before.info.width, after.info.width);
+  const height = Math.max(before.info.height, after.info.height);
+  const diff = Buffer.alloc(width * height * 3);
+  let mismatches = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const oldExists = x < before.info.width && y < before.info.height;
+      const newExists = x < after.info.width && y < after.info.height;
+      const oldPixel = (y * before.info.width + x) * 3;
+      const newPixel = (y * after.info.width + x) * 3;
+      const out = (y * width + x) * 3;
+      const changed = oldExists !== newExists || (oldExists && (
+        Math.abs(before.data[oldPixel] - after.data[newPixel]) > threshold ||
+        Math.abs(before.data[oldPixel + 1] - after.data[newPixel + 1]) > threshold ||
+        Math.abs(before.data[oldPixel + 2] - after.data[newPixel + 2]) > threshold
+      ));
+      if (changed) {
+        mismatches++;
+        diff[out] = 255;
+        diff[out + 2] = 112;
+      } else {
+        const grey = oldExists ? Math.round(210 + before.data[oldPixel] / 6) : 255;
+        diff.fill(grey, out, out + 3);
+      }
     }
   }
-  await page.goto(`${BASE_URL}/cart`, { waitUntil: 'networkidle', timeout: 15000 });
-  await page.waitForTimeout(1000);
+  const background = '#eee';
+  await Promise.all([
+    sharp(diff, { raw: { width, height, channels: 3 } }).png()
+      .toFile(path.join(output, 'diffs', file)),
+    sharp({ create: { width: before.info.width + after.info.width, height, channels: 3, background } })
+      .composite([
+        { input: path.join(baselines, file), left: 0, top: 0 },
+        { input: path.join(output, 'react', file), left: before.info.width, top: 0 },
+      ]).png().toFile(path.join(output, 'side-by-side', file)),
+  ]);
+  return {
+    original: [before.info.width, before.info.height],
+    react: [after.info.width, after.info.height],
+    mismatchPercent: Number((100 * mismatches / (width * height)).toFixed(2)),
+  };
+}
+
+async function capture(browser, viewportName, viewport, name, route) {
+  const mobile = viewportName === 'mobile';
+  const context = await browser.newContext({
+    viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, reducedMotion: 'reduce',
+  });
+  if (process.env.PHASE3_FIXTURE_API_PORT) {
+    await context.route('http://localhost:5000/api/**', (route) => {
+      const url = new URL(route.request().url());
+      url.hostname = '127.0.0.1';
+      url.port = process.env.PHASE3_FIXTURE_API_PORT;
+      return route.continue({ url: url.href });
+    });
+  }
+  const page = await context.newPage();
+  const file = `${name}--${viewportName}.png`;
+  const consoleErrors = [];
+  const failedRequests = [];
+  page.on('pageerror', (error) => consoleErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) failedRequests.push({
+      url: response.url(), status: response.status(), type: response.request().resourceType(),
+    });
+  });
+  page.on('requestfailed', (request) => failedRequests.push({
+    url: request.url(), type: request.resourceType(), error: request.failure()?.errorText,
+  }));
+  try {
+    if (name === 'cart-items') {
+      await page.addInitScript((items) => localStorage.setItem('bq_cart', JSON.stringify(items)), cart);
+    }
+    const homepage = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/homepage', { timeout: 12000 }).catch(() => null);
+    await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
+    await homepage;
+    await page.locator('main img').first().waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
+    const layout = await page.evaluate(async () => {
+      document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      await document.fonts.ready;
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+      window.scrollTo(0, 0);
+      document.querySelectorAll('[data-up],[data-zoom],.lines').forEach((el) => el.classList.add('in'));
+      await Promise.race([
+        Promise.allSettled([...document.images].filter((img) => img.getClientRects().length && img.currentSrc)
+          .map((img) => img.decode())),
+        new Promise((resolve) => setTimeout(resolve, 8000)),
+      ]);
+      return {
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        brokenImages: [...document.images].filter((img) => img.getClientRects().length && !img.naturalWidth)
+          .map((img) => img.currentSrc || img.alt),
+      };
+    });
+    await page.screenshot({ path: path.join(output, 'react', file), fullPage: true, animations: 'disabled' });
+    return { file, viewport: viewportName, ...await compare(file), layout, consoleErrors, failedRequests };
+  } catch (error) {
+    return { file, viewport: viewportName, error: error.message, consoleErrors, failedRequests };
+  } finally {
+    await context.close();
+  }
 }
 
 async function main() {
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  }
-
-  const browser = await chromium.launch({ headless: true });
+  await Promise.all(['react', 'diffs', 'side-by-side'].map((dir) =>
+    fs.mkdir(path.join(output, dir), { recursive: true })));
+  const browser = await chromium.launch({ channel: 'chrome' });
   const results = [];
-
-  for (const viewport of VIEWPORTS) {
-    console.log(`\n--- ${viewport.name} (${viewport.width}×${viewport.height}) ---`);
-    const context = await browser.newContext({
-      viewport: { width: viewport.width, height: viewport.height },
-      deviceScaleFactor: 1,
-      reducedMotion: 'reduce',
-    });
-
-    for (const pg of PAGES) {
-      const page = await context.newPage();
-      const filename = `${pg.name}--${viewport.name}.png`;
-      const outputPath = path.join(OUTPUT_DIR, filename);
-      const baselinePath = path.join(BASELINE_DIR, filename);
-
-      try {
-        if (pg.setup === 'addCartItem') {
-          await addCartItem(page);
-        } else {
-          await page.goto(`${BASE_URL}${pg.path}`, { waitUntil: 'networkidle', timeout: 15000 });
-        }
-
-        // Wait for key elements
-        try {
-          const selectors = pg.waitFor.split(',');
-          await Promise.race(selectors.map(s => page.waitForSelector(s.trim(), { timeout: 5000 }).catch(() => null)));
-        } catch {
-          // Continue even if selectors don't match
-        }
-
-        await page.waitForTimeout(1500);
-
-        await page.screenshot({
-          path: outputPath,
-          fullPage: true,
-        });
-
-        const hasBaseline = fs.existsSync(baselinePath);
-        const outputSize = fs.statSync(outputPath).size;
-        let baselineSize = 0;
-        let comparison = 'NO_BASELINE';
-
-        if (hasBaseline) {
-          baselineSize = fs.statSync(baselinePath).size;
-          const sizeDiff = Math.abs(outputSize - baselineSize) / Math.max(outputSize, baselineSize) * 100;
-          comparison = sizeDiff < 10 ? 'SIMILAR' : sizeDiff < 30 ? 'MODERATE_DIFF' : 'SIGNIFICANT_DIFF';
-        }
-
-        results.push({
-          file: filename,
-          viewport: viewport.name,
-          page: pg.name,
-          captured: true,
-          outputKB: Math.round(outputSize / 1024),
-          baselineKB: Math.round(baselineSize / 1024),
-          comparison,
-        });
-
-        console.log(`  OK  ${filename} (${Math.round(outputSize/1024)}KB) — baseline ${hasBaseline ? Math.round(baselineSize/1024) + 'KB' : 'missing'} — ${comparison}`);
-      } catch (err) {
-        results.push({
-          file: filename,
-          viewport: viewport.name,
-          page: pg.name,
-          captured: false,
-          error: err.message.slice(0, 120),
-        });
-        console.log(`  ERR ${filename} — ${err.message.slice(0, 100)}`);
+  const selectedPages = process.env.PHASE3_VISUAL_PAGES?.split(',');
+  try {
+    for (const [name, viewport] of viewports) {
+      for (const [page, route] of pages) {
+        if (selectedPages && !selectedPages.includes(page)) continue;
+        const result = await capture(browser, name, viewport, page, route);
+        results.push(result);
+        console.log(result.file, result.error || `${result.mismatchPercent}%`);
       }
-
-      await page.close();
     }
-
-    await context.close();
+  } finally {
+    await browser.close();
+    await fs.writeFile(path.join(output, 'results.json'), JSON.stringify({ threshold, results }, null, 2));
   }
-
-  await browser.close();
-
-  const captured = results.filter(r => r.captured).length;
-  const failed = results.filter(r => !r.captured).length;
-  console.log(`\n=== SUMMARY ===`);
-  console.log(`Captured: ${captured} / ${results.length}`);
-  console.log(`Failed: ${failed}`);
-
-  const reportPath = path.join(OUTPUT_DIR, 'comparison-report.json');
-  fs.writeFileSync(reportPath, JSON.stringify({ date: new Date().toISOString(), results }, null, 2));
-  console.log(`Report: ${reportPath}`);
+  if (results.some((result) => result.error)) process.exitCode = 1;
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err);
-  process.exit(1);
+async function run() {
+  if (!process.argv.includes('--isolated')) return main();
+
+  const { createServer } = require('node:http');
+  const { once } = require('node:events');
+  const db = require('../Backend/tests/helpers/db');
+  const { runMigration } = require('../Backend/scripts/migrate-static');
+  const { restoreMedia } = require('../Backend/scripts/restore-phase3-media');
+  process.env.NODE_ENV = 'test';
+  require('../Backend/src/models');
+  const { createApp } = require('../Backend/src/app');
+  let server;
+  try {
+    await db.setupDB();
+    await runMigration({ log: () => {} });
+    await restoreMedia();
+    server = createServer(createApp({
+      NODE_ENV: 'development',
+      DEV_PREVIEW_DRAFTS: 'true',
+      JWT_STAFF_SECRET: 'visual-fixture-only'.repeat(3),
+      USER_SITE_URL: baseUrl,
+    }));
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    process.env.PHASE3_FIXTURE_API_PORT = String(server.address().port);
+    await main();
+  } finally {
+    if (server) await new Promise((resolve) => server.close(resolve));
+    await db.teardownDB();
+  }
+}
+
+if (require.main === module) run().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
 });
+
+module.exports = { main };

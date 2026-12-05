@@ -153,17 +153,19 @@ async function getAssetStream(assetId, variant) {
   const bucket = getBucket();
   let fileId = asset.fileId;
   let contentType = asset.mimeType;
+  let size = asset.size;
 
   if (variant && asset.variants.length > 0) {
     const v = asset.variants.find((vi) => vi.name === variant);
     if (v) {
       fileId = v.fileId;
+      size = v.size;
       contentType = v.format === 'webp' ? 'image/webp' : asset.mimeType;
     }
   }
 
   const stream = bucket.openDownloadStream(fileId);
-  return { stream, asset, contentType, fileId };
+  return { stream, asset, contentType, fileId, size };
 }
 
 async function getAssetRangeStream(assetId, start, end) {

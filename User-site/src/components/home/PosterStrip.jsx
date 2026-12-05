@@ -1,16 +1,17 @@
+import MediaImage from '@/components/ui/MediaImage';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 
 const POSTERS = [
-  { href: '/shop?tag=Bridal', img: '/assets/b/bridal-blue.webp', kick: 'Bridal', title: 'The wedding vault' },
-  { href: '/shop?cat=pendants', img: '/assets/b/model-red2.webp', kick: 'Everyday', title: 'Office to evening' },
-  { href: '/shop?cat=jhumkas', img: '/assets/b/jhumka-hero.webp', kick: 'Temple', title: 'Diamond jhumkas' },
-  { href: '/shop?tag=Signature', img: '/assets/b/model-blue.webp', kick: 'Signature', title: 'Blumaq originals' },
-  { href: '/shop?cat=rings', img: '/assets/b/hands-blue.webp', kick: 'Hands', title: 'Rings & bracelets' },
-  { href: '/shop?tag=Gift', img: '/assets/b/earrings-black.webp', kick: 'Gifting', title: 'Little luxuries' },
+  { href: '/shop?tag=Bridal', slot: 'bridal', kick: 'Bridal', title: 'The wedding vault' },
+  { href: '/shop?cat=pendants', slot: 'everyday', kick: 'Everyday', title: 'Office to evening' },
+  { href: '/shop?cat=jhumkas', slot: 'temple', kick: 'Temple', title: 'Diamond jhumkas' },
+  { href: '/shop?tag=Signature', slot: 'signature', kick: 'Signature', title: 'Blumaq originals' },
+  { href: '/shop?cat=rings', slot: 'hands', kick: 'Hands', title: 'Rings & bracelets' },
+  { href: '/shop?tag=Gift', slot: 'gift', kick: 'Gifting', title: 'Little luxuries' },
 ];
 
-export default function PosterStrip() {
+export default function PosterStrip({ media } = {}) {
   return (
     <section className="sec">
       <div className="wrap shr" data-up>
@@ -22,7 +23,7 @@ export default function PosterStrip() {
       <div className="posters">
         {POSTERS.map((p) => (
           <Link key={p.kick} className="poster" to={p.href}>
-            <img src={p.img} alt="" loading="lazy" />
+            <MediaImage asset={media?.[p.slot]} variant="l" alt="" loading="lazy" />
             <div className="tx">
               <span className="k">{p.kick}</span>
               <h3>{p.title}</h3>

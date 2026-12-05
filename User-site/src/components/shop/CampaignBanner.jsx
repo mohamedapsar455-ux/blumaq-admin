@@ -1,6 +1,7 @@
+import { assetUrl } from '@/utils/assets';
 import useUiStore from '@/stores/uiStore';
 
-export default function CampaignBanner() {
+export default function CampaignBanner({ image } = {}) {
   const openModal = useUiStore((s) => s.openModal);
 
   return (
@@ -9,7 +10,7 @@ export default function CampaignBanner() {
       href="#"
       onClick={(e) => { e.preventDefault(); openModal('enquiry'); }}
     >
-      <img loading="lazy" src="/assets/b/custom.webp" alt="" />
+      <img loading="lazy" src={assetUrl(image, 'l') || undefined} alt="" />
       <div className="tx">
         <small style={{ letterSpacing: '.2em', textTransform: 'uppercase', fontSize: '10px', color: 'var(--gold2)' }}>
           Made for you

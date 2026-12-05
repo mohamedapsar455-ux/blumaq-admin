@@ -28,6 +28,7 @@ const homepageSectionSchema = new mongoose.Schema(
     ctaLink: String,
     rule: mongoose.Schema.Types.Mixed,
     items: [mongoose.Schema.Types.Mixed],
+    media: { type: Map, of: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' }, default: {} },
     videos: [
       {
         video: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' },

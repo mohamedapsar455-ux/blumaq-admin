@@ -1,4 +1,5 @@
 const express = require('express');
+const { publicProductFilter } = require('../services/catalogue.service');
 const mongoose = require('mongoose');
 const { z } = require('zod');
 const Product = require('../models/Product');
@@ -12,12 +13,7 @@ function createRouter(env) {
   const router = express.Router();
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
 
-  const PUBLISHED_FILTER = { status: 'published', isActive: true, archivedAt: null };
-  const previewDrafts = env.DEV_PREVIEW_DRAFTS === 'true';
-
-  function publicFilter() {
-    return previewDrafts ? { archivedAt: null } : PUBLISHED_FILTER;
-  }
+  const visibleProducts = publicProductFilter(env);
 
   // ---- Public: list products ----
   const listSchema = z.object({
@@ -28,7 +24,7 @@ function createRouter(env) {
       tag: z.string().optional(),
       metal: z.string().optional(),
       price: z.string().optional(),
-      sort: z.enum(['newest', 'price_asc', 'price_desc', 'name']).default('newest'),
+      sort: z.enum(['featured', 'newest', 'price_asc', 'price_desc', 'name']).default('newest'),
       q: z.string().max(200).optional(),
     }),
     body: z.object({}).optional(),
@@ -38,10 +34,10 @@ function createRouter(env) {
   router.get('/', validate(listSchema), async (req, res, next) => {
     try {
       const { page, limit, cat, tag, metal, price, sort, q } = req.validated.query;
-      const filter = { ...publicFilter() };
+      const filter = { ...visibleProducts };
 
       if (cat) {
-        const category = await Category.findOne({ slug: cat });
+        const category = await Category.findOne({ slug: cat, status: 'active', archivedAt: null });
         if (category) filter.category = category._id;
         else return paginated(res, { docs: [], total: 0, page, limit });
       }
@@ -60,6 +56,7 @@ function createRouter(env) {
       if (q) filter.$text = { $search: q };
 
       const sortMap = {
+        featured: { _id: 1 },
         newest: { createdAt: -1 },
         price_asc: { pricePaise: 1 },
         price_desc: { pricePaise: -1 },
@@ -89,11 +86,11 @@ function createRouter(env) {
       const key = req.params.slugOrCode;
       const filter = {
         $or: [{ slug: key.toLowerCase() }, { sku: key.toUpperCase() }],
-        ...publicFilter(),
+        ...visibleProducts,
       };
 
       const product = await Product.findOne(filter)
-        .populate('category', 'name slug')
+        .populate('category', 'name slug lifestyleImage reelVideo')
         .populate('images.asset', 'filename mimeType variants width height')
         .populate('thumbnail', 'filename mimeType variants')
         .lean();

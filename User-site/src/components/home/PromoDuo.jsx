@@ -1,12 +1,13 @@
+import MediaImage from '@/components/ui/MediaImage';
 import { Link } from 'react-router-dom';
 
-export default function PromoDuo() {
+export default function PromoDuo({ media } = {}) {
   return (
     <section className="sec">
       <div className="wrap duo">
         <Link className="pb" to="/shop?tag=Bridal" data-up>
           <div className="bg">
-            <img src="/assets/b/bridal-hero.webp" alt="" data-par="8" style={{ objectPosition: '50% 30%' }} />
+            <MediaImage asset={media?.bridal} variant="l" alt="" data-par="8" style={{ objectPosition: '50% 30%' }} />
           </div>
           <div className="tx">
             <span className="k">Bridal 2026</span>
@@ -17,7 +18,7 @@ export default function PromoDuo() {
         </Link>
         <Link className="pb" to="/shop?cat=earrings" data-up style={{ '--d': '120ms' }}>
           <div className="bg">
-            <img src="/assets/b/model-blue3.webp" alt="" data-par="8" style={{ objectPosition: '50% 25%' }} />
+            <MediaImage asset={media?.everyday} variant="l" alt="" data-par="8" style={{ objectPosition: '50% 25%' }} />
           </div>
           <div className="tx">
             <span className="k">Dosham-free</span>

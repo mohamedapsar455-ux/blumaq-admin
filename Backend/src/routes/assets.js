@@ -8,7 +8,7 @@ function createRouter(_env) {
   router.get('/:id{/:variant}', async (req, res, next) => {
     try {
       const variant = req.params.variant || 'original';
-      const { stream, asset, contentType } = await assetService.getAssetStream(req.params.id, variant);
+      const { stream, asset, contentType, size } = await assetService.getAssetStream(req.params.id, variant);
 
       if (asset.mimeType.startsWith('video/') && req.headers.range) {
         const total = asset.size;
@@ -32,8 +32,14 @@ function createRouter(_env) {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000, immutable',
       });
-      if (asset.size) res.set('Content-Length', String(asset.size));
+      if (size != null) res.set('Content-Length', String(size));
 
+      stream.on('error', (err) => {
+        if (res.headersSent) return res.destroy(err);
+        res.removeHeader('Content-Length');
+        res.removeHeader('Cache-Control');
+        return next(err);
+      });
       stream.pipe(res);
     } catch (err) {
       if (err.code === 'NOT_FOUND') return fail(res, 'Asset not found', 404, 'NOT_FOUND');

@@ -132,3 +132,13 @@ Requires: `process.env.DEV_PREVIEW_DRAFTS = 'true'` set before `loadEnv()` (alre
 - **API**: All endpoints verified with correct data counts
 
 Full report: `docs/PHASE_3_TEST_REPORT.md`
+
+## Codex acceptance checkpoint ? 2026-12-05
+
+The latest user handover reopens Phase 3 acceptance. Phase 4 still requires explicit approval. The references and original baselines remain unchanged.
+
+- Existing image records back the homepage banner decorative images, Bento tiles, stories, promotions, collection posters, 4Cs, reels, and store block. The category route also supplies catalogue banners, product-gallery lifestyle assets and configured featured products.
+- Backend/scripts/restore-phase3-media.js resolves existing MigrationMap and Asset records and fills empty section media slots and category product or video references. The script preserves preconfigured references and performs no asset uploads. The API suite exercises replay in an isolated database.
+- Atlas rejected a new connection on two attempts. The inherited port 5000 server uses MongoDB Memory Server. Persistent reference updates and current Atlas counts remain pending.
+- The backend now enforces development-only draft preview. Local checkout no longer creates an order number, clears the cart, or renders a confirmation from a URL hash. No live payment or order action is supplied.
+- See CODEX_HANDOVER.md for the remaining acceptance steps and actual results.

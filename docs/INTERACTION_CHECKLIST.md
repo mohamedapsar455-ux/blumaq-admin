@@ -214,3 +214,16 @@ _Maps every JS interaction from `blumaq-store/assets/js/store.js` (778 lines) to
 | **TOTAL** | **88** | **88** | **0** |
 
 All 88 interactions from the original `store.js` have been mapped to React implementations in Phase 3.
+
+## Codex acceptance review
+
+The 88 rows above are a source-to-UI inventory. The historical implemented count does not represent 88 independently executed browser tests or complete transactional services.
+
+| Classification | Examples and evidence |
+|---|---|
+| UI or client-state interaction | Hero controls, modal open/close, local cart and wishlist, rail controls, disclosure panels, animation hooks, navigation. Unit and browser coverage is recorded in PHASE_3_TEST_REPORT.md. |
+| Backend-supported | Catalogue and detail reads, search and filters, category product paging, homepage data and GridFS media. Staff authentication endpoints exist separately from the customer login dialog. |
+| UI handoffs or previews | Customer login, video-call scheduling, serviceability, ring sizing, enquiry, voucher and gift panels. WhatsApp links require the customer to send the message. |
+| Deferred transactional behaviour | Customer authentication and account persistence, offer redemption, bookings, checkout, payment, order creation and fulfilment. A final checkout click reports availability and leaves local cart items intact. A direct confirmation hash cannot show order success. |
+
+Full browser execution of every mapped interaction is pending. The earlier 0 deferred count applies only to the historical mapping.

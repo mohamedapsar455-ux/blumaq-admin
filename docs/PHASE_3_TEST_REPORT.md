@@ -123,3 +123,19 @@ Playwright screenshots captured at both viewports confirm:
 - **Mobile (390×844)**: Single-column layout, bottom nav, hamburger menu hidden (no hamburger per spec), collapsible footer columns
 
 All 10 pages render at both viewports without layout breakage.
+
+## Codex verification ? 2026-12-05
+
+| Check | Result |
+|---|---|
+| Backend Vitest | 89/89 passed in five files using the cached MongoDB 7.0.24 binary and two workers. Earlier attempts timed out while downloading or launching the fixture. |
+| Customer Vitest | 93/93 passed in eight files. jsdom logged its existing scrollTo limitation. |
+| Playwright smoke and checkout | 6/6 passed across desktop and mobile Chrome. Covered home rendering, API health, direct confirmation hash, blocked order click and preserved local cart. |
+| Production build | Succeeded. Client JS was approximately 183 KB gzip. Vite reported its large-chunk warning. |
+| Production draft visibility | Both flag states hid draft catalogue results, category products, featured products, homepage trends and direct details. Unsupported order and payment requests returned 404. |
+| API and GridFS | Isolated fixtures covered the 123-product catalogue, filtering, search, sorting, pagination, original and variant byte lengths, 400 for an invalid ID, 404 for a missing record, and identical original/medium/large bytes for 18np2041-1-l.webp. |
+| Credential scan | Six configured server values checked against the client bundle and reachable Git history. Zero matches. Frontend scan also found zero server credential keys or MongoDB URI markers. |
+| Atlas | Connection failed on both attempts before writes. Live metrics and persistent reference application remain pending. |
+| Browser comparisons | 20 isolated desktop/mobile comparisons completed. First pass recorded four shop render errors, ten media aborts and six failed XHR events. Shop props and the product reel thumbnail were corrected after that capture. See VISUAL_COMPARISON_REPORT.md. |
+
+The inherited 5000 process is an in-memory development fixture. Its API returned 123 products and 15 homepage sections. All runtime security tests used separate isolated test data, without publishing products or changing price verification.

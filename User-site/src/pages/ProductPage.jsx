@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
 import { formatPrice } from '@/utils/format';
 import { assetUrl } from '@/utils/assets';
 import { Icon } from '@/components/icons/Icons';
 import ProductCard from '@/components/ui/ProductCard';
+import MediaImage from '@/components/ui/MediaImage';
 import LoadingState from '@/components/ui/LoadingState';
 import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
@@ -12,9 +13,9 @@ import useUiStore from '@/stores/uiStore';
 import useSiteData from '@/hooks/useSiteData';
 
 const PUR = [
-  { k: '14 KT', f: 0.86 },
-  { k: '18 KT', f: 1 },
-  { k: '22 KT', f: 1.11 },
+  { k: '14 KT' },
+  { k: '18 KT' },
+  { k: '22 KT' },
 ];
 
 const METAL_COLOURS = [
@@ -22,17 +23,6 @@ const METAL_COLOURS = [
   { key: 'Rose', color: '#e4a993' },
   { key: 'White', color: '#e6e6e6' },
 ];
-
-const REEL_MAP = {
-  rings: 'reel-rings',
-  earrings: 'reel-earrings',
-  jhumkas: 'reel-jhumka',
-  necklaces: 'reel-necklace',
-  pendants: 'reel-diamond',
-  bangles: 'reel-bridal',
-  bracelets: 'reel-diamond',
-  nosepins: 'reel-diamond',
-};
 
 function getSizes(catSlug) {
   if (catSlug === 'rings') return ['8', '10', '12', '14', '16', '18', '20', '22'];
@@ -65,7 +55,7 @@ export default function ProductPage() {
   const [recentProducts, setRecentProducts] = useState([]);
   const [error, setError] = useState(null);
 
-  const { rates } = useSiteData();
+  const { rates, settings } = useSiteData();
   const addItem = useCartStore((s) => s.addItem);
   const toggleWish = useWishlistStore((s) => s.toggle);
   const hasWish = useWishlistStore((s) => s.has(productCode));
@@ -145,12 +135,6 @@ export default function ProductPage() {
     if (pincode) setPinResult(pinMsg(pincode));
   }, []);
 
-  const price = useCallback(() => {
-    if (!product) return 0;
-    const f = PUR.find((x) => x.k === sel.pur)?.f || 1;
-    return product.pricePaise * f * (sel.q === 'EF-VVS' ? 1.12 : 1);
-  }, [product, sel.pur, sel.q]);
-
   if (loading) return (
     <main><div className="wrap" style={{ paddingTop: 14 }}>
       <LoadingState count={1} type="detail" />
@@ -172,7 +156,10 @@ export default function ProductPage() {
     url: im.asset ? assetUrl(im.asset._id || im.asset, 'l') : '',
     thumbUrl: im.asset ? assetUrl(im.asset._id || im.asset, 's') : '',
   })).filter((im) => im.url);
-  const reel = REEL_MAP[catSlug];
+  const lifestyle = p.category?.lifestyleImage;
+  if (lifestyle) images.push({ url: assetUrl(lifestyle, 'l'), thumbUrl: assetUrl(lifestyle, 's') });
+  const reel = settings?.sections?.find((section) => section.key === 'reels')?.videos
+    ?.find((entry) => entry.video?._id === p.category?.reelVideo);
   const totalSlides = images.length + (reel ? 1 : 0);
   const sizes = getSizes(catSlug);
   const showSize = needsSize(catSlug);
@@ -244,8 +231,8 @@ export default function ProductPage() {
               {reel && (
                 <div className="gslide" data-v>
                   <video
-                    src={`/assets/v/${reel}.mp4`}
-                    poster={`/assets/v/${reel}.jpg`}
+                    src={assetUrl(reel.video)}
+                    poster={assetUrl(reel.poster) || undefined}
                     muted
                     loop
                     playsInline
@@ -271,7 +258,7 @@ export default function ProductPage() {
                   className={galleryIdx === images.length ? 'on' : ''}
                   onClick={() => scrollGallery(images.length)}
                 >
-                  <img src={`/assets/v/${reel}.jpg`} alt="" />
+                  <MediaImage asset={reel.poster} variant="s" />
                   <span className="pl"><Icon name="play" className="s" /></span>
                 </button>
               )}
@@ -294,7 +281,7 @@ export default function ProductPage() {
             {/* Purity options */}
             <div className="pur">
               {PUR.map((x) => {
-                const pVal = p.pricePaise * x.f * (sel.q === 'EF-VVS' ? 1.12 : 1);
+                const pVal = p.pricePaise;
                 return (
                   <button
                     key={x.k}
@@ -467,7 +454,7 @@ export default function ProductPage() {
       <div className={`pbar${stickyShow ? ' show' : ''}`}>
         <div className="pp">
           <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
-          <b>{formatPrice(price())}</b>
+          <b>{formatPrice(p.pricePaise)}</b>
         </div>
         <button className="btn line sm" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
           <Icon name="mail" className="s" />
@@ -483,7 +470,7 @@ export default function ProductPage() {
         </div>
         <div className="pu">
           <span>{sel.pur} · {sel.col} Gold · {sel.q}</span>
-          <b>{formatPrice(price())}</b>
+          <b>{formatPrice(p.pricePaise)}</b>
         </div>
         <button className="btn gold" onClick={doAdd}>Add to cart</button>
       </div>

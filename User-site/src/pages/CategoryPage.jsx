@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import useSiteData from '@/hooks/useSiteData';
 import { formatPrice } from '@/utils/format';
-import { assetUrl } from '@/utils/assets';
+import MediaImage from '@/components/ui/MediaImage';
 import { PriceLinks } from '@/components/home/PriceGrid';
 
 const PRICE_STEPS = [
@@ -11,25 +11,18 @@ const PRICE_STEPS = [
   { key: '1l-2l', label: '1L–2L' },
 ];
 
-const POSTER_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" fill="none"><rect width="400" height="500" fill="%23f0ede8"/><path d="M180 290l20-50 20 50M188 278h24" stroke="%23c4b8a8" stroke-width="2"/></svg>'
-);
-
 const COLLECTIONS = [
-  { tag: 'Bridal', title: 'Bridal' },
-  { tag: 'Bestseller', title: 'Bestsellers' },
-  { tag: 'New', title: 'New arrivals' },
-  { tag: 'Signature', title: 'Signature' },
-  { tag: 'For Him', title: 'For Him' },
-  { tag: 'Gift', title: 'Gifts' },
+  { tag: 'Bridal', slot: 'bridal', title: 'Bridal' },
+  { tag: 'Bestseller', slot: 'everyday', title: 'Bestsellers' },
+  { tag: 'New', slot: 'categoryNew', title: 'New arrivals' },
+  { tag: 'Signature', slot: 'categorySignature', title: 'Signature' },
+  { tag: 'For Him', slot: 'hands', title: 'For Him' },
+  { tag: 'Gift', slot: 'gift', title: 'Gifts' },
 ];
 
-const THUMB_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" fill="none"><rect width="260" height="260" rx="8" fill="%23f0ede8"/><path d="M110 155l20-50 20 50M118 143h24" stroke="%23c4b8a8" stroke-width="2"/></svg>'
-);
-
 export default function CategoryPage() {
-  const { categories, loading } = useSiteData();
+  const { categories, loading, settings } = useSiteData();
+  const media = settings?.sections?.find((section) => section.key === 'posters')?.media;
   const totalDesigns = categories.reduce((s, c) => s + (c.productCount || 0), 0);
 
   return (
@@ -47,23 +40,18 @@ export default function CategoryPage() {
 
         <div className="catlist">
           {categories.map((cat, i) => {
-            const thumbSrc = cat.thumbImage?._id
-              ? assetUrl(cat.thumbImage._id, 'm')
-              : THUMB_PLACEHOLDER;
-
             return (
-              <Link
+              <div
                 key={cat._id || cat.slug}
                 className="catrow"
-                to={`/shop?cat=${cat.slug}`}
                 data-up
                 style={{ '--d': `${(i % 2) * 90}ms` }}
               >
-                <div className="im">
-                  <img loading="lazy" src={thumbSrc} alt={cat.name} />
-                </div>
+                <Link className="im" to={`/shop?cat=${cat.slug}`}>
+                  <MediaImage asset={cat.thumbImage} variant="s" loading="lazy" alt={cat.name} />
+                </Link>
                 <div className="tx">
-                  <h3>{cat.name}</h3>
+                  <h3><Link to={`/shop?cat=${cat.slug}`}>{cat.name}</Link></h3>
                   <small>
                     {cat.productCount} designs
                     {cat.minPricePaise ? ` · from ${formatPrice(cat.minPricePaise)}` : ''}
@@ -73,14 +61,13 @@ export default function CategoryPage() {
                       <Link
                         key={s.key}
                         to={`/shop?cat=${cat.slug}&price=${s.key}`}
-                        onClick={(e) => e.stopPropagation()}
                       >
                         {s.label}
                       </Link>
                     ))}
                   </div>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>
@@ -97,7 +84,7 @@ export default function CategoryPage() {
         <div className="posters">
           {COLLECTIONS.map((col) => (
             <Link key={col.tag} className="poster" to={`/shop?tag=${col.tag}`}>
-              <img src={POSTER_PLACEHOLDER} alt="" loading="lazy" />
+              <MediaImage asset={media?.[col.slot]} variant="l" alt="" loading="lazy" />
               <div className="tx">
                 <span className="k">Collection</span>
                 <h3>{col.title}</h3>

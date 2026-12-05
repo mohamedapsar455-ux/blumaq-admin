@@ -1,3 +1,4 @@
+import { assetUrl } from '@/utils/assets';
 import { useState, useEffect, useCallback } from 'react';
 import api from '@/api/client';
 import ProductCard from '@/components/ui/ProductCard';
@@ -5,19 +6,10 @@ import LoadingState from '@/components/ui/LoadingState';
 
 const PAGE_SIZE = 8;
 
-const CHIPS = [
-  { key: 'all', label: 'All' },
-  { key: 'rings', label: 'Rings', thumb: '/assets/p/BD-R07-1-s.webp' },
-  { key: 'earrings', label: 'Earrings', thumb: '/assets/p/BD-E04-1-s.webp' },
-  { key: 'jhumkas', label: 'Jhumkas', thumb: '/assets/p/BD-J02-1-s.webp' },
-  { key: 'necklaces', label: 'Necklaces', thumb: '/assets/p/BD-N06-1-s.webp' },
-  { key: 'pendants', label: 'Pendants', thumb: '/assets/p/BD-P12-1-s.webp' },
-  { key: 'bangles', label: 'Bangles', thumb: '/assets/p/BD-BG05-1-s.webp' },
-  { key: 'bracelets', label: 'Bracelets', thumb: '/assets/p/BD-BR02-1-s.webp' },
-  { key: 'nosepins', label: 'Nose Pins', thumb: '/assets/p/BD-NP04-1-s.webp' },
-];
-
-export default function RecommendedFeed() {
+export default function RecommendedFeed({ categories = [] } = {}) {
+  const chips = [{ key: 'all', label: 'All' }, ...categories.map((category) => ({
+    key: category.slug, label: category.name, thumb: assetUrl(category.thumbImage, 's'),
+  }))];
   const [cat, setCat] = useState('all');
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
@@ -70,7 +62,7 @@ export default function RecommendedFeed() {
 
       <div className="chipbar">
         <div className="chips" id="fchips">
-          {CHIPS.map((c) => (
+          {chips.map((c) => (
             <button
               key={c.key}
               className={`chip${c.key === 'all' ? ' t' : ''}${c.key === cat ? ' on' : ''}`}

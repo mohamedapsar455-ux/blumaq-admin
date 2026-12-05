@@ -35,7 +35,7 @@ export default function DefaultLayout() {
   return (
     <>
       <AnnouncementBar items={promoItems} />
-      <Header categories={categories} rates={rates} />
+      <Header categories={categories} rates={rates} media={settings?.sections?.find((section) => section.key === 'promo_strip')?.media} />
       <Outlet />
       <SeoSection />
       <Footer settings={settings} />

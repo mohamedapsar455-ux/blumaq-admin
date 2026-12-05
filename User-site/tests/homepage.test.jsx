@@ -168,7 +168,7 @@ describe('UspCounters', () => {
 describe('FourCs', () => {
   it('renders 4 image cards', () => {
     const { container } = render(
-      <MemoryRouter><FourCs /></MemoryRouter>,
+      <MemoryRouter><FourCs cards={['cut', 'colour', 'clarity', 'carat'].map((label) => ({ label, image: label }))} /></MemoryRouter>,
     );
     expect(container.querySelectorAll('.know a').length).toBe(4);
     expect(screen.getByText('Know your diamond')).toBeInTheDocument();
@@ -178,7 +178,7 @@ describe('FourCs', () => {
 describe('ReelsStrip', () => {
   it('renders 6 reel videos', () => {
     const { container } = render(
-      <MemoryRouter><ReelsStrip /></MemoryRouter>,
+      <MemoryRouter><ReelsStrip videos={Array.from({ length: 6 }, (_, i) => ({ _id: String(i), video: `video-${i}`, poster: `poster-${i}`, caption: i === 0 ? 'The Blumaq sparkle' : `Reel ${i}` }))} /></MemoryRouter>,
     );
     expect(container.querySelectorAll('.reel').length).toBe(6);
     expect(container.querySelectorAll('video').length).toBe(6);

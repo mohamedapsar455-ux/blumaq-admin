@@ -1,14 +1,6 @@
+import { assetUrl } from '@/utils/assets';
 import { useRef, useEffect } from 'react';
 import { Icon } from '@/components/icons/Icons';
-
-const REELS = [
-  { src: '/assets/v/reel-diamond.mp4', poster: '/assets/v/reel-diamond.jpg', caption: 'The Blumaq sparkle' },
-  { src: '/assets/v/reel-jhumka.mp4', poster: '/assets/v/reel-jhumka.jpg', caption: 'Diamond jhumkas, up close' },
-  { src: '/assets/v/reel-bridal.mp4', poster: '/assets/v/reel-bridal.jpg', caption: 'Bridal edit 2026' },
-  { src: '/assets/v/reel-rings.mp4', poster: '/assets/v/reel-rings.jpg', caption: 'Rings that say forever' },
-  { src: '/assets/v/reel-necklace.mp4', poster: '/assets/v/reel-necklace.jpg', caption: 'Necklaces, hand-set' },
-  { src: '/assets/v/reel-earrings.mp4', poster: '/assets/v/reel-earrings.jpg', caption: 'Everyday earrings' },
-];
 
 function Reel({ reel }) {
   const videoRef = useRef(null);
@@ -30,8 +22,8 @@ function Reel({ reel }) {
     <div className="reel">
       <video
         ref={videoRef}
-        src={reel.src}
-        poster={reel.poster}
+        src={assetUrl(reel.video) || undefined}
+        poster={assetUrl(reel.poster) || undefined}
         muted
         loop
         playsInline
@@ -46,7 +38,7 @@ function Reel({ reel }) {
   );
 }
 
-export default function ReelsStrip() {
+export default function ReelsStrip({ videos = [] } = {}) {
   return (
     <section className="sec">
       <div className="wrap shr" data-up>
@@ -59,8 +51,8 @@ export default function ReelsStrip() {
         </a>
       </div>
       <div className="reels">
-        {REELS.map((r) => (
-          <Reel key={r.src} reel={r} />
+        {videos.map((r) => (
+          <Reel key={r._id} reel={r} />
         ))}
       </div>
     </section>

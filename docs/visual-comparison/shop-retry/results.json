@@ -1,0 +1,105 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "shop--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        3519
+      ],
+      "react": [
+        1440,
+        3503
+      ],
+      "mismatchPercent": 14.25,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost:62771/api/products?page=1&limit=12&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        3549
+      ],
+      "react": [
+        1440,
+        3549
+      ],
+      "mismatchPercent": 0.17,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost:62771/api/products?page=1&limit=12&cat=rings&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "shop--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3893
+      ],
+      "react": [
+        390,
+        3813
+      ],
+      "mismatchPercent": 25.42,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost:62771/api/products?page=1&limit=12&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    },
+    {
+      "file": "shop-rings--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3923
+      ],
+      "react": [
+        390,
+        3859
+      ],
+      "mismatchPercent": 2.03,
+      "layout": {
+        "overflow": 0,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost:62771/api/products?page=1&limit=12&cat=rings&sort=featured",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED"
+        }
+      ]
+    }
+  ]
+}

@@ -887,5 +887,74 @@
         "Broken images: 28 (http://localhost:5000/api/assets/[object%20Object]/s, http://localhost:5000/api/assets/6b12eeabf95ea8007f9671fb/s, http://localhost:5000/api/assets/[object%20Object]/s)"
       ]
     }
-  ]
+  ],
+  "codexAcceptance": {
+    "date": "2026-12-05",
+    "status": "open",
+    "originalBaselinesUnchanged": true,
+    "visual": {
+      "historicalDiagnostic": "visual-comparison/results.json",
+      "isolated": "visual-comparison/isolated/results.json",
+      "pixelThreshold": 24,
+      "pairs": 20,
+      "horizontalOverflowCases": 0,
+      "tablet": "visual-comparison/tablet-layout.json",
+      "shopRetry": "visual-comparison/shop-retry/results.json",
+      "latestMismatchPercentByScreenshot": {
+        "home--desktop.png": 8.31,
+        "shop--desktop.png": 14.25,
+        "shop-rings--desktop.png": 0.17,
+        "category--desktop.png": 19.79,
+        "product--desktop.png": 4.74,
+        "search--desktop.png": 34.45,
+        "search-ring--desktop.png": 54.04,
+        "cart-empty--desktop.png": 0,
+        "cart-items--desktop.png": 0.09,
+        "contact--desktop.png": 2.46,
+        "home--mobile.png": 23.7,
+        "shop--mobile.png": 25.42,
+        "shop-rings--mobile.png": 2.03,
+        "category--mobile.png": 2.1,
+        "product--mobile.png": 3.61,
+        "search--mobile.png": 38.41,
+        "search-ring--mobile.png": 35.18,
+        "cart-empty--mobile.png": 0,
+        "cart-items--mobile.png": 12.75,
+        "contact--mobile.png": 3.77
+      }
+    },
+    "atlas": {
+      "connected": false,
+      "attempts": 2,
+      "persistentUpdatesApplied": false,
+      "finalMetricsVerified": false
+    },
+    "credentials": {
+      "configuredValuesChecked": 6,
+      "bundleMatches": 0,
+      "gitHistoryMatches": 0
+    },
+    "tests": {
+      "backend": {
+        "passed": 89,
+        "total": 89,
+        "environment": "isolated MongoDB 7.0.24"
+      },
+      "frontend": {
+        "passed": 93,
+        "total": 93
+      },
+      "playwright": {
+        "passed": 6,
+        "total": 6
+      },
+      "productionBuild": "passed"
+    },
+    "security": {
+      "productionPreviewDisabled": "passed",
+      "productionPreviewEnabled": "passed",
+      "unsupportedOrderAndPayment": "404",
+      "directOrderConfirmation": "blocked"
+    }
+  }
 }

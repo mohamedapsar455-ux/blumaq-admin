@@ -33,4 +33,8 @@ function loadEnv() {
   return env;
 }
 
-module.exports = { loadEnv };
+function canPreviewDrafts(env) {
+  return env.NODE_ENV === 'development' && env.DEV_PREVIEW_DRAFTS === 'true';
+}
+
+module.exports = { loadEnv, canPreviewDrafts };

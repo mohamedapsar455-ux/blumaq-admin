@@ -19,6 +19,11 @@ function mapCategory(c) {
     minPricePaise: c.stats?.minPricePaise ?? 0,
     thumbImage: c.thumbImage,
     homeImage: c.homeImage,
+    bannerImage: c.bannerImage,
+    lifestyleImage: c.lifestyleImage,
+    reelVideo: c.reelVideo,
+    showOnHome: c.showOnHome,
+    featuredProducts: c.featuredProducts,
     homeTileSize: c.homeTileSize,
     displayOrder: c.displayOrder,
   };
@@ -61,8 +66,6 @@ export default function useSiteData() {
         const homepage = homeRes.data?.data || homeRes.data || {};
 
         const categories = (Array.isArray(rawCats) ? rawCats : []).map(mapCategory);
-        const homeCats = (homepage.categories || []).map(mapCategory);
-        const merged = homeCats.length > 0 ? homeCats : categories;
 
         const rates = mapRates(homepage.rates);
 
@@ -73,7 +76,7 @@ export default function useSiteData() {
             ? ann.text.split(' · ').map((t) => t.trim()).filter(Boolean)
             : [];
 
-        const result = { categories: merged, rates, announcements, settings: homepage };
+        const result = { categories, rates, announcements, settings: homepage };
         if (!cancelled) {
           cache = result;
           setData(result);

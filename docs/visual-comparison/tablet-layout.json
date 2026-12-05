@@ -1,0 +1,49 @@
+{
+  "viewport": [
+    768,
+    1024
+  ],
+  "backend": "inherited in-memory development fixture",
+  "results": [
+    {
+      "path": "/",
+      "ok": true,
+      "overflow": 0
+    },
+    {
+      "path": "/shop",
+      "ok": false,
+      "error": "locator.waitFor: Timeout 8000ms exceeded."
+    },
+    {
+      "path": "/categories",
+      "ok": true,
+      "overflow": 0
+    },
+    {
+      "path": "/product/BD-R01",
+      "ok": true,
+      "overflow": 0
+    },
+    {
+      "path": "/search",
+      "ok": true,
+      "overflow": 0
+    },
+    {
+      "path": "/cart",
+      "ok": true,
+      "overflow": 0
+    },
+    {
+      "path": "/contact",
+      "ok": true,
+      "overflow": 0
+    }
+  ],
+  "shopRetry": {
+    "path": "/shop?sort=new",
+    "ok": true,
+    "overflow": 0
+  }
+}

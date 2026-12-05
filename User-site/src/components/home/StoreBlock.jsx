@@ -1,7 +1,8 @@
+import MediaImage from '@/components/ui/MediaImage';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 
-export default function StoreBlock() {
+export default function StoreBlock({ media } = {}) {
   const openModal = useUiStore((s) => s.openModal);
 
   return (
@@ -9,7 +10,7 @@ export default function StoreBlock() {
       <div className="wrap">
         <div className="store" data-up>
           <div className="im" data-zoom>
-            <img src="/assets/b/model-red.webp" alt="Blumaq Diamonds store" loading="lazy" style={{ objectPosition: '50% 25%' }} />
+            <MediaImage asset={media?.store} variant="l" alt="Blumaq Diamonds store" loading="lazy" style={{ objectPosition: '50% 25%' }} />
           </div>
           <div className="bd">
             <span className="k" style={{ fontSize: '10.5px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold3)' }}>

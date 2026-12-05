@@ -1,13 +1,7 @@
+import MediaImage from '@/components/ui/MediaImage';
 import useUiStore from '@/stores/uiStore';
 
-const CARDS = [
-  { img: '/assets/b/4c-cut.webp', alt: 'cut' },
-  { img: '/assets/b/4c-colour.webp', alt: 'colour' },
-  { img: '/assets/b/4c-clarity.webp', alt: 'clarity' },
-  { img: '/assets/b/4c-carat.webp', alt: 'carat' },
-];
-
-export default function FourCs() {
+export default function FourCs({ cards = [] } = {}) {
   const openModal = useUiStore((s) => s.openModal);
 
   function handleClick(e) {
@@ -24,9 +18,9 @@ export default function FourCs() {
         </div>
       </div>
       <div className="know">
-        {CARDS.map((c) => (
-          <a key={c.alt} href="#" onClick={handleClick}>
-            <img src={c.img} alt={c.alt} loading="lazy" />
+        {cards.map((c) => (
+          <a key={c.label} href="#" onClick={handleClick}>
+            <MediaImage asset={c.image} variant="m" alt={c.label} loading="lazy" />
           </a>
         ))}
       </div>
