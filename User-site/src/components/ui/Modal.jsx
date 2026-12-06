@@ -8,6 +8,7 @@ import useWishlistStore from '@/stores/wishlistStore';
 import useCartStore from '@/stores/cartStore';
 import { storage } from '@/utils/storage';
 import api from '@/api/client';
+import { getLenis } from '@/hooks/useLenis';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -18,12 +19,15 @@ export default function Modal() {
   const panelRef = useRef(null);
 
   useEffect(() => {
-    if (modal) {
-      document.body.classList.add('no-scroll');
-    } else {
-      document.body.classList.remove('no-scroll');
-    }
-    return () => document.body.classList.remove('no-scroll');
+    if (!modal) return;
+    const lenis = getLenis();
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+    return () => {
+      document.body.style.overflow = oldOverflow;
+      lenis?.start();
+    };
   }, [modal]);
 
   useEffect(() => {
@@ -33,6 +37,24 @@ export default function Modal() {
   }, [closeModal]);
 
   if (!modal) return null;
+
+  if (modal === 'video') {
+    return (
+      <>
+        <div className="ov open" onClick={closeModal} />
+        <div className="modal open vid" role="dialog" aria-modal="true" aria-label="Watch reel">
+          <div className="mb">
+            <button type="button" className="mx" onClick={closeModal} aria-label="Close"
+              style={{ position: 'absolute', zIndex: 3, top: 10, right: 10, background: 'rgba(0,0,0,.4)' }}>
+              <Icon name="x" className="s" />
+            </button>
+            <video src={assetUrl(modalData?.video) || undefined} poster={assetUrl(modalData?.poster) || undefined}
+              autoPlay loop playsInline controls />
+          </div>
+        </div>
+      </>
+    );
+  }
 
   const wide = ['wish', 'sizer', 'quickview'].includes(modal);
 

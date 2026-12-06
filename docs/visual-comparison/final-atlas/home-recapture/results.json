@@ -1,0 +1,138 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "home--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        8668
+      ],
+      "react": [
+        1440,
+        8862
+      ],
+      "mismatchPercent": 8.5,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": false,
+        "brokenImages": [
+          "Butterfly Ring",
+          "Lotus Solitaire Ring",
+          "Snowflake Studs",
+          "Sunflower Studs",
+          "Trillion Studs",
+          "V Diamond Studs",
+          "Paisley Studs",
+          "Pearl Dome Jhumka",
+          "",
+          "",
+          "",
+          "",
+          "Heart Nose Pin",
+          "Flower Nose Pin",
+          "Star Bezel Nose Pin",
+          "Cluster Nose Pin",
+          "Linear Nose Pin",
+          "Star Nose Pin",
+          "Swirl Drop Studs",
+          "",
+          "Square Motif Studs",
+          "",
+          "Quatrefoil Studs",
+          ""
+        ]
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b93bde7d13de714b1e70",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b939de7d13de714b1e5c",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b937de7d13de714b1e48",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b938de7d13de714b1e53",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b93ade7d13de714b1e66",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "home--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        9133
+      ],
+      "react": [
+        390,
+        9133
+      ],
+      "mismatchPercent": 1.77,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b938de7d13de714b1e53",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b93ade7d13de714b1e66",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "home--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b93ade7d13de714b1e66",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:57966/api/assets/6b11b938de7d13de714b1e53",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    }
+  ]
+}

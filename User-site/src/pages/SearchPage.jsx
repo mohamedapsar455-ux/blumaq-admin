@@ -38,6 +38,14 @@ export default function SearchPage() {
       return;
     }
 
+    if (save) {
+      setRecents((prev) => {
+        const next = [q, ...prev.filter((x) => x !== q)].slice(0, 6);
+        storage.set('recentq', next);
+        return next;
+      });
+    }
+
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setLoading(true);
@@ -60,13 +68,6 @@ export default function SearchPage() {
       if (!ctrl.signal.aborted) setLoading(false);
     }
 
-    if (save) {
-      setRecents((prev) => {
-        const next = [q, ...prev.filter((x) => x !== q)].slice(0, 6);
-        storage.set('recentq', next);
-        return next;
-      });
-    }
   }, []);
 
   useEffect(() => {

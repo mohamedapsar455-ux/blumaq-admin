@@ -41,6 +41,7 @@ export default function ShopPage() {
   const [loadedKey, setLoadedKey] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [storeMode, setStoreMode] = useState(false);
   const abortRef = useRef(null);
 
   const activeCat = categories.find((c) => c.slug === filters.cat);
@@ -189,8 +190,11 @@ export default function ShopPage() {
             <svg className="i s" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
             Filter<i></i>
           </button>
-          <button className="tb on hide-m" data-mode="all">All designs</button>
-          <button className="tb hide-m" data-mode="store" onClick={() => useUiStore.getState().showToast('Showing designs available at our Anna Nagar store')}>Designs in store</button>
+          <button className={`tb hide-m${storeMode ? '' : ' on'}`} data-mode="all" aria-pressed={!storeMode} onClick={() => setStoreMode(false)}>All designs</button>
+          <button className={`tb hide-m${storeMode ? ' on' : ''}`} data-mode="store" aria-pressed={storeMode} onClick={() => {
+            setStoreMode(true);
+            useUiStore.getState().showToast('Showing designs available at our Anna Nagar store');
+          }}>Designs in store</button>
           <button className="tb" aria-label="Pincode" onClick={() => openModal('pin')}>
             <svg className="i s" viewBox="0 0 24 24">
               <path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z" />

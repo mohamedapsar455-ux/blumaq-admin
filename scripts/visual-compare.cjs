@@ -4,7 +4,8 @@ const path = require('node:path');
 const sharp = require('../Backend/node_modules/sharp');
 
 const root = path.resolve(__dirname, '..');
-const defaultOutput = process.argv.includes('--isolated') ? 'docs/visual-comparison/isolated' : 'docs/visual-comparison';
+const defaultOutput = process.argv.includes('--atlas-preview') ? 'docs/visual-comparison/atlas-preview'
+  : process.argv.includes('--isolated') ? 'docs/visual-comparison/isolated' : 'docs/visual-comparison';
 const output = path.resolve(root, process.env.PHASE3_VISUAL_OUTPUT || defaultOutput);
 const baselines = path.join(root, 'docs/baselines/customer');
 const baseUrl = 'http://localhost:5173';
@@ -119,6 +120,13 @@ async function capture(browser, viewportName, viewport, name, route) {
       contact: 'main form',
     };
     await page.locator(content[name]).first().waitFor({ state: 'attached', timeout: 15000 });
+    if (name === 'home') {
+      await Promise.all(['#trend .pc', '#gifts .pc', '.reels .reel'].map((selector) =>
+        page.locator(selector).first().waitFor({ state: 'attached', timeout: 15000 })));
+    }
+    if (['product', 'search', 'search-ring'].includes(name)) {
+      await page.locator('main .rail .pc').first().waitFor({ state: 'attached', timeout: 15000 });
+    }
     let mapFrameReady;
     if (name === 'contact') {
       const embed = page.locator('iframe[title="Blumaq Diamonds on Google Maps"]');
@@ -133,7 +141,6 @@ async function capture(browser, viewportName, viewport, name, route) {
       }
     }
     const layout = await page.evaluate(async () => {
-      document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
       await document.fonts.ready;
       for (let y = 0; y < document.body.scrollHeight; y += 600) {
         window.scrollTo(0, y);
@@ -141,9 +148,14 @@ async function capture(browser, viewportName, viewport, name, route) {
       }
       window.scrollTo(0, 0);
       document.querySelectorAll('[data-up],[data-zoom],.lines').forEach((el) => el.classList.add('in'));
-      const screenshotsImages = [...document.images].filter((img) =>
-        img.checkVisibility({ visibilityProperty: true }) && (img.currentSrc || img.getAttribute('src')));
-      const deadline = new Promise((resolve) => setTimeout(() => resolve(false), 12000));
+      const screenshotsImages = [...document.images].filter((img) => {
+        const bounds = img.getBoundingClientRect();
+        return img.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+          bounds.right > 0 && bounds.left < document.documentElement.clientWidth &&
+          (img.currentSrc || img.getAttribute('src'));
+      });
+      screenshotsImages.forEach((img) => { img.loading = 'eager'; });
+      const deadline = new Promise((resolve) => setTimeout(() => resolve(false), 30000));
       const decoded = Promise.allSettled(screenshotsImages.map((img) => img.decode()))
         .then((results) => results.every(({ status }) => status === 'fulfilled'));
       const allImagesDecoded = await Promise.race([decoded, deadline]);
@@ -170,8 +182,10 @@ async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
   const results = [];
   const selectedPages = process.env.PHASE3_VISUAL_PAGES?.split(',');
+  const selectedViewports = process.env.PHASE3_VISUAL_VIEWPORTS?.split(',');
   try {
     for (const [name, viewport] of viewports) {
+      if (selectedViewports && !selectedViewports.includes(name)) continue;
       for (const [page, route] of pages) {
         if (selectedPages && !selectedPages.includes(page)) continue;
         const result = await capture(browser, name, viewport, page, route);
@@ -187,27 +201,52 @@ async function main() {
 }
 
 async function run() {
-  if (!process.argv.includes('--isolated')) return main();
+  const isolated = process.argv.includes('--isolated');
+  const atlas = process.argv.includes('--atlas-preview');
+  if (isolated && atlas) throw new Error('Select only one API source');
+  if (!isolated && !atlas) return main();
 
   const { createServer } = require('node:http');
   const { once } = require('node:events');
-  const db = require('../Backend/tests/helpers/db');
-  const { runMigration } = require('../Backend/scripts/migrate-static');
-  const { restoreMedia } = require('../Backend/scripts/restore-phase3-media');
+  const db = isolated ? require('../Backend/tests/helpers/db') : null;
+  const mongoose = require('../Backend/node_modules/mongoose');
+  let atlasEnv;
+  if (atlas) {
+    require('../Backend/node_modules/dotenv').config({ path: path.join(root, 'Backend/.env'), quiet: true });
+    atlasEnv = require('../Backend/src/config/environment').loadEnv();
+    if (atlasEnv.NODE_ENV !== 'development' || atlasEnv.MONGODB_DB_NAME !== 'blumaq_dev' ||
+        !new URL(atlasEnv.MONGODB_URI).hostname.endsWith('.mongodb.net')) {
+      throw new Error('Atlas preview requires the development blumaq_dev configuration');
+    }
+  }
   process.env.NODE_ENV = 'test';
   require('../Backend/src/models');
   const { createApp } = require('../Backend/src/app');
   let server;
   try {
-    await db.setupDB();
-    await runMigration({ log: () => {} });
-    await restoreMedia();
-    server = createServer(createApp({
+    if (atlas) {
+      await mongoose.connect(atlasEnv.MONGODB_URI, {
+        dbName: atlasEnv.MONGODB_DB_NAME, autoIndex: false, autoCreate: false, serverSelectionTimeoutMS: 12000,
+      });
+    } else {
+      await db.setupDB();
+      await require('../Backend/scripts/migrate-static').runMigration({ log: () => {} });
+      await require('../Backend/scripts/restore-phase3-media').restoreMedia();
+    }
+    const app = createApp({
+      ...atlasEnv,
       NODE_ENV: 'development',
       DEV_PREVIEW_DRAFTS: 'true',
       JWT_STAFF_SECRET: 'visual-fixture-only'.repeat(3),
       USER_SITE_URL: baseUrl,
-    }));
+    });
+    server = createServer((req, res) => {
+      if (atlas && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+        res.writeHead(405).end();
+        return;
+      }
+      app(req, res);
+    });
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     process.env.PHASE3_FIXTURE_API_PORT = String(server.address().port);
@@ -221,12 +260,13 @@ async function run() {
     }
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
-    await db.teardownDB();
+    if (db) await db.teardownDB();
+    else await mongoose.disconnect();
   }
 }
 
 if (require.main === module) run().catch((error) => {
-  console.error(error.message);
+  console.error(error.message.replace(/mongodb(?:\+srv)?:\/\/[^\s]+/gi, '[redacted MongoDB URI]'));
   process.exitCode = 1;
 });
 

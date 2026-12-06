@@ -1,0 +1,275 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "product--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2816
+      ],
+      "react": [
+        1440,
+        2816
+      ],
+      "mismatchPercent": 0.1,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56547/api/assets/6b11b93bde7d13de714b1e7a",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "search--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        1768
+      ],
+      "react": [
+        1440,
+        1768
+      ],
+      "mismatchPercent": 0.13,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        4171
+      ],
+      "react": [
+        1440,
+        4171
+      ],
+      "mismatchPercent": 0.16,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56547/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "contact--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        2094
+      ],
+      "react": [
+        1440,
+        2094
+      ],
+      "mismatchPercent": 2.46,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=91559",
+          "type": "image",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "product--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3803
+      ],
+      "react": [
+        390,
+        3803
+      ],
+      "mismatchPercent": 0.29,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56547/api/assets/6b11b93bde7d13de714b1e7a",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "search--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        2056
+      ],
+      "react": [
+        390,
+        2056
+      ],
+      "mismatchPercent": 0.18,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        5281
+      ],
+      "react": [
+        390,
+        5281
+      ],
+      "mismatchPercent": 0.37,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56547/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "contact--mobile.png",
+      "viewport": "mobile",
+      "original": [
+        390,
+        3023
+      ],
+      "react": [
+        390,
+        3023
+      ],
+      "mismatchPercent": 0.59,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=91559",
+          "type": "image",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "product--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56547/api/assets/6b11b93bde7d13de714b1e7a",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "search--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "file": "search-ring--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:56547/api/products?q=ring&limit=24",
+          "type": "xhr",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    },
+    {
+      "file": "contact--tablet.png",
+      "viewport": "tablet",
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "mapFrameReady": true,
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://www.google.com/maps/vt?pb=!1m5!1m4!1i13!2i5874!3i3869!4i256!2m1!1e1!3m12!2sen-GB!3sUS!5e289!12m3!1e37!2m1!1ssmartmaps!12m4!1e26!2m2!1sstyles!2zcy5lOmx8cC52Om9mZg!4e0!5m1!1e3!23i47083502&key=AIzaSyCmL18misQw9KdwqGaw3zHkitj8vG6QF2Y&token=91559",
+          "type": "image",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    }
+  ]
+}

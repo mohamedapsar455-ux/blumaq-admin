@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 
@@ -11,42 +11,31 @@ export function getLenis() {
 export default function useLenis() {
   const lenisRef = useRef(null);
   const location = useLocation();
+  const isCart = location.pathname.startsWith('/cart');
 
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isCart = location.pathname.startsWith('/cart');
-    if (reduce || isCart) {
-      if (instance) { instance.destroy(); instance = null; }
-      return;
+    if (isCart || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const current = new Lenis({ duration: 1.1, smoothWheel: true });
+    instance = current;
+    lenisRef.current = current;
+    let frame;
+
+    function raf(time) {
+      current.raf(time);
+      frame = requestAnimationFrame(raf);
     }
+    frame = requestAnimationFrame(raf);
 
-    if (!instance) {
-      instance = new Lenis({ duration: 1.1, smoothWheel: true });
-      lenisRef.current = instance;
-
-      let gsapTicker = false;
-      if (window.gsap) {
-        window.gsap.ticker.add((t) => instance.raf(t * 1000));
-        window.gsap.ticker.lagSmoothing(0);
-        gsapTicker = true;
-      }
-
-      if (!gsapTicker) {
-        function raf(time) {
-          instance.raf(time);
-          requestAnimationFrame(raf);
-        }
-        requestAnimationFrame(raf);
-      }
-    }
-
-    return () => {};
-  }, [location.pathname]);
+    return () => {
+      cancelAnimationFrame(frame);
+      current.destroy();
+      if (instance === current) instance = null;
+      lenisRef.current = null;
+    };
+  }, [isCart]);
 
   useEffect(() => {
-    if (instance) {
-      instance.scrollTo(0, { immediate: true });
-    }
+    lenisRef.current?.scrollTo(0, { immediate: true });
   }, [location.pathname]);
 
   return lenisRef;

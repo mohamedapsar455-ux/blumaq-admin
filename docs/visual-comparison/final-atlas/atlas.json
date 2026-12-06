@@ -1,0 +1,54 @@
+{
+  "database": "blumaq_dev",
+  "cluster": "Cluster0",
+  "apiMatchesAtlas": true,
+  "counts": {
+    "products": 123,
+    "categories": 8,
+    "assets": 261,
+    "media.files": 755,
+    "media.chunks": 794,
+    "homepage_sections": 15,
+    "migration_map": 402
+  },
+  "storageBytes": 80674816,
+  "indexBytes": 1921024,
+  "referenceCount": 668,
+  "missingAssetRefs": 0,
+  "missingGridFiles": 0,
+  "unreferencedGridFiles": 0,
+  "duplicateChecksums": 0,
+  "changedSections": [
+    "bento",
+    "posters",
+    "promise_band",
+    "promo_duo",
+    "promo_strip",
+    "store_block",
+    "stories"
+  ],
+  "changedCategories": [
+    "bangles",
+    "bracelets",
+    "earrings",
+    "jhumkas",
+    "necklaces",
+    "nosepins",
+    "pendants",
+    "rings"
+  ],
+  "persistenceVerified": true,
+  "idempotenceVerified": true,
+  "originalFallbackBytes": 20722,
+  "originalPublicImages": {
+    "total": 234,
+    "passed": 234,
+    "failures": []
+  },
+  "encryptionDependencyInventory": {
+    "integrationConfigs": 0,
+    "sessions": 0,
+    "staff": 0,
+    "users": 0
+  }
+}

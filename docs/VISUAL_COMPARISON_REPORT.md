@@ -837,3 +837,38 @@ The browser captured all seven pages at 1440?900, 768?1024 and 390?844 across 30
 19 of 20 states were within 2%. Desktop Home measured 1.27% with real reel posters and no artificial black frames. Desktop Contact measured 2.86%, with remaining variability in the third-party map. The other 29 states rendered with no observed horizontal overflow. Across all 30 states, all visible page images decoded and there were zero console errors, broken images, HTTP failures, or overflow cases. Capture logging recorded 12 GridFS video cancellations, nine catalogue XHR cancellations, and two Google Maps tile cancellations. All occurred before context teardown. The XHRs were the initial requests in the Shop and ring-search cases. Subsequent requests rendered the expected data. Video and tile cancellations were not traced to an individual browser-level cause.
 
 [Raw isolated results](visual-comparison/final-isolated/results.json)
+
+## Atlas-backed acceptance captures
+
+The unmodified port 5000 API keeps draft preview disabled. The browser used an ephemeral, loopback-only application listener with development draft preview enabled against the authenticated blumaq_dev database. The listener rejected writes. No product publication status changed.
+
+The full run captured all seven routes across 30 desktop, tablet, and mobile states. Targeted recaptures replaced states where a product rail or other images were still loading. The runner now waits for applicable API-driven rails and visible images. The older capture JSON and baselines were preserved.
+
+| Screenshot | Mismatch |
+|---|---:|
+| home--desktop.png | 3.32% |
+| shop--desktop.png | 0.12% |
+| shop-rings--desktop.png | 0.12% |
+| category--desktop.png | 0.1% |
+| product--desktop.png | 0.1% |
+| search--desktop.png | 0.13% |
+| search-ring--desktop.png | 0.16% |
+| cart-empty--desktop.png | 0% |
+| cart-items--desktop.png | 0.1% |
+| contact--desktop.png | 2.46% |
+| home--mobile.png | 1.77% |
+| shop--mobile.png | 0.26% |
+| shop-rings--mobile.png | 0.26% |
+| category--mobile.png | 0.06% |
+| product--mobile.png | 0.29% |
+| search--mobile.png | 0.18% |
+| search-ring--mobile.png | 0.37% |
+| cart-empty--mobile.png | 0.01% |
+| cart-items--mobile.png | 0.26% |
+| contact--mobile.png | 0.59% |
+
+The selected captures had zero broken visible images, console errors, HTTP failures, and horizontal overflow. All 30 visible-image audits completed. There were 13 GridFS media cancellations, nine catalogue XHR cancellations, and three Google Maps tile cancellations. All occurred during capture. The cancelled XHRs were startup catalogue requests replaced by successful requests. Video and map cancellations remain identified by resource; their browser-level trigger was not individually traced.
+
+Desktop Home measured 3.32%. Visual review identified the original capture?s black reel frames and the current GridFS reel posters. The posters remain enabled and no frames were masked. Desktop Contact measured 2.46%. Side-by-side review showed the same surrounding layout and empty third-party tile area in the recapture. Tablet and mobile route images decoded.
+
+[Full Atlas run](visual-comparison/final-atlas/preview/results.json), [Product, Search, and Contact recaptures](visual-comparison/final-atlas/recapture/results.json), [Home recaptures](visual-comparison/final-atlas/home-recapture/results.json), and [final desktop Home](visual-comparison/final-atlas/desktop-home/results.json).

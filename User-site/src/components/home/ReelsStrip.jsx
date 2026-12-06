@@ -1,9 +1,12 @@
 import { assetUrl } from '@/utils/assets';
 import { useRef, useEffect } from 'react';
 import { Icon } from '@/components/icons/Icons';
+import useUiStore from '@/stores/uiStore';
 
 function Reel({ reel }) {
   const videoRef = useRef(null);
+  const openModal = useUiStore((state) => state.openModal);
+  const openReel = () => openModal('video', reel);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -19,7 +22,12 @@ function Reel({ reel }) {
   }, []);
 
   return (
-    <div className="reel">
+    <div className="reel" role="button" tabIndex={0} aria-label={reel.caption} onClick={openReel}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        openReel();
+      }}>
       <video
         ref={videoRef}
         src={assetUrl(reel.video) || undefined}

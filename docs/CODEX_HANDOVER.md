@@ -38,3 +38,19 @@ The listener on port 5000 was still the in-memory dev-server.js fixture when ins
 When access is available, verify the actual Atlas connection before using restore-phase3-media.js and run the customer captures against that API. Do not use a successful localhost response alone as identity evidence.
 
 The independent run ended with 40 verified, 19 partially verified, 22 pending and seven deferred interactions. The full isolated browser suite passed. The fixture audit captured all seven pages at desktop, tablet and mobile widths. See PHASE_3_TEST_REPORT.md and VISUAL_COMPARISON_REPORT.md for raw results.
+
+## 2026-12-06 Atlas acceptance evidence
+
+The running port 5000 process is Backend/src/server.js. The live API category IDs matched the authenticated Cluster0 blumaq_dev connection. The reference updater ran on Atlas, changed seven homepage sections and eight categories, and produced the same stored reference state when replayed after reconnect. No complete migration ran and the five product/category/GridFS baseline counts stayed unchanged. All 668 audited references resolved, with no missing GridFS files or duplicate asset checksums. All 234 mapped public image URLs returned image data. Actual original-image fallback returned identical 20,722-byte responses for the original, medium, and large requests.
+
+## Credential rotation review
+
+Treat secret values that appeared in screenshots as potentially exposed. Remove shared copies where practical and record which environment and secret names were exposed. Generate replacement authentication secrets independently in the approved secret store, coordinate the app restart with matching settings across consumers, invalidate old sessions and cookies, and verify a new login and rejection of an old staff JWT. If an Atlas password appeared, rotate that database credential in Atlas, verify the backend with the replacement, and revoke the old user or password. Inspect authentication and database logs for unexpected activity.
+
+The credential encryption key is a separate operation. The development inventory found zero integration configuration, session, staff, and user records. Check every environment, retained backup, and any outside integration consumer for encrypted records or key dependencies before retiring that key. If retained ciphertext depends on it, keep legacy decryption access restricted, re-encrypt retained data with the replacement, and verify decryptability before retiring the old key. No secrets were rotated in this acceptance pass.
+
+[OWASP secrets management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) and [OWASP cryptographic storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html).
+
+### Final acceptance checkpoint
+
+Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).

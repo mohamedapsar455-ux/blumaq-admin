@@ -1,0 +1,62 @@
+{
+  "threshold": 24,
+  "results": [
+    {
+      "file": "home--desktop.png",
+      "viewport": "desktop",
+      "original": [
+        1440,
+        8668
+      ],
+      "react": [
+        1440,
+        8668
+      ],
+      "mismatchPercent": 3.32,
+      "layout": {
+        "overflow": 0,
+        "allImagesDecoded": true,
+        "brokenImages": []
+      },
+      "consoleErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:59637/api/assets/6b11b938de7d13de714b1e53",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:59637/api/assets/6b11b93ade7d13de714b1e66",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:59637/api/assets/6b11b937de7d13de714b1e48",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:59637/api/assets/6b11b939de7d13de714b1e5c",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:59637/api/assets/6b11b93bde7d13de714b1e7a",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        },
+        {
+          "url": "http://127.0.0.1:59637/api/assets/6b11b93bde7d13de714b1e70",
+          "type": "media",
+          "error": "net::ERR_ABORTED",
+          "phase": "capture"
+        }
+      ]
+    }
+  ]
+}

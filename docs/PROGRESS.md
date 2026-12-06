@@ -1072,3 +1072,11 @@ The listener on port 5000 was still the in-memory dev-server.js fixture when ins
 Independent fixture verification proceeded. Phase 3 remains open.
 
 The clean isolated browser suite passed with 43 passes and one inapplicable skip. The build and regression suites passed. The scroll reveal observer covers asynchronously inserted cards, and cart preview voucher and gift state now resync after dialog closure. The interaction target of 81 verified remains open.
+
+## 2026-12-06 Atlas acceptance evidence
+
+The running port 5000 process is Backend/src/server.js. The live API category IDs matched the authenticated Cluster0 blumaq_dev connection. The reference updater ran on Atlas, changed seven homepage sections and eight categories, and produced the same stored reference state when replayed after reconnect. No complete migration ran and the five product/category/GridFS baseline counts stayed unchanged. All 668 audited references resolved, with no missing GridFS files or duplicate asset checksums. All 234 mapped public image URLs returned image data. Actual original-image fallback returned identical 20,722-byte responses for the original, medium, and large requests.
+
+### Final acceptance checkpoint
+
+Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).

@@ -152,3 +152,11 @@ Atlas SRV and node DNS passed. All three TLS handshakes failed before authentica
 ## 2026-12-06 Phase 3 verification checkpoint
 
 The listener on port 5000 was still the in-memory dev-server.js fixture when inspected. Direct MongoDB authentication to the configured Atlas blumaq_dev database could not begin because all three Atlas nodes returned ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR. The outside-sandbox diagnostic resolved all three SRV records and opened TCP on each. The TLS alerts persisted. The targeted updater was therefore not run against Atlas. Actual counts, allocated storage, persistence and duplicate checks remain unverified. No persistent writes or uploads were attempted.
+
+## 2026-12-06 Atlas acceptance evidence
+
+The running port 5000 process is Backend/src/server.js. The live API category IDs matched the authenticated Cluster0 blumaq_dev connection. The reference updater ran on Atlas, changed seven homepage sections and eight categories, and produced the same stored reference state when replayed after reconnect. No complete migration ran and the five product/category/GridFS baseline counts stayed unchanged. All 668 audited references resolved, with no missing GridFS files or duplicate asset checksums. All 234 mapped public image URLs returned image data. Actual original-image fallback returned identical 20,722-byte responses for the original, medium, and large requests.
+
+### Final acceptance checkpoint
+
+Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).

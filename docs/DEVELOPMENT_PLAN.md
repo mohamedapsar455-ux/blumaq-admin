@@ -55,3 +55,11 @@ Phase 3 remains open for Atlas connectivity, visual acceptance and completion of
 ## 2026-12-06 Phase 3 acceptance gate
 
 Phase 3 remains open for the authenticated Atlas integration run and complete interaction review. Phase 4 requires explicit user approval.
+
+## Atlas integration gate
+
+Persistent media verification passed on Cluster0 blumaq_dev. The browser used a separate loopback, read-only Atlas preview because the main development server keeps draft preview disabled. Phase 3 closure still requires the outstanding interaction evidence and visual review. Phase 4 remains closed.
+
+### Final acceptance checkpoint
+
+Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).

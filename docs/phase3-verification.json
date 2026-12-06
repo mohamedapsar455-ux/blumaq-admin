@@ -1107,5 +1107,130 @@
       "posterImagesVerified": 6,
       "originalFallback": "passed isolated backend regression"
     }
+  },
+  "atlasAcceptance": {
+    "date": "2026-12-06",
+    "parent": "9412616",
+    "status": "open",
+    "atlas": {
+      "database": "blumaq_dev",
+      "cluster": "Cluster0",
+      "apiMatchesAtlas": true,
+      "counts": {
+        "products": 123,
+        "categories": 8,
+        "assets": 261,
+        "media.files": 755,
+        "media.chunks": 794,
+        "homepage_sections": 15,
+        "migration_map": 402
+      },
+      "storageBytes": 80674816,
+      "indexBytes": 1921024,
+      "referenceCount": 668,
+      "missingAssetRefs": 0,
+      "missingGridFiles": 0,
+      "unreferencedGridFiles": 0,
+      "duplicateChecksums": 0,
+      "changedSections": [
+        "bento",
+        "posters",
+        "promise_band",
+        "promo_duo",
+        "promo_strip",
+        "store_block",
+        "stories"
+      ],
+      "changedCategories": [
+        "bangles",
+        "bracelets",
+        "earrings",
+        "jhumkas",
+        "necklaces",
+        "nosepins",
+        "pendants",
+        "rings"
+      ],
+      "persistenceVerified": true,
+      "idempotenceVerified": true,
+      "originalFallbackBytes": 20722,
+      "originalPublicImages": {
+        "total": 234,
+        "passed": 234,
+        "failures": []
+      },
+      "encryptionDependencyInventory": {
+        "integrationConfigs": 0,
+        "sessions": 0,
+        "staff": 0,
+        "users": 0
+      }
+    },
+    "security": {
+      "rotationReview": "documented in CODEX_HANDOVER.md",
+      "rotated": false
+    },
+    "visual": {
+      "sources": [
+        "visual-comparison/final-atlas/preview/results.json",
+        "visual-comparison/final-atlas/recapture/results.json",
+        "visual-comparison/final-atlas/home-recapture/results.json",
+        "visual-comparison/final-atlas/desktop-home/results.json"
+      ],
+      "environment": "read-only Atlas development preview bound to loopback",
+      "states": 30,
+      "decoded": 30,
+      "compared": 20,
+      "withinTwoPercent": 18,
+      "desktopHome": 3.32,
+      "desktopContact": 2.46,
+      "consoleErrors": 0,
+      "brokenImages": 0,
+      "overflow": 0,
+      "httpFailures": 0,
+      "cancellations": {
+        "video": 13,
+        "catalogue": 9,
+        "mapTiles": 3
+      }
+    },
+    "interactions": {
+      "total": 88,
+      "passed": 65,
+      "partial": 8,
+      "pending": 8,
+      "deferred": 7
+    },
+    "regression": {
+      "backend": {
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0
+      },
+      "frontend": {
+        "passed": 93,
+        "failed": 0,
+        "skipped": 0
+      },
+      "playwright": {
+        "passed": 64,
+        "failed": 0,
+        "skipped": 4,
+        "environment": "Atlas development loopback preview"
+      },
+      "productionBuild": {
+        "passed": true,
+        "mainJsGzipKibReportedByVite": 184.53,
+        "chunkSizeWarning": true
+      },
+      "productionDraftProtection": "passed in backend regression suite",
+      "checkoutSafety": "passed on desktop and mobile",
+      "credentialScan": {
+        "configuredServerValuesChecked": 6,
+        "trackedMatches": 0,
+        "bundleMatches": 0
+      }
+    },
+    "acceptanceComplete": false
   }
 }

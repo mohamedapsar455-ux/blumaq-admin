@@ -4,7 +4,10 @@ const mongoose = require('mongoose');
 let replSet;
 
 async function setupDB() {
-  replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  replSet = await MongoMemoryReplSet.create({
+    replSet: { count: 1 },
+    instanceOpts: [{ launchTimeout: 45000 }],
+  });
   const uri = replSet.getUri();
   await mongoose.connect(uri);
   return uri;

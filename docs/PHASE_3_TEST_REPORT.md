@@ -153,3 +153,14 @@ The additional desktop and mobile header, back-to-top and footer tests both pass
 Backend 98/98 and User-site 93/93 passed. The production build succeeded at 184.14 KB gzip for the JS chunk with the existing size warning. The clean full isolated Playwright run had 43 passes and one inapplicable desktop skip for the mobile-only filter test. Both smoke projects used the selected test API, including health and checkout preview. The production-draft checks and checkout safety passed. Six configured server-only credential values were checked without displaying them, with zero client bundle matches.
 
 The isolated public API test verified 62 ring matches, eight categories, three banners, six drawable reel posters and all six GridFS video byte-range responses. The isolated backend fallback checks passed. Actual Atlas integration remained blocked before authentication.
+
+## Final Atlas-backed regression
+
+- Backend Vitest passed 98 of 98 in five files. The isolated Mongo replica set uses a longer startup timeout after earlier attempts timed out under host load. Production draft protection passed.
+- Customer Vitest passed 93 of 93 in eight files. jsdom logged its existing scrollTo limitation.
+- The complete Atlas-backed Playwright run recorded 64 passes, four inapplicable viewport skips and zero failures. The skips cover the desktop test for mobile filters, and mobile tests for desktop-only hover, store toolbar and rail arrows. Desktop and mobile checkout safety passed.
+- The production build succeeded. Vite reported 184.53 kB gzip for the main JavaScript bundle and its standard large-chunk warning. Six configured credential values had zero matches in the tracked files and production bundle.
+- Live Atlas checks verified original media links, repeat updater safety, database reconnect persistence, original-image fallback, 234 image responses and byte ranges for six reel videos.
+- The interaction matrix records 65 passed, 8 partial, 8 pending and 7 deferred. The full Playwright suite and the per-interaction acceptance matrix measure different coverage.
+
+See [Atlas evidence](visual-comparison/final-atlas/atlas.json), [visual results](VISUAL_COMPARISON_REPORT.md) and the [per-interaction matrix](INTERACTION_CHECKLIST.md#acceptance-results-by-interaction-id).

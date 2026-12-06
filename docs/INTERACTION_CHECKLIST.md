@@ -232,51 +232,53 @@ Full browser execution of every mapped interaction is pending. The earlier 0 def
 
 The original behaviour and React mapping are listed above. This matrix records actual acceptance evidence. Partial tests are identified in the notes.
 
+Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferred out of 88 interactions.
+
 | ID | Desktop | Mobile | Method | Status | Reason or scope |
 |---:|---|---|---|---|---|
-| 1 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 2 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 1 | Pass | Pass | Atlas-backed Playwright | Pass | Cart contents use the original browser storage key. |
+| 2 | Pass | Pass | Atlas-backed Playwright | Pass | Adding the same option twice increases quantity in the same line. |
 | 3 | Pass | Pass | Playwright | Pass | A saved wishlist item persisted after reload. |
-| 4 | Pass | Pass | Playwright | Partial | Recent designs appeared after moving between products. History cap was not individually asserted. |
+| 4 | Pass | Pass | Atlas-backed Playwright | Pass | Thirteen products exercised the twelve-item cap and most-recent-first order. |
 | 5 | Pass | Pass | Playwright | Partial | Adding a design updated the card after reload and rendered the design in the wishlist. Removal and pop animation remain untested. |
-| 6 | Pass | Pass | Playwright | Partial | Added a catalogue card to cart and checked the badge. Option key and repeated quantity remain untested. |
+| 6 | Pass | Pass | Atlas-backed Playwright | Pass | Verified catalogue add, option key and repeated quantity. |
 | 7 | Pass | Pass | Playwright | Pass | A product image clone animated when adding a catalogue card. |
-| 8 | Pass | Pass | Playwright | Partial | Cart count updates. Wishlist badge count remains untested. |
-| 9 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 8 | Pass | Pass | Atlas-backed Playwright | Pass | Cart and wishlist header badges track quantities. |
+| 9 | Pass | Pass | Atlas-backed Playwright | Pass | Cart notification appeared and dismissed on its timer. |
 | 10 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 11 | Pass | Pass | Playwright | Partial | A real secondary card image rendered. Hover opacity and image swap were not independently asserted. |
+| 11 | Pass | N/A | Atlas-backed Playwright | Pass | Hover swaps secondary image opacity on desktop. The reference uses desktop hover. |
 | 12 | Pass | Pass | Playwright | Pass | The second catalogue card carried the reference 80 ms stagger delay. |
 | 13 | Pass | Pass | Playwright | Pass | The first asynchronously loaded catalogue card acquired the reveal class on intersection. |
 | 14 | Pass | Pass | Playwright | Pass | A card appended by Load more acquired its reveal class on intersection. |
 | 15 | Pass | Pass | Playwright | Pass | Opened the wishlist and enquiry drawers. |
-| 16 | Pass | Pass | Playwright | Partial | Verified drawer removal. Video cleanup and Lenis restart remain untested. |
+| 16 | Pass | Pass | Atlas-backed browser check | Pass | Video is removed, body scrolling is restored, and Lenis moves from stopped to active when the dialog closes. |
 | 17 | Pass | Pass | Playwright | Pass | Clicking the restored backdrop closes the drawer. |
 | 18 | Pass | Pass | Playwright | Pass | Search enquiry drawer closes with Escape. |
 | 19 | Pass | Pass | Playwright | Pass | Enquiry validated four required fields and prepared a local WhatsApp handoff from synthetic input. |
 | 20 | Not run | Not run | Phase scope review | Deferred | Customer authentication and OTP delivery require the account backend. |
 | 21 | Pass | Pass | Playwright | Pass | The pincode dialog rejected short input, saved a valid pincode, and displayed local availability. |
-| 22 | Pass | Pass | Playwright | Partial | Opened the reference size table. The WhatsApp link was not followed. |
+| 22 | Pass | Pass | Atlas-backed Playwright | Pass | Checked the sizing table and WhatsApp destination without submitting an external message. |
 | 23 | Not run | Not run | Phase scope review | Deferred | The UI can prepare a handoff. Actual video bookings require a booking service. |
 | 24 | Pass | Pass | Playwright | Pass | The voucher dialog rejected an invalid code, applied a preview voucher, and cleared it from the summary. |
 | 25 | Pass | Pass | Playwright | Pass | The gift form saved a local preview. Editing reopened its saved recipient. |
 | 26 | Pass | Pass | Playwright | Pass | Both empty and populated wishlist states rendered. |
-| 27 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 28 | Pass | Pass | Playwright | Partial | Opened the product quick view and verified its details link. Quick-view add-to-cart remains untested. |
+| 27 | Pass | Pass | Atlas-backed Playwright | Pass | Actual GridFS reel opened in the video dialog with controls and closed with Escape. |
+| 28 | Pass | Pass | Atlas-backed Playwright | Pass | Quick view links to the details, adds one item and closes with Escape. |
 | 29 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
 | 30 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 31 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 31 | Pass | Pass | Atlas-backed Playwright | Pass | The announcement message advances on its timer. |
 | 32 | Pass | Pass | Playwright | Pass | Scrolling set the sticky header class in both viewports. |
 | 33 | Pass | Pass | Playwright | Pass | Back to top appeared after scrolling and returned the page to the top. |
 | 34 | N/A | Pass | Playwright | Pass | The original open class expanded the mobile footer links, and the second click collapsed them. |
 | 35 | N/A | Pass | Playwright | Pass | Mobile nav reached Search and marked it active. |
 | 36 | Pass | N/A | Playwright | Pass | Live desktop suggestions matched original order. Enter opened filtered Shop. |
-| 37 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 37 | Pass | Pass | Atlas-backed Playwright | Pass | Lenis starts on the catalogue and is destroyed when navigating to the cart without a page error. |
 | 38 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 39 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 40 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 41 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 39 | Pass | Pass | Atlas-backed Playwright | Partial | Lenis stays disabled when reduced motion is active. GSAP guard inspected in source. |
+| 40 | Pass | Pass | Atlas-backed browser check | Pass | The viewport-triggered homepage IGI counter advances from 0% to 100%. |
+| 41 | Pass | Pass | Atlas-backed browser check | Pass | A GridFS reel starts while visible and pauses when moved out of view. |
 | 42 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 43 | Pass | Pass | Playwright | Partial | The hero dot selected the bridal slide. Timer, arrows and touch gestures remain untested. |
+| 43 | Pass | Pass | Atlas-backed Playwright | Pass | Verified timed rotation, desktop arrows, dot selection and mobile touch-event handling. |
 | 44 | Pass | Pass | Playwright | Pass | The original trending rail renders 14 cards. |
 | 45 | Pass | Pass | Playwright | Pass | The gift rail renders 12 cards. |
 | 46 | Pass | Pass | Playwright | Pass | Category switch and load more passed. |
@@ -287,22 +289,22 @@ The original behaviour and React mapping are listed above. This matrix records a
 | 51 | Pass | Pass | Playwright | Pass | After sorting, load more expanded the 12 cards to 24 on both viewports. |
 | 52 | Pass | Pass | Playwright | Pass | The campaign was the sixth grid child, after five product cards. |
 | 53 | Pass | Pass | Playwright | Pass | Rings selected the correct listing banner. The reference image and layout were verified in the recapture. |
-| 54 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 55 | Pass | Pass | Playwright | Partial | The gallery started at 1 / 4 and reached 2 / 4 using its thumbnail. Swipe and independent snap behavior remain untested. |
+| 54 | Pass | N/A | Atlas-backed Playwright | Pass | Desktop store filter changes selected state and shows its preview message. |
+| 55 | Pass | Pass | Atlas-backed Playwright | Partial | Thumbnail and horizontal scrolling update the gallery counter. Native touch swiping and snap were not independently asserted. |
 | 56 | Pass | N/A | Playwright | Pass | A desktop pointer event changed the gallery lens background position. |
 | 57 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
 | 58 | Not run | Not run | Phase scope review | Deferred | Purity can be selected. Unverified price recalculation is deferred. |
-| 59 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 59 | Pass | Pass | Atlas-backed Playwright | Pass | Selected metal changes the applicable cart item option. |
 | 60 | Not run | Not run | Phase scope review | Deferred | Diamond quality can be selected. Unverified price recalculation is deferred. |
 | 61 | Pass | Pass | Playwright | Pass | Customise toggled open state. |
-| 62 | Pass | Pass | Playwright | Partial | Attempting to add a ring without a size showed validation. Successful addition with a selected size remains untested. |
+| 62 | Pass | Pass | Atlas-backed Playwright | Pass | Verified both missing-size validation and addition with a selected size. |
 | 63 | Pass | Pass | Playwright | Pass | The product pincode form accepted a valid value and rejected a short value. |
-| 64 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 65 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 66 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 64 | Pass | Pass | Atlas-backed Playwright | Pass | Buy now opens the local cart preview with the selected options. |
+| 65 | Pass | Pass | Atlas-backed Playwright | Pass | The fixed buy bar appears when the main buy section leaves the viewport. |
+| 66 | Pass | Pass | Atlas-backed Playwright | Pass | The fixed add button alerts for a missing size and brings the selector into view. |
 | 67 | Pass | Pass | Playwright | Partial | Similar designs rendered. The exact full slider sequence remains untested. |
 | 68 | Pass | Pass | Playwright | Pass | Previously opened design appeared in Recently viewed. |
-| 69 | Pass | Pass | Playwright | Partial | The selected product code was visible. Remaining detail fields were not individually asserted. |
+| 69 | Pass | Pass | Atlas-backed Playwright | Pass | Product details display product code, category, metal, diamond, certification, dosham and occasion. |
 | 70 | Pass | Pass | Playwright | Pass | Cart, delivery and payment preview stages passed. Confirmation remained non-transactional. |
 | 71 | Pass | Pass | Playwright | Pass | Quantity persisted. Move to wishlist removed the cart row and saved the SKU. Removal coverage also ran. |
 | 72 | Pass | Pass | Playwright | Pass | Cart removal applied the original rm class and removed the row after animation. |
@@ -314,8 +316,8 @@ The original behaviour and React mapping are listed above. This matrix records a
 | 78 | Pass | Pass | Playwright | Pass | Delivery and payment steps marked the corresponding step indicator active. |
 | 79 | N/A | Pass | Playwright | Pass | The mobile cart CTA remained fixed and moved the checkout preview forward through all steps. |
 | 80 | Pass | Pass | Playwright | Pass | Debounced ring search returned 62 results and the first 24 cards. |
-| 81 | Pass | Pass | Playwright | Partial | Save and clear passed. Maximum-six history remains untested. |
-| 82 | Pass | Pass | Playwright | Partial | Ten products and rail visibility passed. Arrow scrolling remains untested. |
+| 81 | Pass | Pass | Atlas-backed Playwright | Pass | Recent search retains the six most recent queries in order and supports clearing. |
+| 82 | Pass | Pass | Atlas-backed Playwright | Pass | Verified ten products and both arrow directions on desktop. Mobile rail visibility was verified. |
 | 83 | Pass | Pass | Playwright | Pass | No-results state and enquiry drawer passed. |
 | 84 | Pass | Pass | Playwright | Partial | All eight category rows rendered. Rings displayed its count, minimum-price label, and four price links. Each other category amount remains unasserted. |
 | 85 | Pass | Pass | Playwright | Pass | The Rings under-25K link routed correctly. |
