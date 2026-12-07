@@ -193,3 +193,33 @@ See [Atlas evidence](visual-comparison/final-atlas/atlas.json), [visual results]
 - The complete isolated backend suite passed 99 tests, including production draft hiding with preview both enabled and disabled. Earlier attempts timed out during local fixture startup. The successful retry ran serially with a fresh workspace fixture directory and a longer startup allowance. The checkout preview safety case passed on both viewports in both full Atlas-backed browser runs.
 - The first full Atlas-backed browser run recorded 77 passes, four viewport skips and one desktop timeout. The second recorded 74 passes, four viewport skips and four different desktop timeouts. The skips were the mobile-only filter drawer on desktop and desktop-only store toggle, rail arrows and image hover on mobile. [First full run](../coverage/phase3-post-rotation-browser.json) · [Second full run](../coverage/phase3-post-rotation-browser-clean.json)
 - The focused desktop replay passed all five cases that timed out across the full runs. The combined JSON reports contain a successful execution for each of the 78 applicable cases and four viewport-only skips. Neither full run was clean. The interaction matrix remains at 81 passed, zero partial, zero pending and seven deferred. [Focused report](../coverage/phase3-post-rotation-browser-targeted.json)
+
+## Owner-approved credential replay and browser diagnosis
+
+- The owner confirmed use of a strong, randomly generated replacement Atlas password, revocation of the exposed password and a backend restart. A fresh read-only connection authenticated to Cluster0 `blumaq_dev` using the configured credential. Product and category IDs matched the actual `Backend/src/server.js` API on port 5000. The backend process started after the environment file's recorded modification time. Counts remained at 123 draft products, zero published products, eight categories, 261 unique assets, 755 GridFS files, 794 chunks, 15 homepage sections and three banners.
+- An unfiltered browser attempt was stopped after capturing a failure trace. The desktop filter test's independent GET failed with `ECONNRESET` about 6.02 seconds after the preceding GET completed. Playwright's request context pools HTTP sockets, and the unmodified Node server uses a five-second keep-alive timeout plus a one-second buffer. A local probe confirmed socket reuse before six seconds and a fresh connection at the idle expiry. The probe did not independently reproduce the reset. The two independent catalogue reads now request `Connection: close` and require a successful HTTP response. Browser traffic and test retries were unchanged. The product-history case returned to its original timeouts. [Failed-attempt trace](../coverage/phase3-owner-final-e2e/phase3-closure-47-and-49-f-9fa34-d-ordered-catalogue-results-Desktop-Chrome/trace.zip)
+- The focused Atlas-backed runs passed both catalogue cases and both product-history cases across desktop and mobile. [Catalogue report](../coverage/phase3-owner-catalogue-probe.json) · [Product history report](../coverage/phase3-owner-history-probe.json)
+- Prior browser reports showed a group of missing catalogue or detail data near a development request-window boundary. They did not retain response statuses, so a historical HTTP 429 is unconfirmed. The traced reset occurred with request budget remaining. The final full run reserves a fresh rate window and monitors the current headers while the existing limit stays enabled.
+- Both existing `.env` files are ignored and untracked. The expected Admin-panel `.env` path is also ignored. The updated configured-secret scan found zero literal matches in tracked files, the Git index and 76 files in the existing frontend production build.
+## Final unfiltered Atlas-backed browser acceptance
+
+Date: December 7, 2026.
+
+The final unfiltered Playwright regression completed successfully.
+
+- Total browser tests: 82
+- Passed: 78
+- Expected viewport-specific skips: 4
+- Unexpected failures: 0
+- Flaky tests: 0
+- Duration: approximately 11 minutes and 24 seconds
+- Required interactions: 81 passed
+- Partial interactions: 0
+- Pending interactions: 0
+- Deferred interactions: 7
+
+The rate-monitoring log recorded 115 successful HTTP 200 responses and one ECONNRESET. No HTTP 429 responses were recorded by the monitor. The isolated monitoring error did not cause a browser test failure.
+
+The final browser regression acceptance requirement is satisfied.
+
+Evidence: `coverage/phase3-owner-acceptance-browser.json` and `coverage/phase3-owner-acceptance-rate.jsonl`.

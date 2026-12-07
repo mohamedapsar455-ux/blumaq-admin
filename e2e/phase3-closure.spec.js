@@ -101,7 +101,14 @@ test('38, 39 and 42 scroll animations initialize, refresh and respect reduced mo
 
 test('47 and 49 filter groups and ordered catalogue results', async ({page,isMobile,request}) => {
   await page.goto('/shop?sort=lo');
-  const names = async (query) => (await (await request.get(apiOrigin()+'/api/products?'+query)).json()).data.map(p=>p.name);
+  const names = async (query) => {
+    // These independent reads surround browser interactions that can outlast an idle socket.
+    const response = await request.get(`${apiOrigin()}/api/products?${query}`, {
+      headers: { Connection: 'close' },
+    });
+    expect(response.ok()).toBe(true);
+    return (await response.json()).data.map(({ name }) => name);
+  };
   const cards = page.locator('.lgrid .pc h3');
   const ordered = await names('sort=price_asc&limit=12');
   await expect(cards).toHaveText(ordered);

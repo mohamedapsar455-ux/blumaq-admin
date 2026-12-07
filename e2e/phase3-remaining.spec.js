@@ -153,14 +153,13 @@ test('16 and 27 GridFS reel opens a video dialog and restores scrolling when clo
 });
 
 test('4 and 69 product history is bounded and details stay visible', async ({ page, request }) => {
-  test.setTimeout(120000);
   const { apiOrigin } = require('./phase3-fixture');
   const response = await request.get(apiOrigin() + '/api/products?sort=featured&limit=13');
   const first = (await response.json()).data.map((product) => product.sku);
   expect(first).toHaveLength(13);
   await page.addInitScript((codes) => localStorage.setItem('bq_recent', JSON.stringify(codes)), first.slice(1));
   await page.goto('/product/' + first[0]);
-  await expect(page.locator('.pinfo h1')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.pinfo h1')).toBeVisible();
   const history = await page.evaluate(() => JSON.parse(localStorage.getItem('bq_recent')));
   expect(history).toEqual(first.slice(0, 12));
   for (const label of ['Product code', 'Category', 'Metal', 'Diamond', 'Certification', 'Dosham', 'Occasion']) {

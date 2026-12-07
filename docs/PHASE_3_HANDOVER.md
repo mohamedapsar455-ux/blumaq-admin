@@ -191,3 +191,20 @@ The December 6 credential review recorded no rotation. No secret-store or sessio
 The owner restored network access and reported rotating the staff and customer JWT, refresh, CSRF and credential-encryption keys before restarting the actual backend. The read-only replay authenticated to Cluster0 `blumaq_dev` and matched the API's category and product IDs to Atlas. The database has 123 products, all draft, eight categories, 261 unique assets, 755 GridFS files, 794 GridFS chunks, 15 homepage sections and three banners. The metadata snapshot matched after reconnecting. No migration, upload, publication or other Atlas write was performed during this replay.
 
 The owner reported that the replacement Atlas password appeared in a screenshot. Phase 3 remains open pending owner confirmation of secure password re-rotation. [Current evidence](phase3-verification.json)
+
+## Final owner approval and credential replay
+
+The owner confirmed that the exposed Atlas password was replaced with a strong random password and revoked, and that the actual development backend was restarted. A fresh authenticated read-only connection to Cluster0 `blumaq_dev` matched the products and categories returned by port 5000. All acceptance counts remained unchanged. The two local secret files remain ignored and untracked, and the configured-secret scan found no literal matches in the repository, index or existing production bundle. [Final test evidence](PHASE_3_TEST_REPORT.md#owner-approved-credential-replay-and-browser-diagnosis)
+## Final Phase 3 functional acceptance
+
+The final unfiltered browser regression passed all 78 applicable tests with zero unexpected failures, zero flaky tests and four expected viewport-specific skips.
+
+MongoDB Atlas integration, catalogue filtering, sorting, pagination, homepage content, GridFS media delivery and customer website interactions have passed acceptance verification.
+
+All 81 required Phase 3 interactions have passed. Seven documented features remain deferred to their designated development phases.
+
+Functional acceptance: APPROVED.
+
+Security acceptance: Pending confirmation of secure credential rotation following the latest screenshot exposure.
+
+Phase 4 must not begin until the remaining security requirement is resolved and the final Phase 3 checkpoint is committed.
