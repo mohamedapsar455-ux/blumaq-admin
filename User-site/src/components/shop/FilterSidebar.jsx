@@ -12,16 +12,11 @@ const METALS = ['18K Yellow Gold', '18K Rose Gold', '22K Gold'];
 
 const TAGS = ['Bestseller', 'New', 'Bridal', 'Signature', 'Gift', 'For Him'];
 
-export default function FilterSidebar({ categories, filters, onFilterChange }) {
+export default function FilterSidebar({ categories, filters, facets, onFilterChange }) {
   const catItems = useMemo(
     () => (categories || []).map((c) => ({ key: c.slug, label: c.name, count: c.productCount })),
     [categories],
   );
-
-  function toggle(group, value) {
-    const current = filters[group] || '';
-    onFilterChange(group, current === value ? '' : value);
-  }
 
   return (
     <>
@@ -30,36 +25,35 @@ export default function FilterSidebar({ categories, filters, onFilterChange }) {
       <FilterGroup
         title="Category"
         items={catItems}
-        activeValue={filters.cat}
-        onToggle={(v) => toggle('cat', v)}
-        showCount
+        activeValues={filters.cat}
+        onToggle={(v) => onFilterChange('cat', v)}
       />
 
       <FilterGroup
         title="Price"
-        items={PRICE_RANGES.map((r) => ({ key: r.key, label: r.label }))}
-        activeValue={filters.price}
-        onToggle={(v) => toggle('price', v)}
+        items={PRICE_RANGES.map((r) => ({ ...r, count: facets.price?.[r.key] }))}
+        activeValues={filters.price}
+        onToggle={(v) => onFilterChange('price', v)}
       />
 
       <FilterGroup
         title="Metal"
-        items={METALS.map((m) => ({ key: m, label: m }))}
-        activeValue={filters.metal}
-        onToggle={(v) => toggle('metal', v)}
+        items={METALS.map((m) => ({ key: m, label: m, count: facets.metal && (facets.metal[m] ?? 0) }))}
+        activeValues={filters.metal}
+        onToggle={(v) => onFilterChange('metal', v)}
       />
 
       <FilterGroup
         title="Collection"
-        items={TAGS.map((t) => ({ key: t, label: t }))}
-        activeValue={filters.tag}
-        onToggle={(v) => toggle('tag', v)}
+        items={TAGS.map((t) => ({ key: t, label: t, count: facets.tag && (facets.tag[t] ?? 0) }))}
+        activeValues={filters.tag}
+        onToggle={(v) => onFilterChange('tag', v)}
       />
     </>
   );
 }
 
-function FilterGroup({ title, items, activeValue, onToggle, showCount }) {
+function FilterGroup({ title, items, activeValues, onToggle }) {
   return (
     <div className="fgrp">
       <h5>{title}</h5>
@@ -67,11 +61,11 @@ function FilterGroup({ title, items, activeValue, onToggle, showCount }) {
         <label key={item.key}>
           <input
             type="checkbox"
-            checked={activeValue === item.key}
+            checked={activeValues.includes(item.key)}
             onChange={() => onToggle(item.key)}
           />
           {item.label}
-          {showCount && item.count != null && <span>({item.count})</span>}
+          {item.count != null && <span>({item.count})</span>}
         </label>
       ))}
     </div>

@@ -32,12 +32,12 @@ module.exports = defineConfig({
     },
   ],
   webServer: [
-    {
+    ...(!process.env.PHASE3_FIXTURE_API_PORT ? [{
       command: 'npm run dev',
       cwd: './Backend',
       port: 5000,
       reuseExistingServer: !process.env.CI,
-    },
+    }] : []),
     {
       command: 'npm run dev',
       cwd: './User-site',

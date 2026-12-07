@@ -88,7 +88,8 @@ test('31 and 43 announcement interval, hero rotation and device controls', async
   if (isMobile) {
     await page.locator('.hs').evaluate((slides) => {
       const touch = (clientX) => new Touch({ identifier: 1, target: slides, clientX, clientY: 80 });
-      slides.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(245)], bubbles: true }));
+      const start = touch(245);
+      slides.dispatchEvent(new TouchEvent('touchstart', { touches: [start], targetTouches: [start], bubbles: true }));
       slides.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(80)], bubbles: true }));
     });
   } else {
@@ -129,10 +130,17 @@ test('54 desktop in-store toolbar toggles the preview state', async ({ page, isM
 });
 
 test('16 and 27 GridFS reel opens a video dialog and restores scrolling when closed', async ({ page }) => {
+  test.setTimeout(45000);
   await page.goto('/');
   const reel = page.locator('.reels .reel').first();
-  const source = await reel.locator('video').getAttribute('src');
+  const preview = reel.locator('video');
+  const source = await preview.getAttribute('src');
   expect(source).toMatch(/\/api\/assets\//);
+  await expect(preview).toHaveAttribute('poster', /\/api\/assets\//);
+  await reel.evaluate(element => element.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => preview.evaluate(video => !video.paused && video.currentTime > 0), { timeout: 12000 }).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => preview.evaluate(video => video.paused)).toBe(true);
   await reel.click();
   const dialog = page.getByRole('dialog', { name: 'Watch reel' });
   const video = dialog.locator('video');

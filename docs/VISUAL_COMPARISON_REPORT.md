@@ -872,3 +872,25 @@ The selected captures had zero broken visible images, console errors, HTTP failu
 Desktop Home measured 3.32%. Visual review identified the original capture?s black reel frames and the current GridFS reel posters. The posters remain enabled and no frames were masked. Desktop Contact measured 2.46%. Side-by-side review showed the same surrounding layout and empty third-party tile area in the recapture. Tablet and mobile route images decoded.
 
 [Full Atlas run](visual-comparison/final-atlas/preview/results.json), [Product, Search, and Contact recaptures](visual-comparison/final-atlas/recapture/results.json), [Home recaptures](visual-comparison/final-atlas/home-recapture/results.json), and [final desktop Home](visual-comparison/final-atlas/desktop-home/results.json).
+
+## 2026-12-07 recaptures
+
+Playwright captured five storefront states at desktop and mobile widths using the isolated API and the original, read-only screenshot baselines. Chrome had network access for the second run. All ten pairs had matching dimensions, decoded visible images, zero horizontal overflow and zero console errors. The capture recorded eight catalogue request cancellations, two reel media cancellations and two map image cancellations.
+
+| State | Desktop changed pixels | Mobile changed pixels |
+|---|---:|---:|
+| Home | 3.32% | 1.77% |
+| Shop | 0.11% | 0.26% |
+| Shop, Rings | 0.11% | 0.26% |
+| Product, BD-R01 | 0.10% | 0.29% |
+| Contact | 2.46% | 0.54% |
+
+Desktop Home still shows the original GridFS posters where the baseline captured black reel frames. The desktop Contact embed still has a blank tile area in the recapture. Both regions are included in the pixel scores. The first run denied Google Fonts on all six captures and denied the Contact embed on both viewports, causing larger spacing and image differences. The read-only Atlas replay could not establish a connection. The December 6 Atlas results remain the latest Atlas-backed evidence.
+
+[Network-enabled results](../coverage/phase3-visual/results.json) and [restricted-network diagnostic](../coverage/phase3-visual-restricted/results.json) are local generated artifacts.
+
+## Final visual acceptance review
+
+The approved desktop exceptions remain Home at 3.32% and Contact at 2.46%. Side-by-side review confirmed the surrounding layout and original artwork. Home displays its original GridFS poster art. The desktop map frame retains its position, size and embed while the external tile area renders blank. Both regions remain in the comparison.
+
+The final network-enabled isolated capture completed 20 of 20 states. All screenshot dimensions matched, visible images decoded, and no horizontal overflow, broken visible images or console errors were reported. Eighteen pairs were within 2%. The remaining differences reproduced the accepted exceptions. The run logged ten cancelled XHRs, eight cancelled media requests and two cancelled image requests. The full browser regression confirmed the Home reel advances while in view and pauses after scrolling away on both viewports. No original file or baseline was changed. [Local capture results](../coverage/phase3-final-visual/results.json)

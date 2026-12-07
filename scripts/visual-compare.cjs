@@ -254,7 +254,12 @@ async function run() {
     if (process.argv.includes('--interactions-only') || process.argv.includes('--with-interactions')) {
       const { spawn } = require('node:child_process');
       const cli = require.resolve('@playwright/test/cli');
-      const child = spawn(process.execPath, [cli, 'test', '--workers=1', '--reporter=list'], { stdio: 'inherit' });
+      const workers = process.env.PHASE3_PLAYWRIGHT_WORKERS || '1';
+      const reporter = process.env.PLAYWRIGHT_JSON_OUTPUT_FILE ? 'list,json' : 'list';
+      const args = [cli, 'test', '--workers', workers, '--reporter', reporter];
+      if (process.env.PHASE3_PLAYWRIGHT_FILTER) args.push(process.env.PHASE3_PLAYWRIGHT_FILTER);
+      if (process.env.PHASE3_PLAYWRIGHT_GREP) args.push('--grep', process.env.PHASE3_PLAYWRIGHT_GREP);
+      const child = spawn(process.execPath, args, { stdio: 'inherit' });
       const [code] = await once(child, 'exit');
       if (code !== 0) process.exitCode = code || 1;
     }

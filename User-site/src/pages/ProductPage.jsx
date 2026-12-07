@@ -75,6 +75,7 @@ export default function ProductPage() {
   const [stickyShow, setStickyShow] = useState(false);
 
   const galleryRef = useRef(null);
+  const galleryVideoRef = useRef(null);
   const buyRef = useRef(null);
   const sizeRef = useRef(null);
 
@@ -144,6 +145,23 @@ export default function ProductPage() {
   useEffect(() => {
     if (pincode) setPinResult(pinMsg(pincode));
   }, []);
+
+  useEffect(() => {
+    const video = galleryVideoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    }, { threshold: 0.5 });
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [product, settings, loading]);
 
   if (loading) return (
     <main><div className="wrap" style={{ paddingTop: 14 }}>
@@ -247,7 +265,9 @@ export default function ProductPage() {
               {reel && (
                 <div className="gslide" data-v>
                   <video
+                    ref={galleryVideoRef}
                     src={assetUrl(reel.video)}
+                    preload="none"
                     poster={assetUrl(reel.poster) || undefined}
                     muted
                     loop
@@ -405,9 +425,17 @@ export default function ProductPage() {
               <a className="w" target="_blank" rel="noopener" href={`https://wa.me/918807360600?text=${waMsg}`}>
                 <Icon name="wa" className="s" />WhatsApp
               </a>
-              <button onClick={() => {
-                if (navigator.share) navigator.share({ title: p.name, url: window.location.href });
-                else { navigator.clipboard?.writeText(window.location.href); showToast('Link copied'); }
+              <button onClick={async () => {
+                const url = new URL(`/product/${encodeURIComponent(p.sku)}`, window.location.origin).href;
+                if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+                  try {
+                    await navigator.share({ title: p.name, url });
+                    return;
+                  } catch (error) {
+                    if (error.name === 'AbortError') return;
+                  }
+                }
+                openModal('share', { name: p.name, sku: p.sku, pricePaise: p.pricePaise, image: images[0]?.thumbUrl, url });
               }}>
                 <Icon name="share" className="s" />Share
               </button>

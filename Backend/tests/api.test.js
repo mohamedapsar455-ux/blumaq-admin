@@ -121,6 +121,27 @@ describe('Public Product API', () => {
     r.json.data.forEach(p => expect(p.pricePaise).toBeLessThan(2500000));
   });
 
+  it('combines repeated filters and reports counts for the visible catalogue', async () => {
+    const [rings, earrings, combined, facets] = await Promise.all([
+      req('/api/products?cat=rings&price=u25&price=25-50'),
+      req('/api/products?cat=earrings&price=u25&price=25-50'),
+      req('/api/products?cat=rings&cat=earrings&price=u25&price=25-50&limit=100'),
+      req('/api/products/facets'),
+    ]);
+    expect(combined.status).toBe(200);
+    expect(combined.json.pagination.total).toBe(rings.json.pagination.total + earrings.json.pagination.total);
+    expect(combined.json.data.some(({ pricePaise }) => pricePaise < 2500000)).toBe(true);
+    expect(combined.json.data.some(({ pricePaise }) => pricePaise >= 2500000)).toBe(true);
+    expect(combined.json.data.every(({ pricePaise }) => pricePaise < 5000000)).toBe(true);
+    expect(facets.status).toBe(200);
+    const { price, metal, tag } = facets.json.data;
+    const { u40, ...bands } = price;
+    expect(Object.values(bands).reduce((sum, count) => sum + count, 0)).toBe(123);
+    expect(u40).toBeGreaterThan(price.u25);
+    expect(metal['18K Yellow Gold']).toBeGreaterThan(0);
+    expect(tag.Bestseller).toBe(9);
+  });
+
   it('sorts by price ascending', async () => {
     const r = await req('/api/products', { query: { sort: 'price_asc', limit: '5' } });
     expect(r.status).toBe(200);
@@ -194,6 +215,10 @@ describe('Production product visibility', () => {
 
     const list = await api.get('/api/products').expect(200);
     expect(list.body.pagination.total).toBe(0);
+    const facets = await api.get('/api/products/facets').expect(200);
+    expect(Object.values(facets.body.data.price).every((count) => count === 0)).toBe(true);
+    expect(facets.body.data.metal).toEqual({});
+    expect(facets.body.data.tag).toEqual({});
 
     const category = await api.get('/api/categories/rings').expect(200);
     expect(category.body.data.products.total).toBe(0);

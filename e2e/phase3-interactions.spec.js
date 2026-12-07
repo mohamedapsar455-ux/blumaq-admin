@@ -1,14 +1,8 @@
 ﻿const { test, expect } = require('@playwright/test');
 
-test.beforeEach(async ({ context }) => {
-  if (!process.env.PHASE3_FIXTURE_API_PORT) return;
-  await context.route('http://localhost:5000/api/**', (route) => {
-    const url = new URL(route.request().url());
-    url.hostname = '127.0.0.1';
-    url.port = process.env.PHASE3_FIXTURE_API_PORT;
-    return route.continue({ url: url.href });
-  });
-});
+const { apiOrigin, routeFixture } = require('./phase3-fixture');
+
+test.beforeEach(({ context }) => routeFixture(context));
 
 test('80–83 search finds original products, saves and clears recents, and retains the popular rail', async ({ page }) => {
   await page.goto('/search');
@@ -47,14 +41,16 @@ test('43–46 hero controls, original rails and recommended load more', async ({
   await expect(rail.locator('.pc').first()).toContainText('Bloom Solitaire Ring');
 });
 
-test('49–53 shop order, category filter and campaign', async ({ page }) => {
+test('49–53 shop order, category filter and campaign', async ({ page, request }) => {
   await page.goto('/shop?cat=rings');
   await expect(page.locator('.lban')).toContainText('Diamond Rings');
   await expect(page.locator('.lgrid .pc').first()).toContainText('Bloom Solitaire Ring');
   await expect(page.locator('.lgrid .camp')).toHaveCount(1);
   await page.getByRole('combobox', { name: 'Sort' }).selectOption('lo');
   await expect(page).toHaveURL(/[?&]sort=lo/);
-  await expect(page.locator('.lgrid .pc')).toHaveCount(12);
+  const response = await request.get(`${apiOrigin()}/api/products?cat=rings&sort=price_asc&limit=12`);
+  const { data } = await response.json();
+  await expect(page.locator('.lgrid .pc h3')).toHaveText(data.map(({ name }) => name));
   await page.getByRole('button', { name: /load more/i }).click();
   await expect(page.locator('.lgrid .pc')).toHaveCount(24);
   await page.getByRole('button', { name: 'Clear all', exact: true }).first().click();

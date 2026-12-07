@@ -1,4 +1,41 @@
 {
+  "finalClosure": {
+    "date": "2026-12-07",
+    "status": "open",
+    "interactions": { "passed": 81, "partial": 0, "pending": 0, "deferred": 7, "total": 88 },
+    "completedInteractionIds": [38, 42, 49],
+    "browserRegression": {
+      "source": "isolated development fixture on an ephemeral loopback port",
+      "total": 82,
+      "passed": 78,
+      "unexpectedFailures": 0,
+      "viewportSkips": ["Desktop: mobile filter drawer", "Mobile: desktop in-store toggle", "Mobile: desktop rail arrows", "Mobile: desktop image hover"],
+      "localReport": "coverage/phase3-final-browser.json"
+    },
+    "atlas": {
+      "lastVerifiedCheckpoint": "31b553f",
+      "database": "blumaq_dev",
+      "status": "blocked_before_authentication",
+      "error": "MongooseServerSelectionError / ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR on all three nodes",
+      "actualBackendPort5000Started": false,
+      "migrationRepeated": false,
+      "localReplay": "docs/PHASE_3_HANDOVER.md#final-closure-and-local-atlas-verification"
+    },
+    "visual": {
+      "source": "isolated development fixture",
+      "captured": 20,
+      "withinTwoPercent": 18,
+      "matchingDimensions": 20,
+      "brokenVisibleImages": 0,
+      "horizontalOverflow": 0,
+      "acceptedExceptions": { "homeDesktopPercent": 3.32, "contactDesktopPercent": 2.46 },
+      "localResults": "coverage/phase3-final-visual/results.json"
+    },
+    "security": { "authenticationSecretRotation": "unconfirmed", "credentialEncryptionKeyRotated": false, "configuredSecretMatches": 0 },
+    "productionBuild": { "status": "passed", "mainJavaScriptGzipKb": 185.11 },
+    "backendTestsPassed": 99,
+    "frontendTestsPassed": 93
+  },
   "screenshots": {
     "captured": 20,
     "failed": 0,

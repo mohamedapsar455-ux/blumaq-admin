@@ -164,3 +164,21 @@ The isolated public API test verified 62 ring matches, eight categories, three b
 - The interaction matrix records 65 passed, 8 partial, 8 pending and 7 deferred. The full Playwright suite and the per-interaction acceptance matrix measure different coverage.
 
 See [Atlas evidence](visual-comparison/final-atlas/atlas.json), [visual results](VISUAL_COMPARISON_REPORT.md) and the [per-interaction matrix](INTERACTION_CHECKLIST.md#acceptance-results-by-interaction-id).
+
+## 2026-12-07 closure regression
+
+- `npm.cmd run test:backend` passed all 98 tests before the new catalogue regression was added. `npm.cmd --prefix Backend test -- tests/api.test.js` then passed all 51 API tests, including combined repeated filters, facet totals, and empty production facets when the fixture contains only drafts. Both runs used the existing MongoDB 7.0.24 binary for isolated replicas.
+- `npm.cmd run test:user` passed all 93 tests. `npm.cmd --prefix User-site run build` succeeded at 185.10 kB gzip for the main JavaScript bundle. Vite still reports a large-chunk warning.
+- A source comparison matched all 28 SVG definitions from the original icon map to the React icon map.
+- All 12 closure cases passed across desktop and mobile Chrome. The full isolated run recorded 75 passes, four viewport-specific skips and one mobile failure during sort followed by Load more. Pagination now checks for an uncommitted URL change before fetching. The regression waits for the sorted catalogue before paginating. A subsequent focus run exposed a similar timing issue with rapid checkbox clicks. Filter changes now build on the latest pending selection while the router updates.
+- The final isolated rerun passed all four desktop and mobile catalogue tests, including consecutive filter clicks and pagination after sorting.
+- The Vite console during the broader interaction run logged GSAP missing-target warnings and a Lenis touch-start exception. The visual capture's zero-console-error result applies to its separate screenshot sessions.
+- Run the isolation harness with `node scripts/visual-compare.cjs --isolated --interactions-only`. Set `PHASE3_PLAYWRIGHT_GREP` to a test title pattern for a focused rerun. The harness starts a temporary API and Playwright reuses or starts local Vite.
+
+## Final closure regression
+
+- Backend Vitest passed 99 tests in five files. Frontend Vitest passed 93 tests in eight files. The production build succeeded at 185.11 kB gzip for the main JavaScript bundle, with Vite's existing large-chunk warning.
+- Isolated browser checks covered the full homepage animation set, explicit ScrollTrigger refresh after asynchronous data and route changes, and all four catalogue sort orders. An isolated API replay independently verified stable New-tag ordering across category filtering, search and two pages of results.
+- The read-only Atlas checker and the actual backend startup failed before authentication. TLS was left enabled. The exact local replay commands and diagnostic are in [the handover](PHASE_3_HANDOVER.md#final-closure-and-local-atlas-verification).
+- The configured-secret scan of candidate changes and build output found no matches. Authentication-secret rotation could not be independently confirmed. The credential encryption key was left in place.
+- A clean, unfiltered Playwright run on Desktop and Mobile Chrome finished with 78 passes, four viewport-specific skips and zero unexpected failures across 82 cases. Mobile sort followed by Load more passed in the full run. The desktop project skipped the mobile filter drawer. The mobile project skipped the desktop in-store toggle, rail arrows and image hover. The tests used the isolated API on an ephemeral loopback port. [Local JSON report](../coverage/phase3-final-browser.json)

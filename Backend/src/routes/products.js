@@ -9,6 +9,17 @@ const { requireStaff } = require('../middleware/auth');
 const { success, created, paginated, fail } = require('../utils/response');
 const { AppError } = require('../utils/AppError');
 
+const PRICE_RANGES = {
+  u40: { $lt: 4000000 },
+  u25: { $lt: 2500000 },
+  '25-50': { $gte: 2500000, $lt: 5000000 },
+  '50-1l': { $gte: 5000000, $lt: 10000000 },
+  '1l-2l': { $gte: 10000000, $lt: 20000000 },
+  '2l': { $gte: 20000000 },
+};
+const filterValues = z.union([z.string(), z.array(z.string()).max(20)])
+  .optional().transform((value) => [].concat(value || []).filter(Boolean));
+
 function createRouter(env) {
   const router = express.Router();
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
@@ -20,11 +31,11 @@ function createRouter(env) {
     query: z.object({
       page: z.coerce.number().int().min(1).default(1),
       limit: z.coerce.number().int().min(1).max(100).default(20),
-      cat: z.string().optional(),
-      tag: z.string().optional(),
-      metal: z.string().optional(),
-      price: z.string().optional(),
-      sort: z.enum(['interleaved', 'featured', 'newest', 'price_asc', 'price_desc', 'name']).optional(),
+      cat: filterValues,
+      tag: filterValues,
+      metal: filterValues,
+      price: filterValues,
+      sort: z.enum(['interleaved', 'featured', 'newest', 'new_arrivals', 'price_asc', 'price_desc', 'name']).optional(),
       q: z.string().max(200).trim().optional(),
     }),
     body: z.object({}).optional(),
@@ -36,24 +47,23 @@ function createRouter(env) {
       const { page, limit, cat, tag, metal, price, sort, q } = req.validated.query;
       const filter = { ...visibleProducts };
 
-      if (cat) {
-        const category = await Category.findOne({ slug: cat, status: 'active', archivedAt: null });
-        if (category) filter.category = category._id;
-        else return paginated(res, { docs: [], total: 0, page, limit });
+      if (cat.length) {
+        const categories = await Category.find({ slug: { $in: cat }, status: 'active', archivedAt: null }).select('_id').lean();
+        if (!categories.length) return paginated(res, { docs: [], total: 0, page, limit });
+        filter.category = { $in: categories.map(({ _id }) => _id) };
       }
-      if (tag) filter.tags = tag;
-      if (metal) filter.metalLabel = metal;
-      if (price) {
-        const ranges = {
-          'u40': { pricePaise: { $lt: 4000000 } },
-          'u25': { pricePaise: { $lt: 2500000 } },
-          '25-50': { pricePaise: { $gte: 2500000, $lt: 5000000 } },
-          '50-1l': { pricePaise: { $gte: 5000000, $lt: 10000000 } },
-          '1l-2l': { pricePaise: { $gte: 10000000, $lt: 20000000 } },
-          '2l': { pricePaise: { $gte: 20000000 } },
-        };
-        if (ranges[price]) Object.assign(filter, ranges[price]);
+      const selections = [];
+      if (tag.includes('Bridal')) {
+        selections.push({ $or: [{ isBridal: true }, { tags: { $in: tag } }] });
+      } else if (tag.length) {
+        filter.tags = { $in: tag };
       }
+      if (metal.length) filter.metalLabel = { $in: metal };
+      const ranges = price.filter((key) => Object.hasOwn(PRICE_RANGES, key));
+      if (ranges.length) {
+        selections.push({ $or: ranges.map((key) => ({ pricePaise: PRICE_RANGES[key] })) });
+      }
+      if (selections.length) filter.$and = selections;
 
       const sortMap = {
         featured: { _id: 1 },
@@ -66,10 +76,12 @@ function createRouter(env) {
       const sortOrder = { ...sortMap[sort || (q ? 'featured' : 'newest')], _id: 1 };
       const offset = (page - 1) * limit;
       const fields = 'sku slug name pricePaise compareAtPaise metalLabel metalColour tags isBridal images thumbnail category';
-      if (sort === 'interleaved' && !q) {
-        const [rows, total] = await Promise.all([
-          Product.aggregate([
-            { $match: filter },
+      const arrivalOrder = [
+        { $set: { newArrival: { $in: ['New', { $ifNull: ['$tags', []] }] } } },
+        { $sort: { newArrival: -1, _id: 1 } },
+      ];
+      if ((sort === 'interleaved' || sort === 'new_arrivals') && !q) {
+        const order = sort === 'new_arrivals' ? arrivalOrder : [
             { $setWindowFields: {
               partitionBy: '$category',
               sortBy: { _id: 1 },
@@ -79,6 +91,11 @@ function createRouter(env) {
               },
             } },
             { $sort: { position: 1, firstProduct: 1 } },
+        ];
+        const [rows, total] = await Promise.all([
+          Product.aggregate([
+            { $match: filter },
+            ...order,
             { $skip: offset },
             { $limit: limit },
             { $project: { _id: 1 } },
@@ -96,8 +113,10 @@ function createRouter(env) {
         const needle = normalize(q);
         const categories = await Category.find().select('name').lean();
         const names = new Map(categories.map(({ _id, name }) => [String(_id), name]));
-        const candidates = Product.find(filter).select('name sku category metalLabel tags isBridal')
-          .sort(sortOrder).lean().cursor();
+        const candidates = sort === 'new_arrivals'
+          ? Product.aggregate([{ $match: filter }, ...arrivalOrder,
+            { $project: { name: 1, sku: 1, category: 1, metalLabel: 1, tags: 1, isBridal: 1 } }]).cursor()
+          : Product.find(filter).select('name sku category metalLabel tags isBridal').sort(sortOrder).lean().cursor();
         const ids = [];
         let total = 0;
 
@@ -129,6 +148,31 @@ function createRouter(env) {
       ]);
 
       return paginated(res, { docs, total, page, limit });
+    } catch (err) { next(err); }
+  });
+
+  router.get('/facets', async (_req, res, next) => {
+    try {
+      const priceFacets = Object.fromEntries(Object.entries(PRICE_RANGES).map(([key, range]) => [
+        key, [{ $match: { pricePaise: range } }, { $count: 'count' }],
+      ]));
+      const [facets] = await Product.aggregate([
+        { $match: visibleProducts },
+        { $facet: {
+          ...priceFacets,
+          metal: [{ $group: { _id: '$metalLabel', count: { $sum: 1 } } }],
+          tag: [{ $project: { tags: { $setUnion: [
+            { $ifNull: ['$tags', []] }, { $cond: ['$isBridal', ['Bridal'], []] },
+          ] } } },
+            { $unwind: '$tags' }, { $group: { _id: '$tags', count: { $sum: 1 } } }],
+        } },
+      ]);
+      const counts = (items) => Object.fromEntries(items.map(({ _id, count }) => [_id, count]));
+      return success(res, {
+        price: Object.fromEntries(Object.keys(PRICE_RANGES).map((key) => [key, facets[key][0]?.count ?? 0])),
+        metal: counts(facets.metal),
+        tag: counts(facets.tag),
+      });
     } catch (err) { next(err); }
   });
 

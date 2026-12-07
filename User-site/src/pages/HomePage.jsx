@@ -19,7 +19,7 @@ export default function HomePage() {
   const { categories, settings } = useSiteData();
   const { trending, gifts, loading } = useHomepageData();
   const section = (key) => settings?.sections?.find((item) => item.key === key);
-  useGsapAnimations([loading]);
+  useGsapAnimations([loading, settings, categories]);
 
   return (
     <main>

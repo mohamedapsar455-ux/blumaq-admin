@@ -99,7 +99,7 @@ _Maps every JS interaction from `blumaq-store/assets/js/store.js` (778 lines) to
 | 39 | Reduced motion check: skip all GSAP/Lenis if `prefers-reduced-motion: reduce` | Both hooks check `window.matchMedia('(prefers-reduced-motion: reduce)')` before initialising | Implemented |
 | 40 | `counters()` — `[data-count]` elements count up with easing on intersection | `UspCounters.jsx` with IntersectionObserver + `requestAnimationFrame` counter | Implemented |
 | 41 | `reelsPlay()` — auto play/pause video on intersection | `ReelsStrip.jsx` with IntersectionObserver on each `<video>` | Implemented |
-| 42 | `ScrollTrigger.refresh()` after route change / data load | Called in `useGsapAnimations` on mount + via Lenis hook | Implemented |
+| 42 | `ScrollTrigger.refresh()` after route change / data load | `DefaultLayout` refreshes on route changes and `useGsapAnimations` refreshes when homepage data changes. | Implemented |
 
 ## K. Page Renderers
 
@@ -118,7 +118,7 @@ _Maps every JS interaction from `blumaq-store/assets/js/store.js` (778 lines) to
 |---|---|---|---|
 | 47 | Filter sidebar: category, price, metal, collection checkboxes with counts | `FilterSidebar.jsx` — same filter groups, URL-synced filters | Implemented |
 | 48 | Mobile filter modal (`#fbtn` → openM with filter content) | Filter opens as panel/overlay on mobile | Implemented |
-| 49 | Sort dropdown (popularity, low→high, high→low, new) | `SortDropdown.jsx` — same sort options, URL-synced | Implemented |
+| 49 | Sort dropdown (popularity, low→high, high→low, new) | `ShopPage.jsx` synchronizes the sort with the URL and requests the corresponding catalogue order. | Implemented |
 | 50 | Filter chips (removable tags below heading) + "Clear all" | `ShopPage.jsx` renders active filter chips with remove buttons | Implemented |
 | 51 | Load more button with "Showing X of Y" counter | ShopPage pagination / "Load more" with count | Implemented |
 | 52 | Campaign banner injected after row 5 in first page | `CampaignBanner.jsx` inserted in grid | Implemented |
@@ -181,7 +181,7 @@ _Maps every JS interaction from `blumaq-store/assets/js/store.js` (778 lines) to
 | # | Original | React | Status |
 |---|---|---|---|
 | 86 | Contact form: name, mobile, email, location, message → validate → WhatsApp | ContactPage with same form, validation, success modal + WhatsApp link | Implemented |
-| 87 | Contact trust badges and IGI certification counter | Contact trust badges and a static 100% value. The original Contact page has no reel section. | Partial |
+| 87 | Contact trust badges and IGI certification counter | Contact trust badges and the shared viewport-triggered certification counter. | Implemented |
 
 ## L. Icons (lines 26–57)
 
@@ -226,13 +226,13 @@ The 88 rows above are a source-to-UI inventory. The historical implemented count
 | UI handoffs or previews | Customer login, video-call scheduling, serviceability, ring sizing, enquiry, voucher and gift panels. WhatsApp links require the customer to send the message. |
 | Deferred transactional behaviour | Customer authentication and account persistence, offer redemption, bookings, checkout, payment, order creation and fulfilment. A final checkout click reports availability and leaves local cart items intact. A direct confirmation hash cannot show order success. |
 
-Full browser execution of every mapped interaction is pending. The earlier 0 deferred count applies only to the historical mapping.
+Seven mapped interactions depend on transactional functionality outside the Phase 3 preview. The scope of each remaining partial check is recorded below.
 
 ## Acceptance results by interaction ID
 
 The original behaviour and React mapping are listed above. This matrix records actual acceptance evidence. Partial tests are identified in the notes.
 
-Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferred out of 88 interactions.
+December 6 Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferred. The December 7 final interaction evidence brings the matrix to 81 passed, 0 partial, 0 pending, and 7 deferred out of 88 interactions.
 
 | ID | Desktop | Mobile | Method | Status | Reason or scope |
 |---:|---|---|---|---|---|
@@ -240,12 +240,12 @@ Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferre
 | 2 | Pass | Pass | Atlas-backed Playwright | Pass | Adding the same option twice increases quantity in the same line. |
 | 3 | Pass | Pass | Playwright | Pass | A saved wishlist item persisted after reload. |
 | 4 | Pass | Pass | Atlas-backed Playwright | Pass | Thirteen products exercised the twelve-item cap and most-recent-first order. |
-| 5 | Pass | Pass | Playwright | Partial | Adding a design updated the card after reload and rendered the design in the wishlist. Removal and pop animation remain untested. |
+| 5 | Pass | Pass | Playwright | Pass | Adding or removing the design updates the wishlist button and toast. The pop animation ran on both viewports. |
 | 6 | Pass | Pass | Atlas-backed Playwright | Pass | Verified catalogue add, option key and repeated quantity. |
 | 7 | Pass | Pass | Playwright | Pass | A product image clone animated when adding a catalogue card. |
 | 8 | Pass | Pass | Atlas-backed Playwright | Pass | Cart and wishlist header badges track quantities. |
 | 9 | Pass | Pass | Atlas-backed Playwright | Pass | Cart notification appeared and dismissed on its timer. |
-| 10 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 10 | Pass | Pass | Isolated Playwright | Pass | Verified the product image and card actions on both viewports, including the video-call drawer from desktop hover. |
 | 11 | Pass | N/A | Atlas-backed Playwright | Pass | Hover swaps secondary image opacity on desktop. The reference uses desktop hover. |
 | 12 | Pass | Pass | Playwright | Pass | The second catalogue card carried the reference 80 ms stagger delay. |
 | 13 | Pass | Pass | Playwright | Pass | The first asynchronously loaded catalogue card acquired the reveal class on intersection. |
@@ -264,8 +264,8 @@ Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferre
 | 26 | Pass | Pass | Playwright | Pass | Both empty and populated wishlist states rendered. |
 | 27 | Pass | Pass | Atlas-backed Playwright | Pass | Actual GridFS reel opened in the video dialog with controls and closed with Escape. |
 | 28 | Pass | Pass | Atlas-backed Playwright | Pass | Quick view links to the details, adds one item and closes with Escape. |
-| 29 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 30 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 29 | Pass | Pass | Isolated Playwright | Pass | Verified the modal, WhatsApp and Facebook destinations, clipboard handoff and simulated mobile Web Share. |
+| 30 | Pass | Pass | Playwright | Pass | Browser tests exercised the React card and modal handlers, including wishlist, add, enquiry, quick view, dismissal, share, copy, voucher and reel controls. |
 | 31 | Pass | Pass | Atlas-backed Playwright | Pass | The announcement message advances on its timer. |
 | 32 | Pass | Pass | Playwright | Pass | Scrolling set the sticky header class in both viewports. |
 | 33 | Pass | Pass | Playwright | Pass | Back to top appeared after scrolling and returned the page to the top. |
@@ -273,26 +273,26 @@ Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferre
 | 35 | N/A | Pass | Playwright | Pass | Mobile nav reached Search and marked it active. |
 | 36 | Pass | N/A | Playwright | Pass | Live desktop suggestions matched original order. Enter opened filtered Shop. |
 | 37 | Pass | Pass | Atlas-backed Playwright | Pass | Lenis starts on the catalogue and is destroyed when navigating to the cart without a page error. |
-| 38 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
-| 39 | Pass | Pass | Atlas-backed Playwright | Partial | Lenis stays disabled when reduced motion is active. GSAP guard inspected in source. |
+| 38 | Pass | Pass | Isolated Playwright | Pass | Scrolling changed the hero slide transform and completed the registered animations for the hero gem, bento tiles, parallax, collection posters, promise gem and text, prices, section headings and reels. |
+| 39 | Pass | Pass | Playwright | Pass | Lenis stayed disabled and the hero transform stayed fixed when reduced motion was active. |
 | 40 | Pass | Pass | Atlas-backed browser check | Pass | The viewport-triggered homepage IGI counter advances from 0% to 100%. |
 | 41 | Pass | Pass | Atlas-backed browser check | Pass | A GridFS reel starts while visible and pauses when moved out of view. |
-| 42 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 42 | Pass | Pass | Isolated Playwright | Pass | Instrumented explicit ScrollTrigger refresh calls after the delayed homepage response populated reels and again after client-side navigation to Shop. |
 | 43 | Pass | Pass | Atlas-backed Playwright | Pass | Verified timed rotation, desktop arrows, dot selection and mobile touch-event handling. |
 | 44 | Pass | Pass | Playwright | Pass | The original trending rail renders 14 cards. |
 | 45 | Pass | Pass | Playwright | Pass | The gift rail renders 12 cards. |
 | 46 | Pass | Pass | Playwright | Pass | Category switch and load more passed. |
-| 47 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 47 | Pass | Pass | Isolated Playwright | Pass | Verified counts in every filter group, selection and removal, and catalogue results with two price bands selected. |
 | 48 | N/A | Pass | Playwright | Pass | Opened the mobile filter dialog, applied Rings and confirmed the resulting catalogue. |
-| 49 | Pass | Pass | Playwright | Partial | Changed to ascending price and verified URL. The backend suite independently verified ascending ordering. |
+| 49 | Pass | Pass | Isolated Playwright | Pass | Verified featured order, ascending and descending price, and New-tag priority with stable featured order within each group. Ascending sort also persisted across filter changes. |
 | 50 | Pass | Pass | Playwright | Pass | Clear all worked in both views and the individual Rings chip was removed in the mobile flow. |
 | 51 | Pass | Pass | Playwright | Pass | After sorting, load more expanded the 12 cards to 24 on both viewports. |
 | 52 | Pass | Pass | Playwright | Pass | The campaign was the sixth grid child, after five product cards. |
 | 53 | Pass | Pass | Playwright | Pass | Rings selected the correct listing banner. The reference image and layout were verified in the recapture. |
 | 54 | Pass | N/A | Atlas-backed Playwright | Pass | Desktop store filter changes selected state and shows its preview message. |
-| 55 | Pass | Pass | Atlas-backed Playwright | Partial | Thumbnail and horizontal scrolling update the gallery counter. Native touch swiping and snap were not independently asserted. |
+| 55 | Pass | Pass | Playwright | Pass | Thumbnail selection, desktop scrolling, mobile touch swiping and slide snapping update the gallery counter. |
 | 56 | Pass | N/A | Playwright | Pass | A desktop pointer event changed the gallery lens background position. |
-| 57 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 57 | Pass | Pass | Isolated Playwright | Pass | The GridFS gallery reel played on its selected slide and paused when the first slide was selected. |
 | 58 | Not run | Not run | Phase scope review | Deferred | Purity can be selected. Unverified price recalculation is deferred. |
 | 59 | Pass | Pass | Atlas-backed Playwright | Pass | Selected metal changes the applicable cart item option. |
 | 60 | Not run | Not run | Phase scope review | Deferred | Diamond quality can be selected. Unverified price recalculation is deferred. |
@@ -302,7 +302,7 @@ Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferre
 | 64 | Pass | Pass | Atlas-backed Playwright | Pass | Buy now opens the local cart preview with the selected options. |
 | 65 | Pass | Pass | Atlas-backed Playwright | Pass | The fixed buy bar appears when the main buy section leaves the viewport. |
 | 66 | Pass | Pass | Atlas-backed Playwright | Pass | The fixed add button alerts for a missing size and brings the selector into view. |
-| 67 | Pass | Pass | Playwright | Partial | Similar designs rendered. The exact full slider sequence remains untested. |
+| 67 | Pass | Pass | Playwright | Pass | The full Similar designs rail matched the eligible API order and excluded the current product. |
 | 68 | Pass | Pass | Playwright | Pass | Previously opened design appeared in Recently viewed. |
 | 69 | Pass | Pass | Atlas-backed Playwright | Pass | Product details display product code, category, metal, diamond, certification, dosham and occasion. |
 | 70 | Pass | Pass | Playwright | Pass | Cart, delivery and payment preview stages passed. Confirmation remained non-transactional. |
@@ -310,7 +310,7 @@ Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferre
 | 72 | Pass | Pass | Playwright | Pass | Cart removal applied the original rm class and removed the row after animation. |
 | 73 | Not run | Not run | Phase scope review | Deferred | The preview accepts local codes. Real redemption and order discounts are deferred. |
 | 74 | Pass | Pass | Playwright | Pass | Saved gift details appeared immediately in the cart summary and reopened in the gift dialog. |
-| 75 | Pass | Pass | Playwright | Partial | The delivery form showed six validation errors and accepted a complete address. Store pickup was not independently asserted. |
+| 75 | Pass | Pass | Playwright | Pass | Delivery validates six fields, accepts a complete address and carries the selected Anna Nagar pickup into the local payment preview. |
 | 76 | Not run | Not run | Phase scope review | Deferred | Payment selection is a preview. Processing is deferred. |
 | 77 | Not run | Not run | Phase scope review | Deferred | Order submission, confirmation, and messaging require an order backend. |
 | 78 | Pass | Pass | Playwright | Pass | Delivery and payment steps marked the corresponding step indicator active. |
@@ -319,8 +319,8 @@ Final Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferre
 | 81 | Pass | Pass | Atlas-backed Playwright | Pass | Recent search retains the six most recent queries in order and supports clearing. |
 | 82 | Pass | Pass | Atlas-backed Playwright | Pass | Verified ten products and both arrow directions on desktop. Mobile rail visibility was verified. |
 | 83 | Pass | Pass | Playwright | Pass | No-results state and enquiry drawer passed. |
-| 84 | Pass | Pass | Playwright | Partial | All eight category rows rendered. Rings displayed its count, minimum-price label, and four price links. Each other category amount remains unasserted. |
+| 84 | Pass | Pass | Playwright | Pass | All eight category rows displayed their API count, available minimum price and four price links. |
 | 85 | Pass | Pass | Playwright | Pass | The Rings under-25K link routed correctly. |
 | 86 | Pass | Pass | Playwright | Pass | Invalid contact fields were rejected and valid synthetic data appeared in the generated WhatsApp link. The link was inspected without sending a message. |
-| 87 | Not run | Not run | Source and visual review | Partial | Trust badges rendered. The React Contact count is static. The reference count animates toward 100%. |
-| 88 | Not run | Not run | Original and React mapping above | Pending | No completed browser assertion for this row yet. |
+| 87 | Pass | Pass | Isolated Playwright | Pass | The Contact certification counter advanced from 0% to 100% after scrolling it into view. |
+| 88 | Pass | Pass | Source comparison and Playwright | Pass | All 28 original icon definitions match React. The browser verified inline SVGs in Contact and the cart control. |

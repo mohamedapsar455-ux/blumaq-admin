@@ -7,28 +7,30 @@ const USPS = [
   { icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>, count: 2, suffix: ' hrs', label: 'Expert call-back' },
 ];
 
-function Counter({ end, suffix }) {
+export function Counter({ end, suffix }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let ran = false;
+    let frame;
     const obs = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting || ran) return;
-      ran = true;
+      if (!entries[0].isIntersecting) return;
       obs.disconnect();
       const t0 = performance.now();
       function step(t) {
         const k = Math.min(1, (t - t0) / 1600);
         const e = 1 - Math.pow(1 - k, 3);
         el.textContent = Math.round(end * e).toLocaleString('en-IN') + suffix;
-        if (k < 1) requestAnimationFrame(step);
+        if (k < 1) frame = requestAnimationFrame(step);
       }
-      requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     });
     obs.observe(el);
-    return () => obs.disconnect();
+    return () => {
+      obs.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [end, suffix]);
 
   return <b ref={ref}>0{suffix}</b>;

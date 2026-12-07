@@ -160,3 +160,28 @@ The running port 5000 process is Backend/src/server.js. The live API category ID
 ### Final acceptance checkpoint
 
 Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).
+
+## Final closure and local Atlas verification
+
+Checkpoint `31b553f` remains the latest authenticated Atlas evidence. The final direct connection attempt against the existing `blumaq_dev` configuration returned `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` on all three Atlas nodes before authentication. The actual `Backend/src/server.js` process exited with `MongooseServerSelectionError` and `ReplicaSetNoPrimary` before listening on port 5000. The final check performed no migration or media updates.
+
+From the approved network, start the actual development backend in PowerShell:
+
+```powershell
+Set-Location D:\Project\blumaq-diamonds\Backend
+$env:DEV_PREVIEW_DRAFTS = 'true'
+npm.cmd start
+```
+
+After the API reports that it is listening on port 5000, use a second PowerShell terminal:
+
+```powershell
+Set-Location D:\Project\blumaq-diamonds
+New-Item -ItemType Directory -Path coverage -Force | Out-Null
+node scripts/verify-phase3-atlas.cjs 2>&1 | Tee-Object -FilePath coverage\phase3-atlas-local.log
+$LASTEXITCODE
+```
+
+The checker authenticates to the configured development database, compares the API category IDs with Atlas, and checks selection across categories and price bands, facet and category counts, a ring search, sort order, pagination and GridFS image delivery. It prints test counts or an error class. The local replay is awaiting results. The final closure state is recorded in [phase3-verification.json](phase3-verification.json).
+
+The December 6 credential review recorded no rotation. No secret-store or session-invalidation evidence is available to confirm an external rotation. The credential encryption key was left in place. [Credential review](CODEX_HANDOVER.md#credential-rotation-review)

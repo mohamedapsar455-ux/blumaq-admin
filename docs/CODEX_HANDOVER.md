@@ -54,3 +54,13 @@ The credential encryption key is a separate operation. The development inventory
 ### Final acceptance checkpoint
 
 Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).
+
+## 2026-12-07 follow-up checkpoint
+
+The catalogue now accepts repeated category, price, metal and collection parameters. The sidebar displays counts from the API, and combining options retains the active sort. Product cards animate wishlist changes. Product detail shares a canonical SKU link through Web Share or a modal, and the GridFS gallery reel plays while visible. Contact uses the shared count-up component.
+
+The read-only Atlas preview could not connect during this session, so the December 7 interaction results use the isolated fixture. See the [test report](PHASE_3_TEST_REPORT.md#2026-12-07-closure-regression), [interaction matrix](INTERACTION_CHECKLIST.md#acceptance-results-by-interaction-id) and [visual findings](VISUAL_COMPARISON_REPORT.md#2026-12-07-recaptures). Phase 4 still requires explicit approval.
+
+## Final closure handoff
+
+Interactions 38, 42 and 49 now pass on desktop and mobile. Home registers animations when asynchronous site settings and categories arrive. The Shop New arrivals option prioritizes the New tag and preserves featured order. The accepted desktop visual exceptions were reproduced without editing the baseline. The remaining items are the fresh Atlas replay and confirmation of authentication-secret rotation. [Local replay commands](PHASE_3_HANDOVER.md#final-closure-and-local-atlas-verification)

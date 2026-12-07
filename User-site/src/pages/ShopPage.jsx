@@ -11,12 +11,13 @@ import useUiStore from '@/stores/uiStore';
 
 const SORT_MAP = {
   pop: 'featured',
-  new: 'newest',
+  new: 'new_arrivals',
   lo: 'price_asc',
   hi: 'price_desc',
 };
 
 const PAGE_SIZE = 12;
+const FILTER_GROUPS = ['cat', 'price', 'metal', 'tag'];
 
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,14 +26,17 @@ export default function ShopPage() {
   const closeModal = useUiStore((s) => s.closeModal);
 
   const filters = {
-    cat: searchParams.get('cat') || '',
-    price: searchParams.get('price') || '',
-    metal: searchParams.get('metal') || '',
-    tag: searchParams.get('tag') || '',
+    ...Object.fromEntries(FILTER_GROUPS.map((key) => [key, searchParams.getAll(key).filter(Boolean)])),
     q: searchParams.get('q') || '',
   };
   const sort = searchParams.get('sort') || 'pop';
-  const queryKey = JSON.stringify([filters.cat, filters.price, filters.metal, filters.tag, filters.q, sort]);
+  const query = new URLSearchParams();
+  for (const key of FILTER_GROUPS) {
+    for (const value of filters[key]) query.append(key, value);
+  }
+  if (filters.q) query.set('q', filters.q);
+  query.set('sort', SORT_MAP[sort] || 'newest');
+  const queryKey = query.toString();
 
   const [products, setProducts] = useState([]);
   const [total, setTotal] = useState(0);
@@ -42,9 +46,19 @@ export default function ShopPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [storeMode, setStoreMode] = useState(false);
+  const [facets, setFacets] = useState({});
   const abortRef = useRef(null);
+  const pendingSearch = useRef(null);
 
-  const activeCat = categories.find((c) => c.slug === filters.cat);
+  const activeCat = filters.cat.length === 1 && categories.find((c) => c.slug === filters.cat[0]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get('/products/facets', { signal: controller.signal })
+      .then(({ data }) => setFacets(data.data))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const fetchProducts = useCallback(async (p, append) => {
     if (abortRef.current) abortRef.current.abort();
@@ -55,13 +69,9 @@ export default function ShopPage() {
     else setLoading(true);
 
     try {
-      const params = { page: p, limit: PAGE_SIZE };
-      if (filters.cat) params.cat = filters.cat;
-      if (filters.price) params.price = filters.price;
-      if (filters.metal) params.metal = filters.metal;
-      if (filters.tag) params.tag = filters.tag;
-      if (filters.q) params.q = filters.q;
-      params.sort = SORT_MAP[sort] || 'newest';
+      const params = new URLSearchParams(queryKey);
+      params.set('page', p);
+      params.set('limit', PAGE_SIZE);
 
       const res = await api.get('/products', { params, signal: ctrl.signal });
       const body = res.data;
@@ -85,7 +95,7 @@ export default function ShopPage() {
         setLoadingMore(false);
       }
     }
-  }, [filters.cat, filters.price, filters.metal, filters.tag, filters.q, sort, queryKey]);
+  }, [queryKey]);
 
   useEffect(() => {
     setPage(1);
@@ -94,32 +104,44 @@ export default function ShopPage() {
   }, [fetchProducts]);
 
   function handleLoadMore() {
+    if (copySearchParams().toString() !== searchParams.toString()) return;
     if (loadedKey === queryKey && !loading && !loadingMore) fetchProducts(page + 1, true);
   }
 
-  function setFilter(key, value) {
-    const next = new URLSearchParams(searchParams);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    if (key !== 'sort') next.delete('sort');
+  function copySearchParams() {
+    // Router transitions may commit after the next checkbox click.
+    const pending = pendingSearch.current;
+    return new URLSearchParams(pending?.base === searchParams ? pending.next : searchParams);
+  }
+
+  function updateSearchParams(next) {
+    pendingSearch.current = { base: searchParams, next };
     setSearchParams(next, { replace: true });
+  }
+
+  function setFilter(key, value) {
+    const next = copySearchParams();
+    if (next.getAll(key).includes(value)) next.delete(key, value);
+    else next.append(key, value);
+    updateSearchParams(next);
   }
 
   function clearAllFilters() {
-    setSearchParams({}, { replace: true });
+    updateSearchParams(new URLSearchParams());
   }
 
   function handleSort(e) {
-    const next = new URLSearchParams(searchParams);
-    if (e.target.value && e.target.value !== 'pop') next.set('sort', e.target.value);
+    const nextSort = e.target.value || 'pop';
+    const next = copySearchParams();
+    if (nextSort !== 'pop') next.set('sort', nextSort);
     else next.delete('sort');
-    setSearchParams(next, { replace: true });
+    updateSearchParams(next);
   }
 
-  function removeFilter(key) {
-    const next = new URLSearchParams(searchParams);
-    next.delete(key);
-    setSearchParams(next, { replace: true });
+  function removeFilter(key, value) {
+    const next = copySearchParams();
+    next.delete(key, value);
+    updateSearchParams(next);
   }
 
   function openMobileFilter() {
@@ -130,22 +152,19 @@ export default function ShopPage() {
     setFilterOpen(false);
   }
 
-  const activeFilters = [];
-  if (filters.cat && activeCat) activeFilters.push({ key: 'cat', label: activeCat.name });
-  if (filters.price) {
-    const pr = PRICE_RANGES.find((r) => r.key === filters.price);
-    if (pr) activeFilters.push({ key: 'price', label: pr.label });
-  }
-  if (filters.metal) activeFilters.push({ key: 'metal', label: filters.metal });
-  if (filters.tag) activeFilters.push({ key: 'tag', label: filters.tag });
-  if (filters.q) activeFilters.push({ key: 'q', label: `"${filters.q}"` });
+  const activeFilters = FILTER_GROUPS.flatMap((key) => filters[key].map((value) => {
+    const label = key === 'cat' ? categories.find((category) => category.slug === value)?.name
+      : key === 'price' ? PRICE_RANGES.find((range) => range.key === value)?.label : value;
+    return { key, value, label: label || value };
+  }));
+  if (filters.q) activeFilters.push({ key: 'q', value: filters.q, label: `"${filters.q}"` });
 
   const pageTitle = filters.q
     ? `Results for "${filters.q}"`
     : activeCat
       ? `${activeCat.name} Jewellery`
-      : filters.tag
-        ? `${filters.tag} Jewellery`
+      : filters.tag.length === 1
+        ? `${filters.tag[0]} Jewellery`
         : 'Diamond Jewellery';
 
   const shopMedia = settings?.sections?.find((section) => section.key === 'promo_duo')?.media;
@@ -216,7 +235,7 @@ export default function ShopPage() {
             <>
               Filtered by{' '}
               {activeFilters.map((f) => (
-                <button key={f.key} className="x" onClick={() => removeFilter(f.key)}>
+                <button key={`${f.key}:${f.value}`} className="x" onClick={() => removeFilter(f.key, f.value)}>
                   {f.label} <b>×</b>
                 </button>
               ))}
@@ -230,6 +249,7 @@ export default function ShopPage() {
             <FilterSidebar
               categories={categories}
               filters={filters}
+              facets={facets}
               onFilterChange={setFilter}
             />
           </aside>
@@ -278,7 +298,8 @@ export default function ShopPage() {
               <FilterSidebar
                 categories={categories}
                 filters={filters}
-                onFilterChange={(key, value) => { setFilter(key, value); }}
+                facets={facets}
+                onFilterChange={setFilter}
               />
               <div className="buy" style={{ position: 'sticky', bottom: '-18px', background: '#fff', padding: '12px 0', margin: 0 }}>
                 <button className="btn line" onClick={() => { clearAllFilters(); closeMobileFilter(); }}>Clear all</button>

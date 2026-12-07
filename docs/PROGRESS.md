@@ -1080,3 +1080,13 @@ The running port 5000 process is Backend/src/server.js. The live API category ID
 ### Final acceptance checkpoint
 
 Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).
+
+## 2026-12-07 Phase 3 follow-up
+
+Restored multi-select catalogue filters, option counts, the wishlist animation, product share actions, gallery reel playback and the Contact trust counter. Catalogue filter selections use repeated URL keys and retain the active sort. The facet endpoint uses the same visibility filter as the product list. Checkout pickup remains a local preview.
+
+The latest read-only Atlas preview stopped before it could capture any pages because the database connection failed. Earlier Atlas evidence remains in the December 6 checkpoint. See the [current regression results](PHASE_3_TEST_REPORT.md#2026-12-07-closure-regression) and [visual comparisons](VISUAL_COMPARISON_REPORT.md#2026-12-07-recaptures). Phase 3 acceptance remains open.
+
+## Final Phase 3 closure review
+
+The three remaining interactions passed on both viewports. The matrix now records 81 passes and seven deferred interactions. Full browser regression recorded 78 passes, four viewport-specific skips and zero unexpected failures. The original desktop reel and external map exceptions are accepted. The fresh Atlas connection failed before authentication, and secret rotation could not be confirmed. Phase 3 remains open. [Final verification record](phase3-verification.json)

@@ -17,18 +17,24 @@ const mockCategories = [
   { _id: '2', name: 'Earrings', slug: 'earrings', productCount: 32, minPricePaise: 1800000 },
   { _id: '3', name: 'Jhumkas', slug: 'jhumkas', productCount: 10, minPricePaise: 5000000 },
 ];
+const emptyFilters = { cat: [], price: [], metal: [], tag: [] };
+const mockFacets = { price: { u25: 4 }, metal: {}, tag: {} };
 
 vi.mock('../src/api/client', () => ({
   default: {
-    get: vi.fn((url) => {
+    get: vi.fn((url, config) => {
       if (url === '/products') {
+        const products = config?.params.get('metal') === 'Platinum' ? [] : mockProducts;
         return Promise.resolve({
           data: {
             success: true,
-            data: mockProducts,
-            pagination: { total: 3, page: 1, limit: 12, pages: 1 },
+            data: products,
+            pagination: { total: products.length, page: 1, limit: 12, pages: products.length ? 1 : 0 },
           },
         });
+      }
+      if (url === '/products/facets') {
+        return Promise.resolve({ data: { success: true, data: mockFacets } });
       }
       if (url === '/categories') {
         return Promise.resolve({ data: { success: true, data: mockCategories } });
@@ -51,7 +57,8 @@ describe('FilterSidebar', () => {
     const { container } = render(
       <FilterSidebar
         categories={mockCategories}
-        filters={{ cat: '', price: '', metal: '', tag: '' }}
+        filters={emptyFilters}
+        facets={mockFacets}
         onFilterChange={() => {}}
       />,
     );
@@ -66,12 +73,14 @@ describe('FilterSidebar', () => {
     render(
       <FilterSidebar
         categories={mockCategories}
-        filters={{ cat: '', price: '', metal: '', tag: '' }}
+        filters={emptyFilters}
+        facets={mockFacets}
         onFilterChange={() => {}}
       />,
     );
     expect(screen.getByText('Rings')).toBeInTheDocument();
     expect(screen.getByText('(30)')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Under ₹25,000\s*\(4\)/ })).toBeInTheDocument();
   });
 
   it('calls onFilterChange when checkbox is toggled', () => {
@@ -79,7 +88,8 @@ describe('FilterSidebar', () => {
     render(
       <FilterSidebar
         categories={mockCategories}
-        filters={{ cat: '', price: '', metal: '', tag: '' }}
+        filters={emptyFilters}
+        facets={mockFacets}
         onFilterChange={handler}
       />,
     );
@@ -92,13 +102,14 @@ describe('FilterSidebar', () => {
     render(
       <FilterSidebar
         categories={mockCategories}
-        filters={{ cat: 'rings', price: '', metal: '', tag: '' }}
+        filters={{ ...emptyFilters, cat: ['rings', 'earrings'] }}
+        facets={mockFacets}
         onFilterChange={() => {}}
       />,
     );
     const checkboxes = screen.getAllByRole('checkbox');
-    const ringsCheckbox = checkboxes[0];
-    expect(ringsCheckbox.checked).toBe(true);
+    expect(checkboxes[0]).toBeChecked();
+    expect(checkboxes[1]).toBeChecked();
   });
 });
 
@@ -185,12 +196,6 @@ describe('ShopPage', () => {
   });
 
   it('renders empty state when no products match', async () => {
-    const api = await import('../src/api/client');
-    api.default.get.mockImplementationOnce(() =>
-      Promise.resolve({
-        data: { success: true, data: [], pagination: { total: 0, page: 1, limit: 12, pages: 0 } },
-      }),
-    );
     render(
       <MemoryRouter initialEntries={['/shop?metal=Platinum']}>
         <ShopPage />

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 import { storage } from '@/utils/storage';
+import { Counter } from '@/components/home/UspCounters';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -128,7 +129,7 @@ export default function ContactPage() {
           <div className="usp">
             <div data-up>
               <div className="ic"><Icon name="shield" /></div>
-              <b>100%</b>
+              <Counter end={100} suffix="%" />
               <small>IGI certified diamonds</small>
             </div>
             <div data-up>

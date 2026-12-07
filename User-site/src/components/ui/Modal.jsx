@@ -87,6 +87,7 @@ function modalTitle(name) {
     quickview: 'Quick view',
     voucher: 'Apply voucher',
     gift: 'Gift message',
+    share: 'Share this design',
   };
   return titles[name] || '';
 }
@@ -102,8 +103,40 @@ function ModalContent({ modal, data }) {
     case 'quickview': return <QuickViewPanel data={data} />;
     case 'voucher': return <VoucherPanel />;
     case 'gift': return <GiftPanel />;
+    case 'share': return <SharePanel data={data} />;
     default: return null;
   }
+}
+
+function SharePanel({ data }) {
+  const showToast = useUiStore((s) => s.showToast);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(data.url);
+      showToast('Link copied');
+    } catch {
+      showToast('Copy: ' + data.url);
+    }
+  }
+
+  return (
+    <>
+      <div className="pv">
+        {data.image && <img src={data.image} alt="" />}
+        <div><b>{data.name}</b><small>{data.sku} · {formatPrice(data.pricePaise)}</small></div>
+      </div>
+      <div className="buy2">
+        <a className="w" target="_blank" rel="noopener noreferrer"
+          href={WA + encodeURIComponent(`${data.name} — ${data.url}`)}>
+          <Icon name="wa" className="s" />WhatsApp
+        </a>
+        <a target="_blank" rel="noopener noreferrer"
+          href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(data.url)}>Facebook</a>
+        <button type="button" onClick={copyLink}><Icon name="copy" className="s" />Copy link</button>
+      </div>
+    </>
+  );
 }
 
 /* ---------- Wishlist ---------- */

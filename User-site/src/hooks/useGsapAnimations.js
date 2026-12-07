@@ -40,8 +40,9 @@ export default function useGsapAnimations(deps = []) {
 
       // bento: tiles scale in with stagger
       const bento = document.querySelector('.bento');
-      if (bento) {
-        gsap.from(bento.querySelectorAll('.bt'), {
+      const tiles = bento?.querySelectorAll('.bt');
+      if (tiles?.length) {
+        gsap.from(tiles, {
           y: 60, opacity: 0, scale: 0.94, duration: 1, ease: 'power3.out', stagger: 0.08,
           scrollTrigger: { trigger: bento, start: 'top 85%' },
         });
@@ -83,8 +84,9 @@ export default function useGsapAnimations(deps = []) {
 
       // reels: rise
       const reels = document.querySelector('.reels');
-      if (reels) {
-        gsap.from(reels.querySelectorAll('.reel'), {
+      const reelItems = reels?.querySelectorAll('.reel');
+      if (reelItems?.length) {
+        gsap.from(reelItems, {
           y: 80, opacity: 0, duration: 1, stagger: 0.08, ease: 'power3.out',
           scrollTrigger: { trigger: reels, start: 'top 90%' },
         });

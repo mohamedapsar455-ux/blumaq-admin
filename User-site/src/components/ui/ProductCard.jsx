@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
@@ -13,6 +14,7 @@ export default function ProductCard({ product, index = 0 }) {
   const hasWish = useWishlistStore((s) => s.has(product.sku || product.code));
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
+  const [wishAnimating, setWishAnimating] = useState(false);
 
   const p = product;
   const slug = p.slug || p.sku || p.code;
@@ -32,6 +34,7 @@ export default function ProductCard({ product, index = 0 }) {
   function handleWish(e) {
     e.preventDefault();
     const added = toggleWish(p.sku || p.code);
+    setWishAnimating(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     showToast(added ? 'Added to wishlist' : 'Removed from wishlist');
   }
 
@@ -59,7 +62,8 @@ export default function ProductCard({ product, index = 0 }) {
         {altImg && <img className="b" loading="lazy" src={altImg} alt="" />}
         {tag && <span className={`tag${isNew ? ' new' : ''}`}>{tag}</span>}
       </Link>
-      <button className={`wl${hasWish ? ' on' : ''}`} onClick={handleWish} aria-label="Wishlist">
+      <button className={`wl${hasWish ? ' on' : ''}${wishAnimating ? ' pop' : ''}`}
+        onClick={handleWish} onAnimationEnd={() => setWishAnimating(false)} aria-label="Wishlist">
         <Icon name="heart" />
       </button>
       <button className="pv" onClick={() => openModal('quickview', { code: slug })} aria-label="Quick view">

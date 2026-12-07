@@ -63,3 +63,7 @@ Persistent media verification passed on Cluster0 blumaq_dev. The browser used a 
 ### Final acceptance checkpoint
 
 Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwright passes and four viewport-specific skips. The production build succeeded. The interaction matrix stands at 65 passed, 8 partial, 8 pending and 7 deferred. Phase 3 acceptance remains open for the unresolved interaction checks and visual exceptions. See the [test report](PHASE_3_TEST_REPORT.md#final-atlas-backed-regression).
+
+## 2026-12-07 final Phase 3 gate
+
+The interaction matrix has 81 passed and seven legitimately deferred. The desktop Home reel and Contact map visual differences have user approval. Final Atlas regression remains blocked before authentication and credential rotation remains unconfirmed. Phase 3 stays open pending those confirmations. Phase 4 requires explicit approval. [Atlas replay commands](PHASE_3_HANDOVER.md#final-closure-and-local-atlas-verification)

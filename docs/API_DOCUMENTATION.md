@@ -31,7 +31,7 @@
 | Announcement | `GET /api/announcement` |
 | Latest products | `GET /api/deal-of-day` |
 | Categories | `GET /api/categories` (active, ordered, with stats) · `GET /api/categories/:slug` |
-| Products | `GET /api/products?cat=rings&cat=earrings&price=u25&metal=…&tag=…&q=…&sort=pop\|new\|lo\|hi&page=` (returns `facets` with counts for cat/price/metal/tag, matching the shop sidebar) · `GET /api/products/:sku` (or slug) · `GET /api/products/:sku/related` · `GET /api/products/:sku/price?purity=18&quality=GH-SI` (server price for selected options) |
+| Products | `GET /api/products?cat=rings&cat=earrings&price=u25&metal=…&tag=…&q=…&sort=price_asc&page=1` · `GET /api/products/facets` (catalogue-wide counts keyed by price band, metal and tag) · `GET /api/products/:sku` (or slug) · `GET /api/products/:sku/related` (planned) · `GET /api/products/:sku/price?purity=18&quality=GH-SI` (planned) |
 | Search | `GET /api/search?q=&limit=5` (header dropdown) |
 | Assets | `GET /api/assets/:id` (public only; `?variant=s\|l`; `Range` supported for video; ETag/304) |
 | Blogs | `GET /api/blogs` · `GET /api/blogs/:slug` · `GET /api/blog-categories` |
@@ -49,6 +49,8 @@
 | Orders | `GET /api/orders` · `GET /api/orders/:orderNo` · `GET /api/orders/:orderNo/track` · `GET /api/orders/:orderNo/invoice` |
 | Serviceability | `GET /api/serviceability/:pincode` (rules TBC) |
 | Sitemap | `GET /sitemap.xml` |
+
+Repeat `cat`, `price`, `metal`, or `tag` to select several values in a group. Products must match at least one value in each selected group. Facet counts cover the whole visible catalogue. Category counts come from `/api/categories`. `sort=new_arrivals` prioritizes the New tag and retains featured order within each group. `sort=newest` continues to sort by creation time.
 
 ## Admin modules (`/api/admin`, staff auth + permission)
 
