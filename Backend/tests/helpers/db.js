@@ -1,12 +1,20 @@
 const { MongoMemoryReplSet } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
+const fs = require('node:fs/promises');
+const path = require('node:path');
 
 let replSet;
+let fixtureDirectory;
+let fixtureRoot;
 
 async function setupDB() {
+  if (process.env.BQ_MONGO_FIXTURE_ROOT) {
+    fixtureRoot = await fs.realpath(process.env.BQ_MONGO_FIXTURE_ROOT);
+    fixtureDirectory = await fs.mkdtemp(path.join(fixtureRoot, 'blumaq-mongo-'));
+  }
   replSet = await MongoMemoryReplSet.create({
     replSet: { count: 1 },
-    instanceOpts: [{ launchTimeout: 45000 }],
+    instanceOpts: [{ launchTimeout: 120000, dbPath: fixtureDirectory }],
   });
   const uri = replSet.getUri();
   await mongoose.connect(uri);
@@ -16,6 +24,9 @@ async function setupDB() {
 async function teardownDB() {
   await mongoose.disconnect();
   if (replSet) await replSet.stop();
+  if (fixtureDirectory && path.dirname(fixtureDirectory) === fixtureRoot) {
+    await fs.rm(fixtureDirectory, { recursive: true, force: true });
+  }
 }
 
 async function clearDB() {

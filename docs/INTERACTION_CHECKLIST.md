@@ -234,6 +234,8 @@ The original behaviour and React mapping are listed above. This matrix records a
 
 December 6 Atlas verification recorded 65 passed, 8 partial, 8 pending, and 7 deferred. The December 7 final interaction evidence brings the matrix to 81 passed, 0 partial, 0 pending, and 7 deferred out of 88 interactions.
 
+The post-rotation Atlas replay preserved this result. Across two full Playwright runs and a focused replay, every applicable browser case passed at least once. The full runs each had desktop timing failures, and all five affected cases passed on focused replay. [Post-rotation test evidence](PHASE_3_TEST_REPORT.md#post-rotation-acceptance-tests)
+
 | ID | Desktop | Mobile | Method | Status | Reason or scope |
 |---:|---|---|---|---|---|
 | 1 | Pass | Pass | Atlas-backed Playwright | Pass | Cart contents use the original browser storage key. |

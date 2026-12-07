@@ -67,3 +67,7 @@ Atlas regression completed with 98 backend passes, 93 frontend passes, 64 Playwr
 ## 2026-12-07 final Phase 3 gate
 
 The interaction matrix has 81 passed and seven legitimately deferred. The desktop Home reel and Contact map visual differences have user approval. Final Atlas regression remains blocked before authentication and credential rotation remains unconfirmed. Phase 3 stays open pending those confirmations. Phase 4 requires explicit approval. [Atlas replay commands](PHASE_3_HANDOVER.md#final-closure-and-local-atlas-verification)
+
+## Post-rotation acceptance gate
+
+Read-only Cluster0 `blumaq_dev` verification passed after the owner restored connectivity. The owner reported rotating the application authentication and encryption keys. The replacement Atlas password was later exposed in a screenshot. Phase 3 remains open pending owner confirmation of a secure replacement. Phase 4 requires explicit approval. [Current verification record](phase3-verification.json)

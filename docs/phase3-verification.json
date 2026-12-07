@@ -1,4 +1,64 @@
 {
+  "postRotationAcceptance": {
+    "date": "2026-12-07",
+    "baseCheckpoint": "282d778",
+    "status": "open",
+    "closureBlocker": "Owner confirmation of secure re-rotation of the exposed Atlas password",
+    "atlas": {
+      "cluster": "Cluster0",
+      "database": "blumaq_dev",
+      "serverEntrypoint": "Backend/src/server.js",
+      "port": 5000,
+      "apiIdsMatch": true,
+      "readOnly": true,
+      "counts": {
+        "products": 123, "draftProducts": 123, "publishedProducts": 0,
+        "categories": 8, "assets": 261, "gridfsFiles": 755, "gridfsChunks": 794,
+        "homepageSections": 15, "banners": 3
+      },
+      "catalogue": {
+        "ringSearch": 62, "rings": 30, "earrings": 32, "combinedCategories": 62,
+        "combinedCategoriesAndPriceBands": 39, "lastPageProducts": 3,
+        "sortModes": ["featured", "newest", "new_arrivals", "price_asc", "price_desc", "name", "interleaved"]
+      },
+      "media": {
+        "metadataStableAfterReconnect": true, "duplicateChecksums": 0,
+        "missingOrUnreferencedGridFSFiles": 0, "fileChunkSequencesVerified": 755,
+        "storefrontAndMigrationReferencesVerified": 665,
+        "publicImageChecksumsVerified": 234, "videoRangeResponsesVerified": 6,
+        "sample": { "variant": "s", "status": 200, "type": "image/webp", "bytes": 40122 },
+        "originalFallbackBytes": 20722
+      }
+    },
+    "security": {
+      "applicationKeyRotation": "owner-reported",
+      "atlasPasswordReRotation": "awaiting owner confirmation",
+      "configuredStaffSessionChecksPassed": true,
+      "configuredEncryptionKeyDecodedBytes": 32,
+      "integrationConfigs": 0, "systemSettings": 0,
+      "trackedSecretMatches": 0, "indexSecretMatches": 0, "frontendBundleSecretMatches": 0
+    },
+    "interactions": { "passed": 81, "partial": 0, "pending": 0, "deferred": 7, "total": 88 },
+    "deferredInteractionIds": [20, 23, 58, 60, 73, 76, 77],
+    "backendTests": { "passed": 99, "failed": 0, "source": "isolated MongoDB fixture" },
+    "frontendTests": { "passed": 93, "failed": 0 },
+    "atlasBrowserRegression": {
+      "firstFullRun": { "passed": 77, "failed": 1, "viewportSkipped": 4 },
+      "secondFullRun": { "passed": 74, "failed": 4, "viewportSkipped": 4 },
+      "focusedDesktopReplay": { "passed": 5, "failed": 0 },
+      "distinctCasesPassedAcrossRuns": 78,
+      "distinctViewportSkips": 4,
+      "singleFailureFreeFullRun": false
+    },
+    "visual": {
+      "source": "actual Atlas-backed development API", "captures": 4,
+      "matchingDimensions": 4, "brokenVisibleImages": 0, "horizontalOverflow": 0,
+      "desktopHomePercent": 3.32, "desktopContactPercent": 2.46,
+      "mobileHomePercent": 1.77, "mobileContactPercent": 0.54,
+      "localReport": "coverage/phase3-post-rotation-visual/results.json"
+    },
+    "productionBuild": { "status": "passed", "mainJavaScriptGzipKb": 185.11 }
+  },
   "finalClosure": {
     "date": "2026-12-07",
     "status": "open",

@@ -1090,3 +1090,9 @@ The latest read-only Atlas preview stopped before it could capture any pages bec
 ## Final Phase 3 closure review
 
 The three remaining interactions passed on both viewports. The matrix now records 81 passes and seven deferred interactions. Full browser regression recorded 78 passes, four viewport-specific skips and zero unexpected failures. The original desktop reel and external map exceptions are accepted. The fresh Atlas connection failed before authentication, and secret rotation could not be confirmed. Phase 3 remains open. [Final verification record](phase3-verification.json)
+
+## Post-rotation acceptance
+
+The actual backend on port 5000 was confirmed against Cluster0 `blumaq_dev`. Catalogue and media persistence checks passed read-only. The owner reported rotating application authentication and encryption keys, and configured staff-session checks passed in isolation. The exposed Atlas password still requires owner-confirmed secure re-rotation. Phase 3 remains open. [Current evidence](phase3-verification.json)
+
+Backend and customer regression passed 99 and 93 tests respectively, and the production build succeeded. Across two full Atlas-backed browser runs and the focused replay, all 78 applicable browser cases passed at least once. The full runs had desktop timeouts and four expected viewport skips each. The seven deferred interactions remain outside this phase. [Regression details](PHASE_3_TEST_REPORT.md#post-rotation-acceptance-tests)

@@ -185,3 +185,9 @@ $LASTEXITCODE
 The checker authenticates to the configured development database, compares the API category IDs with Atlas, and checks selection across categories and price bands, facet and category counts, a ring search, sort order, pagination and GridFS image delivery. It prints test counts or an error class. The local replay is awaiting results. The final closure state is recorded in [phase3-verification.json](phase3-verification.json).
 
 The December 6 credential review recorded no rotation. No secret-store or session-invalidation evidence is available to confirm an external rotation. The credential encryption key was left in place. [Credential review](CODEX_HANDOVER.md#credential-rotation-review)
+
+## Post-rotation acceptance
+
+The owner restored network access and reported rotating the staff and customer JWT, refresh, CSRF and credential-encryption keys before restarting the actual backend. The read-only replay authenticated to Cluster0 `blumaq_dev` and matched the API's category and product IDs to Atlas. The database has 123 products, all draft, eight categories, 261 unique assets, 755 GridFS files, 794 GridFS chunks, 15 homepage sections and three banners. The metadata snapshot matched after reconnecting. No migration, upload, publication or other Atlas write was performed during this replay.
+
+The owner reported that the replacement Atlas password appeared in a screenshot. Phase 3 remains open pending owner confirmation of secure password re-rotation. [Current evidence](phase3-verification.json)

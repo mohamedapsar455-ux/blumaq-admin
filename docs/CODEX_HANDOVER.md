@@ -64,3 +64,7 @@ The read-only Atlas preview could not connect during this session, so the Decemb
 ## Final closure handoff
 
 Interactions 38, 42 and 49 now pass on desktop and mobile. Home registers animations when asynchronous site settings and categories arrive. The Shop New arrivals option prioritizes the New tag and preserves featured order. The accepted desktop visual exceptions were reproduced without editing the baseline. The remaining items are the fresh Atlas replay and confirmation of authentication-secret rotation. [Local replay commands](PHASE_3_HANDOVER.md#final-closure-and-local-atlas-verification)
+
+## Post-rotation checkpoint
+
+The direct read-only Atlas replay and local API identity comparison passed. Counts and reference metadata were stable across a database reconnect. The owner reported rotating the application authentication and encryption secrets and restarting the backend. Further Atlas password rotation must be confirmed by the owner because the earlier replacement appeared in a screenshot. [Post-rotation evidence](PHASE_3_HANDOVER.md#post-rotation-acceptance)
