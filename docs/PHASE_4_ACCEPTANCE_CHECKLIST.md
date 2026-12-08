@@ -7,7 +7,7 @@ Statuses use **passed**, **pending**, **blocked**, **deferred**, and **not appli
 | A01 | Staff login works with secure production cookie, generic failures and throttling | Pending | Auth API exists. Admin UI and new regression run pending. |
 | A02 | Logout invalidates the session and replays fail | Pending | Existing cookie clear must be extended to server revocation. |
 | A03 | Direct protected URLs and APIs reject anonymous, customer, inactive and revoked sessions | Pending | [API matrix](PHASE_4_API_MATRIX.md) |
-| A04 | Sidebar order, search, groups, independent scroll, active state and permission-filtered navigation work | Pending | PDF pp. 1–6, 16, 21–22, 32, 34–36, 46, 50. |
+| A04 | Sidebar order, search, groups, independent scroll, active state and permission-filtered navigation work | Pending | Foundation navigation passed browser checks. Permission filtering awaits staff authorization. [Phase 4.2 tests](PHASE_4_2_TEST_REPORT.md) |
 | A05 | Dashboard metrics and status counts come from backend with verified meaning | Blocked | Owner must define Total Sale and counting boundaries. Dashboard API missing. |
 | A06 | Categories list, search, add, edit, home toggle and archive preserve references and public visibility | Pending | Existing APIs are partial. PDF pp. 3–5. |
 | A07 | Product list searches and paginates real catalogue fields, exports authorized rows and opens valid actions | Pending | Requires projection and workflow changes. Export format and barcode behavior need evidence. |
@@ -21,11 +21,11 @@ Statuses use **passed**, **pending**, **blocked**, **deferred**, and **not appli
 | A15 | Development Atlas draft count stays protected through admin lifecycle changes | Pending | No Phase 4 connection or mutation. Historical count is 123 drafts and zero published. |
 | A16 | Authorized admin changes refetch correctly through existing public contracts | Pending | Verify Atlas persistence and storefront lists/details/home behavior with approved isolated fixtures first. |
 | A17 | Reference inventory covers every physical page and identifies what each capture proves | Passed | [Screenshot map](ADMIN_SCREENSHOT_MAP.md) |
-| A18 | Rendered desktop UI matches the app viewport, typography, colors, icons, spacing and component arrangement | Pending | PDF baseline reviewed. Admin UI implementation comparison pending. |
-| A19 | Tablet/mobile and constrained desktop preserve hierarchy, form readability and table/navigation usability | Pending | Responsive behavior needs validation. PDF supplies desktop captures only. |
-| A20 | Loading states avoid misleading values and permit recovery from slow requests | Pending | UI and browser tests pending. |
-| A21 | Empty lists match reference treatments and reflect backend emptiness | Pending | PDF pp. 13, 15–17 and 32. |
-| A22 | Validation/server errors show useful redacted feedback and preserve the last saved state | Pending | API and UI workflows pending. |
+| A18 | Rendered desktop UI matches the app viewport, typography, colors, icons, spacing and component arrangement | Passed with limitations | Dashboard/footer geometry accepted. Minor font/icon differences are accepted because source assets are unavailable; exact pixel parity is not claimed. Module bodies remain placeholders. [Visual comparison](PHASE_4_2_TEST_REPORT.md#visual-comparison) |
+| A19 | Tablet/mobile and constrained desktop preserve hierarchy, form readability and table/navigation usability | Pending | Shell passed mobile and tablet checks. Module forms/tables await implementation. PDF supplies desktop captures only. |
+| A20 | Loading states avoid misleading values and permit recovery from slow requests | Pending | Shared loading and retry fixtures passed. Module request lifecycles await integration. |
+| A21 | Empty lists match reference treatments and reflect backend emptiness | Pending | Shared empty table fixture passed. Backend-driven screens await integration. |
+| A22 | Validation/server errors show useful redacted feedback and preserve the last saved state | Pending | Axios and shared error fixtures passed. Write workflows remain disabled. |
 | A23 | Deny-by-default per-action backend authorization is enforced including old catalogue routes | Pending | Staff-token middleware currently lacks action checks. |
 | A24 | CSRF, validation of bodies/params/queries, and rate limiting are exercised at normal entry points | Pending | Current shared limits and partial Zod coverage audited. |
 | A25 | Explicit nested allow-lists reject unsupported fields and prevent mass assignment | Pending | Existing product/category PUT body pass-through must be replaced. |
@@ -50,4 +50,20 @@ Statuses use **passed**, **pending**, **blocked**, **deferred**, and **not appli
 | Document mandatory write security and credential status | Passed | [API matrix](PHASE_4_API_MATRIX.md) · A23–A27, A30 | Security implementation pending. Latest credential rotation unconfirmed. |
 | Preserve checkpoint, source and data during documentation | Passed | [Progress](PROGRESS.md) · [Phase 3 history](PHASE_3_HANDOVER.md) | No Atlas/GridFS access in closure and no fresh database count claimed. |
 | Verify environment tracking, link changes and Git diff | Passed | [Progress](PROGRESS.md) | None |
-| Finish documentation and stop before Phase 4.2 | Passed | [Progress](PROGRESS.md) | Phase 4.2 requires separate approval. |
+| Finish Phase 4.1 documentation before starting Phase 4.2 | Passed | [Progress](PROGRESS.md) | Phase 4.2 was started under the later explicit handover request. |
+
+## Phase 4.2 final acceptance — 2026-12-08
+
+| Requirement | Status | Evidence | Remaining blocker |
+| --- | --- | --- | --- |
+| 40 unique routes, invalid-route fallback, navigation/tab regression | Passed | [11-test Playwright run](PHASE_4_2_TEST_REPORT.md) | None for the foundation preview. |
+| Third Party and System Setup tab coverage | Passed | [7/7 and 6/6 regression](PHASE_4_2_TEST_REPORT.md) | Screens remain placeholders by scope. |
+| Admin-only lint/build/browser regression | Passed | [Final verification](PHASE_4_2_TEST_REPORT.md) | None. |
+| Responsive shell at desktop, tablet, and mobile viewports | Passed | [Captures and measurements](PHASE_4_2_TEST_REPORT.md#visual-comparison) | Tablet/mobile reference captures do not exist. |
+| Visual acceptance | Accepted with documented limitations | [Final measured comparison](PHASE_4_2_TEST_REPORT.md#visual-comparison) | Minor font and icon differences accepted because source assets are unavailable; no pixel-perfect claim. Module views and dashboard values are outside this foundation milestone. |
+| Environment-file isolation without Vite deprecation warning | Passed | `Admin-panel/tests/server.mjs`, [test report](PHASE_4_2_TEST_REPORT.md) | None. |
+| Latest credential rotation confirmed | Blocked | [Implementation report](PHASE_4_2_IMPLEMENTATION_REPORT.md) | Owner confirmation is absent. |
+| Phase 4.2 foundation implementation | Accepted | User approval, 2026-12-08 | None for this milestone. |
+| Phase 4.2 functional acceptance | Passed | [11-test regression](PHASE_4_2_TEST_REPORT.md) | None for the local foundation preview. |
+| Measurable layout corrections | Passed | [Geometry comparison](PHASE_4_2_TEST_REPORT.md#visual-comparison) | None; sidebar/topbar dimensions preserved. |
+| Phase 4.2 overall acceptance | Accepted | User approval, 2026-12-08 | Credential rotation remains blocked; Phase 4.3 is not authorized. |

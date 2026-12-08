@@ -29,6 +29,9 @@ test-results/
 playwright-report/
 coverage/
 
+# Supplied admin reference material is local review input, not a project asset.
+/Reference/Admin-Screenshots/Blumaq_Admin_Panel_Reference.pdf/
+
 # Next.js (not used, but just in case)
 .next/
 

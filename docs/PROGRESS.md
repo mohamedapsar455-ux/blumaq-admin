@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-05 (Codex takeover audit)_
+_Last updated: 2026-12-08 (Phase 4.2 accepted)_
 
 ## Current phase
 
-**Phase 3 — Customer UI Conversion: implementation complete, acceptance corrections in progress.**
+**Phase 4.2 — Admin React foundation accepted with documented visual limitations.**
 
 ## Phases (revised 7-phase plan)
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-05 (Codex takeover audit)_
 | 1 Project Audit | ✅ Complete (approved) |
 | 2 Backend Foundation | ✅ Complete (2A–2G, approved) |
 | 3 Customer UI Conversion | ✅ Implementation complete (3A–3G), acceptance pending |
-| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | ⏳ Pending |
+| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 foundation accepted; later work not started |
 | 5 Promotions, Content, Customers, Shopping and Orders | ⏳ Pending (blocked on screenshots) |
 | 6 Employees, Enquiries, Business Setup, Integrations and Settings | ⏳ Pending |
 | 7 Legacy Migration, Full Testing and Deployment | ⏳ Pending |
@@ -1106,3 +1106,17 @@ Visually reviewed all 53 PDF pages and mapped 26 visible admin routes. Recorded 
 Added the [source-verified API matrix](PHASE_4_API_MATRIX.md), [pricing requirements and owner decisions](PHASE_4_PRICING_REQUIREMENTS.md), and [feature and closure acceptance checklist](PHASE_4_ACCEPTANCE_CHECKLIST.md). Reconciled the [legacy numbered matrix with the PDF](ADMIN_SCREENSHOT_MAP.md#reconciliation-with-the-earlier-spec-matrix). The original audit and implementation plan remain available.
 
 Phase 3 checkpoint `356f998` is preserved in Git history. Source trees match that checkpoint. Local environment file tracking was checked through Git metadata without reading contents. No connection to Atlas or GridFS was opened, no products were published and no dependencies or application changes were made. The latest secure credential rotation following the screenshot exposure remains unconfirmed. Phase 4.1 was approved and is complete. This documentation-only checkpoint excludes the supplied reference PDF. Phase 4.2 awaits separate approval.
+
+## Phase 4.2 Admin React foundation
+
+The initial data-free admin foundation included 29 routes and nine isolated Playwright tests. The later manual route additions and final 11-test verification are recorded below. Content workflows remain placeholders, and exact typography and icon parity remain open. Phase 4.3 awaits separate approval, and the latest credential rotation remains unconfirmed. [Implementation report](PHASE_4_2_IMPLEMENTATION_REPORT.md) · [Tests and visual comparison](PHASE_4_2_TEST_REPORT.md)
+
+## 2026-12-08 Phase 4.2 continuation verification
+
+The owner-provided handover authorized continuation of Phase 4.2. Preserved the existing uncommitted work and verified 40 unique admin routes, including all Third Party and System Setup tabs and the safe missing-route fallback. Corrected the deprecated Vite test-server setting and added the footer attribution visible in the supplied reference. Admin lint passed with zero errors/warnings, production build passed, and the isolated Playwright suite passed 11/11. Visual captures cover 1875 × 841, 390 × 844, and 768 × 1024; exact desktop typography and icon parity remains open. The latest credential rotation remains unconfirmed. No Backend, User-site, storefront, database or GridFS access occurred. No commit was made. Phase 4.2 is submitted for acceptance review; Phase 4.3 was not started. [Test/visual report](PHASE_4_2_TEST_REPORT.md) · [Checklist](PHASE_4_ACCEPTANCE_CHECKLIST.md)
+
+## 2026-12-08 Phase 4.2 final visual correction pass
+
+Corrected dashboard positions from the measured comparison: analytics card y=209, headline cards x=430/y=296, status tiles x=430/y=491. Preserved the 354 px sidebar and 82 px topbar. Increased footer typography to 19 px and aligned attribution wrapping and footer links to the reference. Strengthened sidebar strokes and replaced the category filter, storefront, and chart bar glyphs with local SVGs. No project-local admin font assets or source font metadata exist; minor font/icon differences are accepted limitations, with no pixel-perfect claim. Final isolated verification passed lint, build, and 11/11 Playwright tests. Before/after captures are local ignored artifacts, with a desktop reference comparison image. The user accepted Phase 4.2 on 2026-12-08: foundation implementation accepted, functional acceptance passed, measurable corrections passed, visual acceptance accepted with documented limitations. Credentials remain unconfirmed; Phase 4.3 was not started. [Final report](PHASE_4_2_TEST_REPORT.md) · [Implementation details](PHASE_4_2_IMPLEMENTATION_REPORT.md)
+
+Added the reference PDF path to `.gitignore`; `git check-ignore` verified that the PDF itself is excluded. No commit or push was made.

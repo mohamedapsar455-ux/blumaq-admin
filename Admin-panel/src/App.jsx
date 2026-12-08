@@ -1,20 +1,53 @@
-import { Routes, Route } from 'react-router-dom';
 
-function Placeholder({ name }) {
-  return (
-    <main style={{ padding: '2rem', fontFamily: 'Inter, sans-serif' }}>
-      <h1>Admin — {name}</h1>
-      <p>Implementation blocked on admin screenshots (Phase 9).</p>
-    </main>
-  );
-}
+import { Navigate, Route, Routes } from 'react-router-dom';
+
+import { AdminLayout } from './layouts/AdminLayout.jsx';
+
+import {
+  Dashboard,
+  PendingPage,
+} from './pages/FoundationPages.jsx';
+
+import { routes } from './routes/catalog.js';
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Placeholder name="Dashboard" />} />
-      <Route path="/login" element={<Placeholder name="Login" />} />
-      <Route path="*" element={<Placeholder name="404" />} />
+      <Route
+        path="/"
+        element={<Navigate to="/admin" replace />}
+      />
+
+      <Route
+        path="/login"
+        element={
+          <Navigate to="/admin/auth/login" replace />
+        }
+      />
+
+      <Route element={<AdminLayout />}>
+        {routes.map((page) => (
+          <Route
+            key={page.path}
+            path={page.path}
+            element={
+              page.path === '/admin'
+                ? <Dashboard />
+                : <PendingPage page={page} />
+            }
+          />
+        ))}
+
+        <Route
+          path="*"
+          element={
+            <PendingPage
+              page={{ title: 'Page not found' }}
+              missing={true}
+            />
+          }
+        />
+      </Route>
     </Routes>
   );
 }
