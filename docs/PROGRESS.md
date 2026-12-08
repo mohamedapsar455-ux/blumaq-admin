@@ -1096,3 +1096,13 @@ The three remaining interactions passed on both viewports. The matrix now record
 The actual backend on port 5000 was confirmed against Cluster0 `blumaq_dev`. Catalogue and media persistence checks passed read-only. The owner reported rotating application authentication and encryption keys, and configured staff-session checks passed in isolation. The exposed Atlas password still requires owner-confirmed secure re-rotation. Phase 3 remains open. [Current evidence](phase3-verification.json)
 
 Backend and customer regression passed 99 and 93 tests respectively, and the production build succeeded. Across two full Atlas-backed browser runs and the focused replay, all 78 applicable browser cases passed at least once. The full runs had desktop timeouts and four expected viewport skips each. The seven deferred interactions remain outside this phase. [Regression details](PHASE_3_TEST_REPORT.md#post-rotation-acceptance-tests)
+
+## 2026-12-08 Phase 4.1 Admin Panel audit
+
+Visually reviewed all 53 PDF pages and mapped 26 visible admin routes. Recorded duplicate and scrolled captures, missing views, backend and permission gaps, and a proposed implementation sequence. Phase 4.1 is complete. Phase 4.2 awaits separate approval. The audit made no application or database changes. [Screenshot map](ADMIN_SCREENSHOT_MAP.md) · [Audit](PHASE_4_1_AUDIT.md) · [Implementation plan](PHASE_4_1_IMPLEMENTATION_PLAN.md)
+
+## Phase 4.1 final documentation closure
+
+Added the [source-verified API matrix](PHASE_4_API_MATRIX.md), [pricing requirements and owner decisions](PHASE_4_PRICING_REQUIREMENTS.md), and [feature and closure acceptance checklist](PHASE_4_ACCEPTANCE_CHECKLIST.md). Reconciled the [legacy numbered matrix with the PDF](ADMIN_SCREENSHOT_MAP.md#reconciliation-with-the-earlier-spec-matrix). The original audit and implementation plan remain available.
+
+Phase 3 checkpoint `356f998` is preserved in Git history. Source trees match that checkpoint. Local environment file tracking was checked through Git metadata without reading contents. No connection to Atlas or GridFS was opened, no products were published and no dependencies or application changes were made. The latest secure credential rotation following the screenshot exposure remains unconfirmed. Phase 4.1 was approved and is complete. This documentation-only checkpoint excludes the supplied reference PDF. Phase 4.2 awaits separate approval.
