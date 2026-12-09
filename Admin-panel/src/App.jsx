@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { AuthProvider, ProtectedRoute } from './auth/AuthContext.jsx';
 import { AdminLogin } from './pages/AdminLogin.jsx';
+import { CategoryManagementPage } from './pages/CategoryManagementPage.jsx';
 
 import {
   Dashboard,
@@ -36,6 +37,8 @@ export default function App() {
             element={<ProtectedRoute permission={requiredPermission(page.path)}>{
               page.path === '/admin'
                 ? <Dashboard />
+                : page.path === '/admin/category/view'
+                  ? <CategoryManagementPage />
                 : <PendingPage page={page} />
             }</ProtectedRoute>}
           />

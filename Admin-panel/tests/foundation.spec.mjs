@@ -36,6 +36,18 @@ test.beforeEach(async ({ page, baseURL }) => {
       };
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { asOf: new Date().toISOString(), period: { kind: 'all_time_snapshot' }, metrics } }) });
     }
+    if (url.pathname === '/api/categories/admin/list') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        success: true,
+        data: [{ _id: 'fixture-category', name: 'Rings', slug: 'rings', thumbImage: null, showOnHome: true, displayOrder: 0, status: 'active', __v: 0 }],
+        pagination: { total: 1, page: Number(url.searchParams.get('page') || 1), limit: Number(url.searchParams.get('limit') || 20), pages: 1 },
+      }) });
+    }
+    if (url.pathname.startsWith('/api/categories/admin/')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        success: true, data: { _id: 'fixture-category', name: 'Rings', slug: 'rings', thumbImage: null, showOnHome: true, displayOrder: 0, status: 'active', __v: 0 },
+      }) });
+    }
     if (url.pathname.startsWith('/api/admin/auth/')) {
       const profile = { id: 'fixture-staff', name: 'Fixture Admin', email: 'admin@example.test', isSuperAdmin: true, permissions: [] };
       const data = url.pathname.endsWith('/me') ? profile
@@ -135,6 +147,192 @@ test('denies a direct Admin route when the fixture role lacks its permission', a
   await page.goto('/admin/category/view');
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Categories' })).toHaveCount(0);
+});
+
+test('Category Setup keeps view-only roles away from category mutations', async ({ page }) => {
+  await page.route('**/api/admin/auth/me', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ success: true, data: { id: 'category-viewer', name: 'Category Viewer', email: 'viewer@example.test', isSuperAdmin: false, permissions: ['category.view'] } }),
+  }));
+  await page.goto('/admin/category/view');
+  await expect(page.getByRole('heading', { name: 'Category Setup' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Category List (1)' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'cannot create or edit' })).toBeVisible();
+  await expect(page.getByLabel('Category Name* (EN)')).toHaveCount(0);
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Edit|Delete) / })).toHaveCount(0);
+});
+
+test('Category Setup retries list errors and redirects to login after session expiry', async ({ page }) => {
+  let mode = 'unavailable';
+  await page.route('**/api/categories/admin/list**', (route) => {
+    if (mode === 'unavailable') return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAVAILABLE', message: 'Temporary failure' } }) });
+    if (mode === 'expired') return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAUTHORIZED', message: 'Session expired' } }) });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [], pagination: { total: 0, page: 1, limit: 20, pages: 0 } }) });
+  });
+  await page.route('**/api/admin/auth/refresh', (route) => route.fulfill({
+    status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAUTHORIZED', message: 'Session expired' } }),
+  }));
+  await page.goto('/admin/category/view');
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  mode = 'available';
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByRole('heading', { name: 'Category List (0)' })).toBeVisible();
+  mode = 'expired';
+  await page.getByLabel('Search here').fill('Rings');
+  await page.locator('.category-list-tools').getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/\/admin\/auth\/login$/);
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+});
+
+async function syntheticPng(page, width = 32, height = 32) {
+  const dataUrl = await page.evaluate(async ({ width, height }) => {
+    const canvas = globalThis.document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#b87b32';
+    context.fillRect(0, 0, width, height);
+    return canvas.toDataURL('image/png');
+  }, { width, height });
+  return Buffer.from(dataUrl.split(',')[1], 'base64');
+}
+
+test('Category Setup creates, edits, toggles and archives categories through the protected UI', async ({ page }) => {
+  const categories = [
+    { _id: 'category-rings', name: 'Rings', slug: 'rings', thumbImage: null, showOnHome: true, displayOrder: 0, status: 'active', __v: 0 },
+  ];
+  let editCategory = categories[0];
+  let archiveAttempts = 0;
+  await page.route('**/api/categories/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const body = { success: true };
+    if (url.pathname.endsWith('/admin/list')) {
+      const q = (url.searchParams.get('q') || '').toLowerCase();
+      const filtered = categories.filter(({ name }) => name.toLowerCase().includes(q));
+      body.data = filtered;
+      body.pagination = { total: filtered.length, page: 1, limit: 20, pages: 1 };
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    if (request.method() === 'POST' && url.pathname.endsWith('/create-with-logo')) {
+      const name = decodeURIComponent(request.headers()['x-category-name']);
+      const category = { _id: 'category-new', name, slug: 'new-category', thumbImage: null, showOnHome: true, displayOrder: 1, status: 'active', __v: 0 };
+      categories.push(category);
+      editCategory = category;
+      body.data = category;
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    if (request.method() === 'GET' && url.pathname.endsWith('/category-new')) {
+      body.data = editCategory;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    if (request.method() === 'PUT' && url.pathname.endsWith('/category-new')) {
+      const update = request.postDataJSON();
+      editCategory = { ...editCategory, name: update.name || editCategory.name, showOnHome: update.showOnHome ?? editCategory.showOnHome, __v: editCategory.__v + 1 };
+      categories[1] = editCategory;
+      body.data = editCategory;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    }
+    if (request.method() === 'DELETE' && url.pathname.endsWith('/category-new')) {
+      if (archiveAttempts++ === 0) return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'CATEGORY_IN_USE', message: 'This category still has non-archived products.' } }) });
+      categories.splice(1, 1);
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { archived: true } }) });
+    }
+    return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'NOT_FOUND', message: 'Missing fixture' } }) });
+  });
+
+  await page.setViewportSize({ width: 1875, height: 841 });
+  await page.goto('/admin/category/view');
+  await expect(page.getByRole('heading', { name: 'Category Setup' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Category List (1)' })).toBeVisible();
+  await expect(page.getByText('Browse')).toBeVisible();
+  await page.screenshot({ path: artifact('phase4-5-category-desktop.png') });
+  await page.getByLabel('Category Name* (EN)').fill('New Category');
+  await page.getByLabel('Choose category logo image').setInputFiles({ name: 'category.png', mimeType: 'image/png', buffer: await syntheticPng(page) });
+  await expect(page.getByAltText('New Category category logo preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset' }).first().click();
+  await expect(page.getByLabel('Category Name* (EN)')).toHaveValue('');
+  await expect(page.getByAltText('New Category category logo preview')).toHaveCount(0);
+  await page.getByLabel('Category Name* (EN)').fill('New Category');
+  await page.getByLabel('Choose category logo image').setInputFiles({ name: 'category.png', mimeType: 'image/png', buffer: await syntheticPng(page) });
+  await expect(page.getByAltText('New Category category logo preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByRole('heading', { name: 'Category List (2)' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'created successfully' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit New Category' }).click();
+  await expect(page.getByLabel('Category Name* (EN)')).toHaveValue('New Category');
+  await page.getByLabel('Category Name* (EN)').fill('Renamed Category');
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText('Category updated successfully.')).toBeVisible();
+
+  await page.getByRole('switch', { name: 'Show Renamed Category on home page' }).click();
+  await expect(page.getByRole('switch', { name: 'Show Renamed Category on home page' })).toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('button', { name: 'Delete Renamed Category' }).click();
+  await expect(page.getByRole('dialog')).toContainText('non-archived products cannot be archived');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('still has non-archived products');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('heading', { name: 'Category List (1)' })).toBeVisible();
+  await page.locator('.workspace').evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(page.locator('.admin-footer')).toBeInViewport();
+  await page.screenshot({ path: artifact('phase4-5-category-footer-desktop.png') });
+});
+
+test('Category Setup rejects a nonsquare image and preserves form state on server conflicts', async ({ page }) => {
+  let listCalls = 0;
+  await page.route('**/api/categories/admin/list**', async (route) => {
+    listCalls++;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [], pagination: { total: 0, page: 1, limit: 20, pages: 0 } }) });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/admin/category/view');
+  await page.getByLabel('Category Name* (EN)').fill('Wide Image');
+  await page.getByLabel('Choose category logo image').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await expect(page.getByRole('alert').filter({ hasText: 'JPEG, PNG, or WebP' })).toBeVisible();
+  await page.getByLabel('Choose category logo image').setInputFiles({ name: 'wide.png', mimeType: 'image/png', buffer: await syntheticPng(page, 40, 20) });
+  await expect(page.getByRole('alert').filter({ hasText: 'square 1:1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Category List (0)' })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.document.documentElement.clientWidth)).toBe(true);
+  await page.evaluate(() => globalThis.document.querySelector('.workspace')?.scrollTo(0, 0));
+  await page.screenshot({ path: artifact('phase4-5-category-mobile.png'), fullPage: true });
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.evaluate(() => globalThis.document.querySelector('.workspace')?.scrollTo(0, 0));
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.document.documentElement.clientWidth)).toBe(true);
+  await page.screenshot({ path: artifact('phase4-5-category-tablet.png'), fullPage: true });
+  expect(listCalls).toBeGreaterThan(0);
+});
+
+test('Category Setup paginates search results and rolls back a failed homepage toggle', async ({ page }) => {
+  const rows = Array.from({ length: 21 }, (_, index) => ({
+    _id: `category-${index}`, name: `Category ${index}`, slug: `category-${index}`, thumbImage: null,
+    showOnHome: true, displayOrder: index, status: 'active', __v: 0,
+  }));
+  await page.route('**/api/categories/admin/list**', async (route) => {
+    const url = new URL(route.request().url());
+    const pageNumber = Number(url.searchParams.get('page') || 1);
+    const q = url.searchParams.get('q') || '';
+    const filtered = rows.filter(({ name }) => name.includes(q));
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: filtered.slice((pageNumber - 1) * 20, pageNumber * 20), pagination: { total: filtered.length, page: pageNumber, limit: 20, pages: Math.ceil(filtered.length / 20) } }) });
+  });
+  await page.route('**/api/categories/category-0', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAVAILABLE', message: 'Temporary failure' } }) }));
+  await page.setViewportSize({ width: 1875, height: 841 });
+  await page.goto('/admin/category/view');
+  await expect(page.getByRole('heading', { name: 'Category List (21)' })).toBeVisible();
+  await page.getByLabel('Search here').fill('Category 20');
+  await page.locator('.category-list-tools').getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('heading', { name: 'Category List (1)' })).toBeVisible();
+  await expect(page.getByText('Category 20')).toBeVisible();
+  await page.locator('.category-list-tools').getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByRole('heading', { name: 'Category List (21)' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Previous' }).click();
+  const toggle = page.getByRole('switch', { name: 'Show Category 0 on home page' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('alert').filter({ hasText: 'server could not complete' })).toBeVisible();
 });
 
 test('shares one refresh across concurrent safe reads and never retries a write', async () => {

@@ -14,6 +14,9 @@ const categorySchema = new mongoose.Schema(
     homeTileSize: { type: String, enum: ['normal', 'big', 'tall'], default: 'normal' },
     showOnHome: { type: Boolean, default: true },
     displayOrder: { type: Number, default: 0 },
+    // Incremented in the same transaction as product-category assignments so
+    // assignment and category archival serialize on the category document.
+    relationshipVersion: { type: Number, default: 0, select: false },
     status: { type: String, enum: ['active', 'inactive'], default: 'active' },
     sizeOptions: [String],
     seo: {
@@ -33,6 +36,7 @@ const categorySchema = new mongoose.Schema(
 );
 
 categorySchema.index({ slug: 1 }, { unique: true });
+categorySchema.index({ name: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
 categorySchema.index({ status: 1, displayOrder: 1 });
 categorySchema.index({ showOnHome: 1 });
 

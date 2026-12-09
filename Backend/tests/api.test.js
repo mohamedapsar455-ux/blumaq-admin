@@ -30,7 +30,7 @@ async function req(path, options = {}) {
   if (options.query) {
     for (const [k, v] of Object.entries(options.query)) url.searchParams.set(k, v);
   }
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const headers = { ...(options.binary ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) };
   let cookie = options.cookie || '';
   const method = options.method || 'GET';
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !headers['X-CSRF-Token'] && !headers['x-csrf-token'] && !options.skipCsrf) {
@@ -48,7 +48,8 @@ async function req(path, options = {}) {
   if (cookie) headers.Cookie = cookie;
 
   const fetchOpts = { method, headers };
-  if (options.body) fetchOpts.body = JSON.stringify(options.body);
+  if (options.binary) fetchOpts.body = options.binary;
+  else if (options.body) fetchOpts.body = JSON.stringify(options.body);
 
   const res = await fetch(url, fetchOpts);
   const json = await res.json().catch(() => null);
@@ -411,8 +412,11 @@ describe('Admin Auth API', () => {
         .filter(([, method, path]) => path === '/admin/list' || ['post', 'put', 'delete'].includes(method))
         .map(([, method, path, middleware]) => ({ name, method, path, middleware }));
     });
-    expect(routes).toHaveLength(8);
-    routes.forEach(({ middleware }) => expect(middleware).toContain('requirePermission('));
+    expect(routes).toHaveLength(10);
+    routes.forEach(({ middleware }) => expect(middleware).toMatch(/requirePermission\(|\.\.\.(?:read|write)\b/));
+    const categorySource = fs.readFileSync(new URL('../src/routes/categories.js', import.meta.url), 'utf8');
+    expect(categorySource).toMatch(/const read = \[staffAuth, requirePermission\('category\.view'\)\]/);
+    expect(categorySource).toMatch(/const write = \(permission\) => \[staffAuth, requirePermission\(permission\), csrf\.session\]/);
   });
 
   it('POST /api/admin/auth/login succeeds with valid credentials', async () => {
@@ -793,6 +797,17 @@ describe('Protected Admin Product API', () => {
 
 describe('Protected Admin Category API', () => {
   let cookie;
+  let categoryFixture;
+  let sharedImage;
+
+  const categoryImage = (color = '#123456', width = 128, height = 128) => require('sharp')({
+    create: { width, height, channels: 3, background: color },
+  }).png().toBuffer();
+
+  const uploadCategory = (name, binary) => req('/api/categories/admin/create-with-logo', {
+    method: 'POST', cookie, binary,
+    headers: { 'Content-Type': 'application/octet-stream', 'X-Category-Name': encodeURIComponent(name) },
+  });
 
   beforeAll(async () => {
     cookie = await loginAsAdmin();
@@ -810,17 +825,187 @@ describe('Protected Admin Category API', () => {
   });
 
   it('POST /api/categories creates a new category', async () => {
+    const sharp = require('sharp');
+    const square = await sharp({ create: { width: 128, height: 128, channels: 3, background: '#223344' } }).png().toBuffer();
     const r = await req('/api/categories', {
       method: 'POST',
       cookie,
-      body: { name: 'Test Category', slug: 'test-cat' },
+      body: { name: ' Test   Category ', thumbImage: '000000000000000000000000' },
     });
-    expect(r.status).toBe(201);
-    expect(r.json.data.slug).toBe('test-cat');
+    expect(r.status).toBe(400);
+    expect(r.json.error.code).toBe('INVALID_ASSET');
+
+    const createdCategory = await req('/api/categories/admin/create-with-logo', {
+      method: 'POST', cookie, binary: square,
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Category-Name': encodeURIComponent('Test Category') },
+    });
+    expect(createdCategory.status).toBe(201);
+    expect(createdCategory.json.data.name).toBe('Test Category');
+    expect(createdCategory.json.data.slug).toBe('test-category');
+    expect(createdCategory.json.data.thumbImage).toBeTruthy();
+    categoryFixture = createdCategory.json.data;
+    sharedImage = String(categoryFixture.thumbImage);
+  });
+
+  it('searches literally with bounded pagination and returns a safe edit record', async () => {
+    const list = await req('/api/categories/admin/list', { cookie, query: { q: '[', page: '1', limit: '1' } });
+    expect(list.status).toBe(200);
+    expect(list.json.data).toEqual([]);
+    expect(list.json.pagination).toMatchObject({ total: 0, page: 1, limit: 1, pages: 0 });
+
+    const edit = await req(`/api/categories/admin/${categoryFixture._id}`, { cookie });
+    expect(edit.status).toBe(200);
+    expect(edit.json.data.slug).toBe('test-category');
+    expect(edit.json.data.__v).toBe(0);
+    expect(edit.json.data.stats).toBeUndefined();
+    expect(edit.json.data.sourceRef).toBeUndefined();
+  });
+
+  it('rejects normalized duplicate names and unsupported create fields safely', async () => {
+    const duplicate = await req('/api/categories', {
+      method: 'POST', cookie,
+      body: { name: '  test   CATEGORY ', thumbImage: sharedImage },
+    });
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.json.error.code).toBe('CATEGORY_NAME_CONFLICT');
+
+    const unsupported = await req('/api/categories', {
+      method: 'POST', cookie,
+      body: { name: 'Unsupported Slug', slug: 'caller-controlled', thumbImage: sharedImage },
+    });
+    expect(unsupported.status).toBe(400);
+  });
+
+  it('prevents concurrent case-insensitive category name and slug duplicates', async () => {
+    const create = (name) => req('/api/categories', {
+      method: 'POST', cookie,
+      body: { name, thumbImage: sharedImage },
+    });
+    const responses = await Promise.all([
+      create('Concurrent Category Fixture'),
+      create(' concurrent   category fixture '),
+    ]);
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+    expect(responses.find(({ status }) => status === 409).json.error.code).toBe('CATEGORY_NAME_CONFLICT');
+    const duplicates = await mongoose.model('Category').find({ name: 'Concurrent Category Fixture' })
+      .collation({ locale: 'en', strength: 2 }).lean();
+    expect(duplicates).toHaveLength(1);
+  });
+
+  it('edits a category without changing its slug and keeps home visibility independent', async () => {
+    const updated = await req(`/api/categories/${categoryFixture._id}`, {
+      method: 'PUT', cookie,
+      body: { name: 'Renamed Test Category', showOnHome: false, version: 0 },
+    });
+    expect(updated.status).toBe(200);
+    expect(updated.json.data.name).toBe('Renamed Test Category');
+    expect(updated.json.data.slug).toBe('test-category');
+    expect(updated.json.data.status).toBe('active');
+    expect(updated.json.data.showOnHome).toBe(false);
+
+    expect((await req('/api/categories')).json.data.some(({ slug }) => slug === 'test-category')).toBe(true);
+    expect((await req('/api/homepage')).json.data.categories.some(({ slug }) => slug === 'test-category')).toBe(false);
+    expect((await req(`/api/categories/${updated.json.data.slug}`)).status).toBe(200);
+    expect((await req(`/api/categories/${categoryFixture._id}`, { method: 'PUT', cookie, body: { name: 'Stale Name', version: 0 } })).status).toBe(409);
+  });
+
+  it('validates file contents and square ratio before creating any asset', async () => {
+    const assets = mongoose.model('Asset');
+    const before = await assets.countDocuments({ assetType: 'category_image' });
+    const corrupt = await uploadCategory('Corrupt Image Fixture', Buffer.from('not an image'));
+    expect(corrupt.status).toBe(415);
+    expect(corrupt.json.error.code).toBe('UNSUPPORTED_MEDIA');
+    const wide = await uploadCategory('Wide Image Fixture', await categoryImage('#123456', 180, 120));
+    expect(wide.status).toBe(400);
+    expect(wide.json.error.code).toBe('INVALID_IMAGE_RATIO');
+    expect(await assets.countDocuments({ assetType: 'category_image' })).toBe(before);
+  });
+
+  it('reuses shared images and replacement preserves the other category reference', async () => {
+    const shared = await uploadCategory('Shared Image Fixture', await categoryImage('#223344'));
+    expect(shared.status).toBe(201);
+    expect(String(shared.json.data.thumbImage)).toBe(sharedImage);
+    const first = await mongoose.model('Category').findOne({ slug: 'test-category' });
+    const second = await mongoose.model('Category').findOne({ slug: 'shared-image-fixture' });
+    const assetModel = mongoose.model('Asset');
+    expect((await assetModel.findById(sharedImage)).usage.filter(({ model, docId, field }) => model === 'Category' && field === 'thumbImage' && [String(first._id), String(second._id)].includes(String(docId)))).toHaveLength(2);
+
+    const replacement = await req(`/api/categories/${first._id}/edit-with-logo`, {
+      method: 'PUT', cookie, binary: await categoryImage('#abcdef'),
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Category-Name': encodeURIComponent('Renamed Test Category'), 'X-Category-Version': String(first.__v) },
+    });
+    expect(replacement.status).toBe(200);
+    expect(String(replacement.json.data.thumbImage)).not.toBe(sharedImage);
+    const retained = await assetModel.findById(sharedImage).lean();
+    expect(retained).toBeTruthy();
+    expect(retained.usage.some(({ docId }) => String(docId) === String(second._id))).toBe(true);
+  });
+
+  it('rolls back category image metadata and removes staged GridFS files if audit persistence fails', async () => {
+    const Asset = mongoose.model('Asset');
+    const Category = mongoose.model('Category');
+    const AuditLog = mongoose.model('AuditLog');
+    const assetService = await import('../src/services/asset.service.js');
+    const buffer = await categoryImage('#654321');
+    const checksum = assetService.computeChecksum(buffer);
+    const beforeCategories = await Category.countDocuments({});
+    const create = vi.spyOn(AuditLog, 'create').mockRejectedValueOnce(new Error('synthetic audit persistence failure'));
+    const response = await uploadCategory('Audit Rollback Fixture', buffer);
+    create.mockRestore();
+    expect(response.status).toBe(503);
+    expect(await Category.countDocuments({})).toBe(beforeCategories);
+    expect(await Asset.countDocuments({ checksum, assetType: 'category_image' })).toBe(0);
+    const files = await mongoose.connection.db.collection('media.files').countDocuments({ 'metadata.checksum': checksum });
+    expect(files).toBe(0);
+  });
+
+  it('blocks archive when draft or inactive non-archived products still reference a category', async () => {
+    const products = mongoose.model('Product');
+    const category = await mongoose.model('Category').findOne({ slug: 'rings' });
+    await products.updateOne({ category: category._id }, { $set: { isActive: false, status: 'draft' } });
+    const response = await req(`/api/categories/${category._id}`, { method: 'DELETE', cookie });
+    expect(response.status).toBe(409);
+    expect(response.json.error.code).toBe('CATEGORY_IN_USE');
+    expect(response.json.error.message).toContain('30 non-archived product(s)');
+    expect((await mongoose.model('Category').findById(category._id)).archivedAt).toBeFalsy();
+  });
+
+  it('serializes concurrent category archive and product assignment', async () => {
+    const category = await mongoose.model('Category').create({ name: 'Relationship Race Fixture', slug: 'relationship-race-fixture' });
+    const [archive, assignment] = await Promise.all([
+      req(`/api/categories/${category._id}`, { method: 'DELETE', cookie }),
+      req('/api/products', {
+        method: 'POST', cookie,
+        body: { sku: 'RACE-CAT-01', name: 'Category Race Product', category: String(category._id) },
+      }),
+    ]);
+    const persistedCategory = await mongoose.model('Category').findById(category._id);
+    const persistedProduct = await mongoose.model('Product').findOne({ sku: 'RACE-CAT-01' });
+    if (archive.status === 200) {
+      expect(assignment.status).toBe(400);
+      expect(persistedCategory.archivedAt).toBeTruthy();
+      expect(persistedProduct).toBeFalsy();
+    } else {
+      expect(archive.status).toBe(409);
+      expect(assignment.status).toBe(201);
+      expect(persistedCategory.archivedAt).toBeFalsy();
+      expect(String(persistedProduct.category)).toBe(String(category._id));
+    }
+  });
+
+  it('rejects assigning products to inactive categories', async () => {
+    const category = await mongoose.model('Category').create({ name: 'Inactive Assignment Fixture', slug: 'inactive-assignment-fixture', status: 'inactive' });
+    const response = await req('/api/products', {
+      method: 'POST', cookie,
+      body: { sku: 'INACTIVE-CAT-01', name: 'Inactive Category Product', category: String(category._id) },
+    });
+    expect(response.status).toBe(400);
+    expect(response.json.error.code).toBe('INVALID_CATEGORY');
+    expect(await mongoose.model('Product').exists({ sku: 'INACTIVE-CAT-01' })).toBeFalsy();
   });
 
   it('DELETE /api/categories/:id archives a category', async () => {
-    const c = await mongoose.model('Category').findOne({ slug: 'test-cat' });
+    const c = await mongoose.model('Category').findOne({ slug: 'shared-image-fixture' });
     const r = await req(`/api/categories/${c._id}`, { method: 'DELETE', cookie });
     expect(r.status).toBe(200);
     expect(r.json.data.archived).toBe(true);

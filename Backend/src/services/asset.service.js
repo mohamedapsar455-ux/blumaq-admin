@@ -24,9 +24,88 @@ async function uploadToGridFS(bucket, buffer, filename, metadata) {
   return new Promise((resolve, reject) => {
     const stream = bucket.openUploadStream(filename, { metadata });
     stream.on('finish', () => resolve(stream.id));
-    stream.on('error', reject);
+    stream.on('error', async (error) => {
+      await deleteFromGridFS(bucket, stream.id);
+      reject(error);
+    });
     stream.end(buffer);
   });
+}
+
+async function prepareCategoryImage(buffer, { maxBytes = 5 * 1024 * 1024 } = {}) {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0 || buffer.length > maxBytes) {
+    throw new AppError('Category image must be between 1 byte and 5 MB', 413, 'IMAGE_SIZE');
+  }
+
+  const { fileTypeFromBuffer } = await import('file-type');
+  const detected = await fileTypeFromBuffer(buffer);
+  const mimeTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  const mimeType = mimeTypes[detected?.ext];
+  if (!mimeType) throw new AppError('Use a JPEG, PNG, or WebP image', 415, 'UNSUPPORTED_MEDIA');
+
+  const options = { limitInputPixels: 40_000_000, failOn: 'error' };
+  let metadata;
+  try {
+    const image = sharp(buffer, options);
+    metadata = await image.metadata();
+    if (!metadata.width || !metadata.height || metadata.width * metadata.height > 40_000_000 || metadata.pages > 1) {
+      throw new AppError('Category image dimensions exceed the supported limit', 400, 'INVALID_IMAGE');
+    }
+    if (metadata.width !== metadata.height) {
+      throw new AppError('Category image must be square (1:1)', 400, 'INVALID_IMAGE_RATIO');
+    }
+    // Force a full decode so truncated/corrupt payloads do not pass a header-only check.
+    await image.rotate().toBuffer();
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError('The uploaded image is corrupt or unsupported', 400, 'INVALID_IMAGE');
+  }
+
+  const checksum = computeChecksum(buffer);
+  const existing = await Asset.findOne({
+    checksum, assetType: 'category_image', status: 'active', visibility: 'public',
+  });
+  if (existing) return { asset: existing, created: false, fileIds: [] };
+
+  const bucket = getBucket();
+  const assetId = new mongoose.Types.ObjectId();
+  const fileIds = [];
+  try {
+    const generated = await generateVariants(buffer, checksum, bucket, assetId);
+    fileIds.push(...generated.variants.map(({ fileId }) => fileId));
+    const sanitizedName = (detected.ext === 'jpg' ? 'category.jpg' : `category.${detected.ext}`);
+    return {
+      asset: {
+        _id: assetId,
+        fileId: generated.variants.find(({ name }) => name === 'original').fileId,
+        filename: sanitizedName,
+        originalFilename: sanitizedName,
+        mimeType,
+        size: buffer.length,
+        width: metadata.width,
+        height: metadata.height,
+        assetType: 'category_image',
+        variants: generated.variants,
+        alt: '',
+        checksum,
+        visibility: 'public',
+        status: 'active',
+        uploadedBy: 'staff',
+        usage: [],
+      },
+      created: true,
+      fileIds,
+    };
+  } catch (error) {
+    for (const fileId of fileIds) await deleteFromGridFS(bucket, fileId);
+    throw error;
+  }
+}
+
+async function discardPreparedCategoryImage(prepared) {
+  if (!prepared?.created || !prepared.fileIds?.length) return;
+  const bucket = getBucket();
+  for (const fileId of prepared.fileIds) await deleteFromGridFS(bucket, fileId);
 }
 
 async function deleteFromGridFS(bucket, fileId) {
@@ -39,48 +118,36 @@ async function deleteFromGridFS(bucket, fileId) {
 
 async function generateVariants(buffer, checksum, bucket, assetId) {
   const variants = [];
+  const createdFileIds = [];
   const meta = await sharp(buffer).metadata();
-
-  for (const [name, maxWidth] of Object.entries(VARIANT_WIDTHS)) {
-    if (meta.width && meta.width > maxWidth) {
-      const resized = await sharp(buffer)
-        .resize(maxWidth, null, { withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toBuffer();
-      const vMeta = await sharp(resized).metadata();
-      const fileId = await uploadToGridFS(bucket, resized, `${name}-${checksum.slice(0, 8)}.webp`, {
-        assetId,
-        checksum,
-        contentType: 'image/webp',
-        variant: name,
-      });
-      variants.push({
-        name,
-        fileId,
-        width: vMeta.width,
-        height: vMeta.height,
-        size: resized.length,
-        format: 'webp',
-      });
+  try {
+    for (const [name, maxWidth] of Object.entries(VARIANT_WIDTHS)) {
+      if (meta.width && meta.width > maxWidth) {
+        const resized = await sharp(buffer)
+          .resize(maxWidth, null, { withoutEnlargement: true })
+          .webp({ quality: 82 })
+          .toBuffer();
+        const vMeta = await sharp(resized).metadata();
+        const fileId = await uploadToGridFS(bucket, resized, `${name}-${checksum.slice(0, 8)}.webp`, {
+          assetId,
+          checksum,
+          contentType: 'image/webp',
+          variant: name,
+        });
+        createdFileIds.push(fileId);
+        variants.push({ name, fileId, width: vMeta.width, height: vMeta.height, size: resized.length, format: 'webp' });
+      }
     }
+    const originalFileId = await uploadToGridFS(bucket, buffer, `original-${checksum.slice(0, 8)}.webp`, {
+      assetId, checksum, contentType: `image/${meta.format || 'webp'}`, variant: 'original',
+    });
+    createdFileIds.push(originalFileId);
+    variants.push({ name: 'original', fileId: originalFileId, width: meta.width, height: meta.height, size: buffer.length, format: meta.format || 'unknown' });
+    return { variants, width: meta.width, height: meta.height };
+  } catch (error) {
+    for (const fileId of createdFileIds) await deleteFromGridFS(bucket, fileId);
+    throw error;
   }
-
-  const originalFileId = await uploadToGridFS(bucket, buffer, `original-${checksum.slice(0, 8)}.webp`, {
-    assetId,
-    checksum,
-    contentType: `image/${meta.format || 'webp'}`,
-    variant: 'original',
-  });
-  variants.push({
-    name: 'original',
-    fileId: originalFileId,
-    width: meta.width,
-    height: meta.height,
-    size: buffer.length,
-    format: meta.format || 'unknown',
-  });
-
-  return { variants, width: meta.width, height: meta.height };
 }
 
 async function uploadAsset({ buffer, originalFilename, mimeType, assetType, alt, visibility, uploadedBy }) {
@@ -217,6 +284,8 @@ async function unlinkUsage(assetId, model, docId, field) {
 module.exports = {
   getBucket,
   uploadAsset,
+  prepareCategoryImage,
+  discardPreparedCategoryImage,
   getAssetStream,
   getAssetRangeStream,
   deleteAsset,

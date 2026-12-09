@@ -14,7 +14,7 @@ const mockProducts = [
 
 const mockCategories = [
   { _id: '1', name: 'Rings', slug: 'rings', productCount: 30, minPricePaise: 2500000 },
-  { _id: '2', name: 'Earrings', slug: 'earrings', productCount: 32, minPricePaise: 1800000 },
+  { _id: '2', name: 'Earrings', slug: 'earrings', showOnHome: false, productCount: 32, minPricePaise: 1800000 },
   { _id: '3', name: 'Jhumkas', slug: 'jhumkas', productCount: 10, minPricePaise: 5000000 },
 ];
 const emptyFilters = { cat: [], price: [], metal: [], tag: [] };
@@ -81,6 +81,18 @@ describe('FilterSidebar', () => {
     expect(screen.getByText('Rings')).toBeInTheDocument();
     expect(screen.getByText('(30)')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Under ₹25,000\s*\(4\)/ })).toBeInTheDocument();
+  });
+
+  it('keeps categories hidden from the homepage available in shop filters', () => {
+    render(
+      <FilterSidebar
+        categories={mockCategories}
+        filters={emptyFilters}
+        facets={mockFacets}
+        onFilterChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole('checkbox', { name: /Earrings/ })).toBeInTheDocument();
   });
 
   it('calls onFilterChange when checkbox is toggled', () => {

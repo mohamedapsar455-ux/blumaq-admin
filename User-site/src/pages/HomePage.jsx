@@ -14,9 +14,11 @@ import UspCounters from '@/components/home/UspCounters';
 import FourCs from '@/components/home/FourCs';
 import ReelsStrip from '@/components/home/ReelsStrip';
 import StoreBlock from '@/components/home/StoreBlock';
+import { homepageCategories as filterHomepageCategories } from '@/utils/categoryVisibility';
 
 export default function HomePage() {
   const { categories, settings } = useSiteData();
+  const homepageCategories = filterHomepageCategories(categories);
   const { trending, gifts, loading } = useHomepageData();
   const section = (key) => settings?.sections?.find((item) => item.key === key);
   useGsapAnimations([loading, settings, categories]);
@@ -24,8 +26,8 @@ export default function HomePage() {
   return (
     <main>
       <HeroSlider banners={settings?.banners} />
-      <StoriesStrip categories={categories} bridalImage={section('stories')?.media?.bridal} />
-      <BentoGrid categories={categories.filter((category) => category.showOnHome !== false)} items={section('bento')?.items} />
+      <StoriesStrip categories={homepageCategories} bridalImage={section('stories')?.media?.bridal} />
+      <BentoGrid categories={homepageCategories} items={section('bento')?.items} />
       <ProductRail
         id="trend"
         kick="Trending now"
@@ -48,7 +50,7 @@ export default function HomePage() {
         products={gifts}
         loading={loading}
       />
-      <RecommendedFeed categories={categories} />
+      <RecommendedFeed categories={homepageCategories} />
       <UspCounters />
       <FourCs cards={section('know_4cs')?.items} />
       <ReelsStrip videos={section('reels')?.videos} />

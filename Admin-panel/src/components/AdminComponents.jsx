@@ -14,8 +14,8 @@ export function StatsCard({ label, value, icon: Icon, color, compact = false, un
   </div>;
 }
 
-export function FormCard({ title, icon: Icon, children, actions }) {
-  return <section className="form-card">
+export function FormCard({ title, icon: Icon, children, actions, className = '' }) {
+  return <section className={['form-card', className].filter(Boolean).join(' ')}>
     {title && <h2>{Icon && <Icon aria-hidden="true" />}{title}</h2>}
     <div className="form-card-body">{children}</div>
     {actions && <div className="form-card-actions">{actions}</div>}

@@ -244,7 +244,11 @@ function createRouter(env) {
     try {
       const data = req.validated.body;
       const product = await withAuditedMutation(req, { action: 'product.create', entity: 'product' }, async (session) => {
-        const category = await Category.findById(data.category).session(session);
+        const category = await Category.findOneAndUpdate(
+          { _id: data.category, status: 'active', archivedAt: null },
+          { $inc: { relationshipVersion: 1 } },
+          { returnDocument: 'after', session },
+        );
         if (!category) return null;
         const [createdProduct] = await Product.create([{
           sku: data.sku.toUpperCase(),
@@ -260,7 +264,7 @@ function createRouter(env) {
         }], { session });
         return createdProduct;
       });
-      if (!product) return fail(res, 'Category not found', 400, 'INVALID_CATEGORY');
+      if (!product) return fail(res, 'Category is missing, inactive, or archived', 400, 'INVALID_CATEGORY');
       return created(res, product);
     } catch (err) { next(err); }
   });
@@ -271,9 +275,20 @@ function createRouter(env) {
       if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         return fail(res, 'Invalid product ID', 400, 'INVALID_ID');
       }
-      const product = await withAuditedMutation(req, { action: 'product.update', entity: 'product' }, (session) => Product.findByIdAndUpdate(
-        req.params.id, { $set: req.body }, { returnDocument: 'after', runValidators: true, session },
-      ));
+      const product = await withAuditedMutation(req, { action: 'product.update', entity: 'product' }, async (session) => {
+        if (Object.hasOwn(req.body, 'category')) {
+          if (!mongoose.Types.ObjectId.isValid(req.body.category)) return null;
+          const category = await Category.findOneAndUpdate(
+            { _id: req.body.category, status: 'active', archivedAt: null },
+            { $inc: { relationshipVersion: 1 } },
+            { returnDocument: 'after', session },
+          );
+          if (!category) return null;
+        }
+        return Product.findByIdAndUpdate(
+          req.params.id, { $set: req.body }, { returnDocument: 'after', runValidators: true, session },
+        );
+      });
       if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
       return success(res, product);
     } catch (err) { next(err); }

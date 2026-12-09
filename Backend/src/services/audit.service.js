@@ -22,7 +22,7 @@ async function writeAuditEvent(event, session) {
   else await AuditLog.create(record);
 }
 
-async function withAuditedMutation(req, { action, entity }, operation) {
+async function withAuditedMutation(req, { action, entity, diff = {} }, operation) {
   const session = await mongoose.startSession();
   let result;
   try {
@@ -30,7 +30,7 @@ async function withAuditedMutation(req, { action, entity }, operation) {
       result = await operation(session);
       if (result) {
         try {
-          await writeAuditEvent({ req, action, entity, entityId: result._id, diff: { outcome: 'success' } }, session);
+          await writeAuditEvent({ req, action, entity, entityId: result._id, diff: { ...diff, outcome: 'success' } }, session);
         } catch (_error) {
           throw new AppError('Audit record could not be saved; the change was rolled back', 503, 'AUDIT_UNAVAILABLE');
         }

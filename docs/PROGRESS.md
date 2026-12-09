@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-09 (Phase 4.4 local acceptance)_
+_Last updated: 2026-12-09 (Phase 4.5 local implementation and functional acceptance approved; checkpoint authorized)_
 
 ## Current phase
 
-**Phase 4.3 — Staff authentication and role-based permissions accepted locally (2026-12-09). Phase 4.4 — Dashboard and Analytics accepted locally for implementation and functional use (2026-12-09).** Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
+**Phase 4.3 — Staff authentication and role-based permissions accepted locally (2026-12-09). Phase 4.4 — Dashboard and Analytics accepted locally for implementation and functional use (2026-12-09). Phase 4.5 — Category Management and homepage visibility synchronization accepted locally for implementation and functional use (2026-12-09), with documented visual limitations.** Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
 
 ## Phases (revised 7-phase plan)
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-09 (Phase 4.4 local acceptance)_
 | 1 Project Audit | ✅ Complete (approved) |
 | 2 Backend Foundation | ✅ Complete (2A–2G, approved) |
 | 3 Customer UI Conversion | ✅ Implementation complete (3A–3G), acceptance pending |
-| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3 and Phase 4.4 local acceptance passed; later Phase 4 work pending |
+| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3 and Phase 4.4 local acceptance passed; Phase 4.5 locally accepted for implementation and functional use |
 | 5 Promotions, Content, Customers, Shopping and Orders | ⏳ Pending (blocked on screenshots) |
 | 6 Employees, Enquiries, Business Setup, Integrations and Settings | ⏳ Pending |
 | 7 Legacy Migration, Full Testing and Deployment | ⏳ Pending |
@@ -1146,3 +1146,21 @@ Approved definitions: Total Sale always unavailable (`financial_rules_deferred`)
 Final local verification: backend 123/123, Admin Playwright 19/19, User-site 93/93 (235 total); Admin ESLint zero errors/warnings and Admin production build passed; User-site production build passed with the existing chunk-size advisory. Responsive screenshots at 1875×841, 390×844, and 768×1024 are local ignored artifacts. The previous Phase 4.3 GridFS setup timeout remains documented; its unchanged backend suite passed independently on rerun. See [Phase 4.4 implementation report](PHASE_4_4_IMPLEMENTATION_REPORT.md) and [test report](PHASE_4_4_TEST_REPORT.md).
 
 Phase 4.4 local functional acceptance passed. The project is not production-ready; all nine production security requirements remain outstanding. Phase 4.5 has not started and awaits further approval. The reference PDF could not be independently rendered during planning, so no fresh pixel-perfect equivalence is claimed.
+
+## 2026-12-09 Phase 4.5 Category Management planning only
+
+Reviewed the category model, admin/public category routes, product-category references, asset metadata and GridFS upload helper, Admin route and shared components, User-site category field consumption, permission matrix, acceptance checklist, and the visually rendered Category Setup reference (PDF pp. 3–5). Drafted [the Phase 4.5 implementation plan](PHASE_4_5_IMPLEMENTATION_PLAN.md) and recorded proposed API/permission contracts and A06 planning status. The reference shows a 1:1 Category Logo input and a Home Category Status switch; that switch corresponds to `showOnHome`, while the model's separate `status` controls public category visibility. User-site category cards use `thumbImage`, but the reference does not establish whether “logo” maps to that field or `logo`.
+
+Current APIs lack admin search/pagination, safe edit projections and strict update allow-lists; archive does not check product references. The plan recommends keeping slugs stable, enforcing strict updates and optimistic concurrency, preserving all product and asset references, and blocking archive while dependencies remain. It also identifies the missing Admin upload endpoint and non-transactional GridFS upload boundary. Image-slot/upload design, duplicate-name policy, archive dependency definition, inactive-status controls, pagination, order editing and restore behavior require explicit owner approval. No source files or tests changed, no live data or Atlas was accessed, and no implementation or commit was made. Phase 4.5 awaits approval; all production security limitations remain open.
+
+## 2026-12-09 Phase 4.5 Category Management implementation and verification
+
+Continued from the local `phase-4-admin` tree at checkpoint `aba21a6ecf7e58f4917b7b60f9739905dc4bb26a`. Preserved all existing uncommitted work. Implemented the Category Setup page and category APIs using the approved `thumbImage` mapping, immutable generated slugs, case-insensitive name uniqueness, bounded search/pagination, verified square image uploads via GridFS, independent home visibility, and protected soft archive. Product creation/reassignment and archive serialize through a transactional write to the destination Category relationship version. See [the updated plan](PHASE_4_5_IMPLEMENTATION_PLAN.md) and [implementation report](PHASE_4_5_IMPLEMENTATION_REPORT.md).
+
+Final isolated local verification before the homepage correction: Backend 133/133; Admin Playwright 24/24; User-site 93/93 (250 total). It exposed that StoriesStrip still received the full category list while BentoGrid alone respected `showOnHome`. The owner then approved the minimal User-site compatibility correction. `HomePage` now passes a local visible-category list to StoriesStrip, BentoGrid and RecommendedFeed category chips. Explicitly hidden categories remain in the shared list used by header navigation, shop filters, search and category routes; missing legacy visibility fields preserve their prior visible behavior. Four new synthetic regression checks cover visibility selection and this non-home isolation boundary.
+
+Final verification after the correction: Backend 133/133, Admin Playwright 24/24 and User-site 97/97, **254 total**. Admin ESLint and both production builds passed; User-site Vite reported a 568.05 kB largest-chunk advisory. Playwright still confirms all 40 Admin routes are unique. Category Setup desktop/tablet/mobile captures and a separate footer capture remain under ignored `coverage/admin-phase4-2/phase4-5-category-*.png`. The homepage correction changes props only; component markup/styles/animations are unchanged. Category Setup visual limitations remain the placeholder glyph, synthetic profile, typography and small spacing differences; no pixel-perfect claim is made. See [Phase 4.5 test report](PHASE_4_5_TEST_REPORT.md).
+
+Category Setup desktop/tablet/mobile captures and a separate footer capture are under ignored `coverage/admin-phase4-2/phase4-5-category-*.png`. Desktop was compared with the existing reference raster for PDF page 3. Layout matches the documented structure closely; minor placeholder glyph, profile, typography and spacing differences remain. No pixel-perfect claim is made.
+
+All backend tests used the generated loopback MongoDB memory replica set and synthetic fixtures. Browser APIs were intercepted; the User-site category regression fixtures were synthetic. The owner approved Phase 4.5 local implementation and functional acceptance on 2026-12-09, including visual acceptance with documented limitations. Zero Atlas operations, live business-data access or credential changes occurred. `.env`, `MONGODB_URI` and the Atlas password were not read or changed. The local Git checkpoint is not pushed or merged. The project remains not production-ready; all nine production security requirements remain open. Phase 4.6 has not started.

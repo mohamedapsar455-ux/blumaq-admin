@@ -39,6 +39,13 @@ function errorHandler(err, req, res, _next) {
     });
   }
 
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'The uploaded file exceeds the 5 MB limit' },
+    });
+  }
+
   const isProduction = process.env.NODE_ENV === 'production';
   logger.error({ err, req: { method: req.method, url: req.originalUrl } }, 'Unhandled error');
 

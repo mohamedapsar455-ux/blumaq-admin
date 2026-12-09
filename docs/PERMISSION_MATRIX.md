@@ -23,6 +23,11 @@
 - A denied permission is audited before the request ends. If the audit store is unavailable, the request fails closed with 503 and the protected handler does not run.
 - Category/product data changes and their success audit event share one MongoDB transaction. If audit persistence fails, the data change rolls back. Logout and replay revocation remain effective even if their audit event cannot be stored; auth cookies are cleared and the API returns 503.
 - Final review (2026-12-09) reconfirmed live staff status, role status and permissions, session revocation, and token-version checks; backend denial tests assert no protected catalogue mutation. Client route/sidebar checks are convenience only and cannot grant API access.
+
+## Phase 4.5 customer visibility boundary
+
+- `showOnHome` is a public category display property, not a staff permission or global status. The customer homepage applies it locally to StoriesStrip, BentoGrid and RecommendedFeed category chips; header navigation, shop filters, search and category routes continue to consume the full public category list. Admin mutations remain guarded by the category permissions and session-bound CSRF rules above.
+- The homepage filter and complete non-home category list are covered by synthetic User-site regression tests. No permission behavior changes.
 - Phase 4.3 was accepted for local implementation and functional scope on 2026-12-09. This does not imply production readiness: production must complete the credential, key, shared limiter, trusted proxy, same-site HTTPS/CORS, transactional database, durable audit/monitoring, and secured staging requirements in the acceptance report.
 
 ## Phase 4.4 dashboard permission — accepted locally
@@ -30,6 +35,15 @@
 - The existing `dashboard.view` permission is the only permission for `GET /api/admin/dashboard/analytics`.
 - The route applies the active staff/session checks and live role permissions from Phase 4.3; SuperAdmin behavior remains unchanged. It is read-only and returns aggregate-only data.
 - The endpoint is implemented in `Backend/src/routes/dashboard.js`. Permission enforcement passed within the tested scope; see [the Phase 4.4 plan](PHASE_4_4_IMPLEMENTATION_PLAN.md) and [test report](PHASE_4_4_TEST_REPORT.md).
+
+## Phase 4.5 category management — implemented locally
+
+- `category.view` protects the bounded list and safe edit projection. `category.create`, `category.update`, and `category.delete` guard creation, rename/home visibility/image replacement, and soft archive. No new permissions were added.
+- All mutations require current staff/session validation and session-bound CSRF. Backend authorization remains authoritative; the Admin page hides create, edit, toggle and archive controls without the corresponding permission.
+- The “Home Category Status” switch changes only `showOnHome`; it does not change global `status` or public category navigation/filtering.
+- Category mutations and audit events share a transaction. A failed audit write rolls back the database mutation. Staged GridFS files are removed after failed image attachment; shared assets remain referenced by other categories.
+- Product creation and reassignment update the destination category relationship version inside their product transaction. Archive checks references and updates that same category record in its transaction; the isolated concurrent test verifies only one valid outcome.
+- See the [Phase 4.5 implementation report](PHASE_4_5_IMPLEMENTATION_REPORT.md) and [test report](PHASE_4_5_TEST_REPORT.md). Local functional acceptance was approved on 2026-12-09. Admin mutations retain existing category permission, session-bound CSRF and transactional audit requirements. Existing production security requirements remain outstanding.
 
 ## Module → permissions
 
