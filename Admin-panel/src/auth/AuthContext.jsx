@@ -23,6 +23,11 @@ export function AuthProvider({ children }) {
       setUser(restored || profile);
       return restored || profile;
     },
+    async refreshProfile() {
+      const profile = await api.auth.me();
+      setUser(profile);
+      return profile;
+    },
     async logout() {
       try { await api.auth.logout(); } finally { api.auth.clearCsrf(); setUser(null); }
     },
@@ -36,6 +41,7 @@ export function ProtectedRoute({ permission, children }) {
   const location = useLocation();
   if (auth.loading) return <main className="auth-loading" aria-label="Checking Admin session"><span /></main>;
   if (!auth.user) return <Navigate to="/admin/auth/login" replace state={{ from: location.pathname }} />;
+  if (auth.user.mustChangePassword && location.pathname !== '/admin/change-password') return <Navigate to="/admin/change-password" replace state={{ from: location.pathname }} />;
   if (permission && !auth.hasPermission(permission)) return <main className="forbidden-page" role="alert"><h1>Access denied</h1><p>Your staff role does not allow this page.</p></main>;
   return children;
 }

@@ -9,6 +9,7 @@ import SearchPage from '@/pages/SearchPage';
 import CartPage from '@/pages/CartPage';
 import ContactPage from '@/pages/ContactPage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import AccountPage from '@/pages/AccountPage';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/search.html" element={<SearchPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/contact.html" element={<ContactPage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route path="/index.html" element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

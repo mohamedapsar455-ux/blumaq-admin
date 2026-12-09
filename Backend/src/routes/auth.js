@@ -11,13 +11,14 @@ const Session = require('../models/Session');
 const { validate } = require('../middleware/validate');
 const { requireStaff, effectivePermissions } = require('../middleware/auth');
 const { createCsrf } = require('../middleware/csrf');
-const { writeAuditEvent } = require('../services/audit.service');
+const { writeAuditEvent, withAuditedMutation } = require('../services/audit.service');
 const { success, fail } = require('../utils/response');
 
 function createRouter(env) {
   const router = express.Router();
   const csrf = createCsrf(env);
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const passwordChangeAuth = requireStaff(env.JWT_STAFF_SECRET, { allowMustChange: true });
   const accessCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api', maxAge: 10 * 60 * 1000 };
   const refreshCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api/admin/auth', maxAge: 7 * 24 * 60 * 60 * 1000 };
   const csrfContextCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api/admin', maxAge: 7 * 24 * 60 * 60 * 1000 };
@@ -46,7 +47,7 @@ function createRouter(env) {
   const loginSchema = z.object({ body: z.object({ email: z.string().email().max(200), password: z.string().min(1).max(200) }), query: z.object({}).optional(), params: z.object({}) });
 
   router.get('/csrf', (req, res) => success(res, { csrfToken: csrf.bootstrap(req, res) }));
-  router.get('/csrf/session', staffAuth, (req, res) => success(res, { csrfToken: csrf.bootstrap(req, res, req.authSession._id) }));
+  router.get('/csrf/session', passwordChangeAuth, (req, res) => success(res, { csrfToken: csrf.bootstrap(req, res, req.authSession._id) }));
   router.get('/csrf/refresh', resolveRefresh, (req, res) => success(res, { csrfToken: csrf.bootstrap(req, res, req.authSession._id) }));
 
   router.post('/login', loginLimit, csrf.preAuth, validate(loginSchema), accountLoginLimit, async (req, res, next) => {
@@ -189,9 +190,36 @@ function createRouter(env) {
     } catch (err) { next(err); }
   });
 
-  router.get('/me', staffAuth, async (req, res) => success(res, {
+  router.post('/change-password', passwordChangeAuth, csrf.session, async (req, res, next) => {
+    try {
+      const input = z.object({
+        currentPassword: z.string().min(1).max(200),
+        newPassword: z.string().min(12).max(72).refine((value) => Buffer.byteLength(value, 'utf8') <= 72),
+      }).strict().parse(req.body);
+      const staff = await Staff.findById(req.staff.sub).select('+passwordHash __v mustChangePassword');
+      if (!staff || !await bcrypt.compare(input.currentPassword, staff.passwordHash)) return fail(res, 'Current password is incorrect', 400, 'INVALID_CURRENT_PASSWORD');
+      const passwordHash = await bcrypt.hash(input.newPassword, 12);
+      const updated = await withAuditedMutation(req, { action: 'staff.password.change', entity: 'staff', diff: { passwordChanged: true, forcedChangeCompleted: Boolean(staff.mustChangePassword), otherSessionsRevoked: true } }, async (session) => {
+        const result = await Staff.findOneAndUpdate(
+          { _id: staff._id, __v: staff.__v },
+          { $set: { passwordHash, mustChangePassword: false, passwordChangedAt: new Date() }, $inc: { __v: 1 } },
+          { returnDocument: 'after', session },
+        );
+        if (result) await Session.updateMany({ _id: { $ne: req.authSession._id }, subjectType: 'staff', subject: staff._id, revokedAt: null }, { $set: { revokedAt: new Date() } }, { session });
+        return result;
+      });
+      if (!updated) return fail(res, 'Account changed; sign in again and retry', 409, 'VERSION_CONFLICT');
+      return success(res, { passwordChanged: true, mustChangePassword: false });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'New password must contain 12 to 72 characters and be at most 72 UTF-8 bytes', 400, 'VALIDATION_ERROR');
+      next(error);
+    }
+  });
+
+  router.get('/me', passwordChangeAuth, async (req, res) => success(res, {
     id: req.staffRecord._id, name: req.staffRecord.name, email: req.staffRecord.email, phone: req.staffRecord.phone,
     image: req.staffRecord.image, isSuperAdmin: req.staff.isSuperAdmin,
+    mustChangePassword: Boolean(req.staffRecord.mustChangePassword),
     role: req.staffRole ? { name: req.staffRole.name } : null,
     permissions: req.staff.isSuperAdmin ? [] : effectivePermissions(req.staffRole),
   }));

@@ -2,10 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ContactPage from '../src/pages/ContactPage.jsx';
+import api from '../src/api/client';
 
 vi.mock('../src/api/client', () => ({
   default: {
     get: vi.fn(() => Promise.resolve({ data: { success: true, data: [] } })),
+    post: vi.fn(() => Promise.resolve({ data: { success: true, data: { id: 'test-enquiry' } } })),
   },
 }));
 
@@ -68,7 +70,20 @@ describe('ContactPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/Thank you, Test!/)).toBeInTheDocument();
     });
+    expect(api.post).toHaveBeenCalledWith('/enquiries/general', { name: 'Test User', phone: '9876543210', email: 'test@test.com', location: 'Madurai', message: '' });
     expect(screen.getByText(/We'll call you on/)).toBeInTheDocument();
+  });
+
+  it('does not report success when the enquiry API fails', async () => {
+    api.post.mockRejectedValueOnce({ response: { data: { error: { message: 'Enquiry service unavailable' } } } });
+    render(<MemoryRouter><ContactPage /></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText('Full name *'), { target: { value: 'Test User' } });
+    fireEvent.change(screen.getByLabelText('Mobile number *'), { target: { value: '9876543210' } });
+    fireEvent.change(screen.getByLabelText('Email *'), { target: { value: 'test@test.com' } });
+    fireEvent.change(screen.getByLabelText('Location *'), { target: { value: 'Madurai' } });
+    fireEvent.click(screen.getByText('Submit enquiry'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enquiry service unavailable');
+    expect(screen.queryByText(/Thank you, Test!/)).not.toBeInTheDocument();
   });
 
   it('renders USP section', () => {

@@ -4,6 +4,12 @@ import { storage } from '@/utils/storage';
 const useCartStore = create((set, get) => ({
   items: storage.get('cart', []),
 
+  replaceItems(items) {
+    const safe = Array.isArray(items) ? items : [];
+    storage.set('cart', safe);
+    set({ items: safe });
+  },
+
   addItem(code, options = {}) {
     const { pur = '18 KT', size = '', col = 'Yellow' } = options;
     const key = `${code}|${pur}|${size}|${col}`;

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
-import { storage } from '@/utils/storage';
 import { Counter } from '@/components/home/UspCounters';
+import api from '@/api/client';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -14,8 +14,10 @@ export default function ContactPage() {
   const [submittedMobile, setSubmittedMobile] = useState('');
   const [submittedMsg, setSubmittedMsg] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const fd = new FormData(e.target);
     const v = (n) => (fd.get(n) || '').trim();
@@ -30,15 +32,17 @@ export default function ContactPage() {
 
     const msg = `Hi Blumaq Diamonds,\nName: ${v('name')}\nMobile: ${v('mobile')}\nEmail: ${v('email')}\nLocation: ${v('loc')}${v('msg') ? '\nMessage: ' + v('msg') : ''}`;
 
-    const log = storage.get('enq', []);
-    log.push({ t: Date.now(), name: v('name'), mobile: v('mobile'), email: v('email'), loc: v('loc'), msg: v('msg') });
-    storage.set('enq', log);
-
     setSubmittedName(v('name').split(' ')[0]);
     setSubmittedMobile(v('mobile'));
     setSubmittedMsg(msg);
-    setSubmitted(true);
-    e.target.reset();
+    setSubmitting(true); setSubmitError('');
+    try {
+      await api.post('/enquiries/general', { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: v('msg') });
+      setSubmitted(true);
+      e.target.reset();
+    } catch (error) {
+      setSubmitError(error?.response?.data?.error?.message || 'We could not send your enquiry. Please try again.');
+    } finally { setSubmitting(false); }
   }
 
   return (
@@ -113,12 +117,13 @@ export default function ContactPage() {
             <form className="ccard" noValidate data-up onSubmit={handleSubmit}>
               <h3>Send an enquiry</h3>
               <p className="mute" style={{ marginBottom: 14 }}>Our diamond consultant will call you within 2 working hours.</p>
+              {submitError && <p className="er" role="alert">{submitError}</p>}
               <ContactField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
               <ContactField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
               <ContactField name="email" label="Email *" type="email" placeholder="you@email.com" error={errors.email} />
               <ContactField name="loc" label="Location *" type="text" placeholder="City / Area" error={errors.loc} />
               <ContactField name="msg" label="Message" type="textarea" placeholder="Tell us what you are looking for" />
-              <button className="btn gold bl" type="submit">Submit enquiry</button>
+              <button className="btn gold bl" type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Submit enquiry'}</button>
             </form>
           )}
         </div>

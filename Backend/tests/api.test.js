@@ -1129,3 +1129,60 @@ describe('Asset Serving API', () => {
     expect(r.status).toBe(404);
   });
 });
+
+describe('Customer account and persistence API', () => {
+  it('registers and logs in a customer, protects profile, and persists an address', async () => {
+    const email = `customer-${Date.now()}@test.local`;
+    const registered = await req('/api/customer/register', { method: 'POST', skipCsrf: true, body: { name: 'Test Customer', email, phone: `9${String(Date.now()).slice(-9)}`, password: 'SecurePass123!' } });
+    expect(registered.status).toBe(201);
+    const loggedIn = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email, password: 'SecurePass123!' } });
+    expect(loggedIn.status).toBe(200);
+    const cookie = loggedIn.cookies.filter((line) => line.startsWith('customer_token=')).map((line) => line.split(';', 1)[0]).join('; ');
+    expect((await req('/api/customer/me')).status).toBe(401);
+    expect((await req('/api/customer/me', { cookie })).json.data.email).toBe(email);
+    const address = await req('/api/customer/addresses', { method: 'POST', cookie, skipCsrf: true, body: { name: 'Test Customer', phone: '9876543210', line1: '1 Test Street', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' } });
+    expect(address.status).toBe(201);
+    expect((await req('/api/customer/me', { cookie })).json.data.addresses).toHaveLength(1);
+    await req('/api/customer/logout', { method: 'POST', cookie, skipCsrf: true });
+    expect((await req('/api/customer/me', { cookie })).status).toBe(401);
+  });
+
+  it('persists a guest cart and rejects unverified products', async () => {
+    const cart = await req('/api/customer/cart');
+    expect(cart.status).toBe(200);
+    expect(cart.json.data.items).toEqual([]);
+    const guestCookie = cart.cookies.find((line) => line.startsWith('cart_guest=')).split(';', 1)[0];
+    const saved = await req('/api/customer/cart', { method: 'PUT', cookie: guestCookie, skipCsrf: true, body: { items: [] } });
+    expect(saved.status).toBe(200);
+    expect((await req('/api/customer/cart', { cookie: guestCookie })).json.data.items).toEqual([]);
+    expect((await req('/api/customer/cart', { method: 'PUT', cookie: guestCookie, skipCsrf: true, body: { items: [{ product: new mongoose.Types.ObjectId().toString(), qty: 1 }] } })).status).toBe(400);
+  });
+});
+
+describe('Business and social settings API', () => {
+  it('allows audited versioned business settings updates and rejects stale versions', async () => {
+    const cookie = await loginAsAdmin();
+    const current = await req('/api/settings/admin/business', { cookie });
+    expect(current.status).toBe(200);
+    const version = current.json.data.__v;
+    const update = await req('/api/settings/admin/business', { method: 'PUT', cookie, body: { version, company: { name: 'Synthetic Settings Test', country: 'India' }, business: { paginationSize: 30 }, storeHours: 'Mon-Fri' } });
+    expect(update.status).toBe(200);
+    expect(update.json.data.company.name).toBe('Synthetic Settings Test');
+    expect(update.json.data.business.paginationSize).toBe(30);
+    const stale = await req('/api/settings/admin/business', { method: 'PUT', cookie, body: { version, company: { name: 'Stale Settings' } } });
+    expect(stale.status).toBe(409);
+  });
+
+  it('lists and safely updates supported HTTPS social profiles', async () => {
+    const cookie = await loginAsAdmin();
+    const list = await req('/api/settings/admin/social-links', { cookie });
+    expect(list.status).toBe(200);
+    const existing = list.json.data.find((item) => item.name === 'instagram');
+    const version = existing?.__v ?? 0;
+    const unsafe = await req('/api/settings/admin/social-links/instagram', { method: 'PUT', cookie, body: { link: 'javascript:alert(1)', version } });
+    expect(unsafe.status).toBe(400);
+    const saved = await req('/api/settings/admin/social-links/instagram', { method: 'PUT', cookie, body: { link: 'https://example.test/blumaq', status: 'active', version } });
+    expect(saved.status).toBe(200);
+    expect(saved.json.data.link).toBe('https://example.test/blumaq');
+  });
+});

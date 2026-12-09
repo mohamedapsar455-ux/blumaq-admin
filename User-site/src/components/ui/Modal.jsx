@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 import { formatPrice } from '@/utils/format';
 import { assetUrl } from '@/utils/assets';
@@ -195,65 +195,47 @@ function WishlistPanel() {
 
 /* ---------- Login ---------- */
 function LoginPanel() {
+  const navigate = useNavigate();
   const closeModal = useUiStore((s) => s.closeModal);
   const showToast = useUiStore((s) => s.showToast);
-  const [step, setStep] = useState(0);
-  const [mobile, setMobile] = useState('');
-  const [otp, setOtp] = useState('');
+  const syncWishlist = useWishlistStore((s) => s.syncRemote);
+  const [register, setRegister] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [values, setValues] = useState({ name: '', email: '', mobile: '', password: '' });
   const [error, setError] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (step === 0) {
-      if (!/^[6-9]\d{9}$/.test(mobile)) { setError('Enter a valid 10-digit mobile'); return; }
-      setError('');
-      setStep(1);
-      showToast(`OTP sent to +91 ${mobile}`);
-    } else {
-      if (otp.length !== 4) { setError('Enter the 4-digit OTP'); return; }
-      storage.set('user', { m: mobile });
+    setError(''); setBusy(true);
+    try {
+      if (register) await api.post('/customer/register', { name: values.name.trim(), email: values.email.trim(), phone: values.mobile || undefined, password: values.password });
+      const response = await api.post('/customer/login', { email: values.email.trim(), password: values.password });
+      storage.set('user', { id: response.data.data.id, name: response.data.data.name, email: response.data.data.email, m: response.data.data.phone || '' });
+      const local = useCartStore.getState().items;
+      const mapped = await Promise.all(local.map(async (item) => {
+        try { const product = (await api.get(`/products/${encodeURIComponent(item.c)}`)).data?.data; return product?._id ? { product: product._id, purity: item.pur, colour: item.col, size: item.size, qty: item.q } : null; } catch { return null; }
+      }));
+      await api.put('/customer/cart', { items: mapped.filter(Boolean) }).catch(() => {});
+      await api.post('/customer/cart/merge', {}).catch(() => {});
+      await syncWishlist();
       closeModal();
-      showToast('You are logged in');
-    }
+      navigate('/account');
+      showToast(register ? 'Your account is ready' : 'You are logged in');
+    } catch (err) { setError(err?.response?.data?.error?.message || err?.message || 'Unable to sign in.'); }
+    finally { setBusy(false); }
   }
 
   return (
     <div style={{ padding: 16 }}>
-      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Login or sign up with your mobile number</p>
+      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>{register ? 'Create your Blumaq customer account.' : 'Sign in to your Blumaq account.'}</p>
       <form noValidate onSubmit={handleSubmit}>
-        <div className={`fld${error && step === 0 ? ' err' : ''}`}>
-          <label htmlFor="f-login-mobile">Mobile number</label>
-          <div className="in">
-            <span className="pre">+91</span>
-            <input
-              id="f-login-mobile"
-              type="tel"
-              placeholder="10-digit mobile"
-              inputMode="numeric"
-              value={mobile}
-              onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            />
-          </div>
-          {error && step === 0 && <div className="er">{error}</div>}
-        </div>
-        {step === 1 && (
-          <div className={`fld${error && step === 1 ? ' err' : ''}`}>
-            <label htmlFor="f-login-otp">Enter OTP (demo: any 4 digits)</label>
-            <div className="in">
-              <input
-                id="f-login-otp"
-                type="tel"
-                placeholder="• • • •"
-                inputMode="numeric"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                autoFocus
-              />
-            </div>
-            {error && step === 1 && <div className="er">{error}</div>}
-          </div>
-        )}
-        <button className="btn navy bl" type="submit">{step === 0 ? 'Get OTP' : 'Verify & continue'}</button>
+        {register && <ModalField name="name" label="Full name" type="text" placeholder="Your name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} />}
+        <ModalField name="email" label="Email" type="email" placeholder="you@email.com" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
+        {register && <ModalField name="mobile" label="Mobile number (optional)" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" value={values.mobile} onChange={(e) => setValues({ ...values, mobile: e.target.value.replace(/\D/g, '').slice(-10) })} />}
+        <ModalField name="password" label="Password" type="password" placeholder={register ? 'At least 10 characters' : 'Your password'} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} />
+        {error && <div className="er" role="alert">{error}</div>}
+        <button className="btn navy bl" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
+        <button className="btn line bl" type="button" style={{ marginTop: 8 }} onClick={() => { setRegister(!register); setError(''); }}>{register ? 'Already registered? Sign in' : 'Create an account'}</button>
         <p className="mute" style={{ fontSize: '11.5px', textAlign: 'center', margin: '12px 0 0' }}>
           By continuing you agree to our Terms &amp; Privacy Policy
         </p>
@@ -414,8 +396,10 @@ function EnquiryPanel({ data }) {
   const [done, setDone] = useState(false);
   const [submitted, setSubmitted] = useState({ name: '', mobile: '', msg: '' });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const fd = new FormData(e.target);
     const v = (n) => (fd.get(n) || '').trim();
@@ -427,16 +411,23 @@ function EnquiryPanel({ data }) {
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
-    const log = storage.get('enq', []);
-    log.push({ t: Date.now(), code: data?.code || '', name: v('name'), mobile: v('mobile'), email: v('email'), loc: v('loc') });
-    storage.set('enq', log);
-
     const productInfo = data?.name ? ` about ${data.name} (${data.code})` : '';
     const msg = `Hi Blumaq Diamonds, I would like to enquire${productInfo}.\nName: ${v('name')}\nMobile: ${v('mobile')}\nEmail: ${v('email')}\nLocation: ${v('loc')}`;
-
-    setSubmitted({ name: v('name').split(' ')[0], mobile: v('mobile'), msg });
-    setDone(true);
-    showToast('Enquiry submitted');
+    setSubmitting(true); setSubmitError('');
+    try {
+      const body = { name: v('name'), phone: v('mobile'), email: v('email'), location: v('loc'), message: '', whatsappOptIn: Boolean(fd.get('whatsappOptIn')) };
+      if (data?.code) {
+        await api.post('/enquiries/product', { ...body, productCode: data.code });
+      } else {
+        const generalBody = { name: body.name, phone: body.phone, email: body.email, location: body.location, message: body.message };
+        await api.post('/enquiries/general', generalBody);
+      }
+      setSubmitted({ name: v('name').split(' ')[0], mobile: v('mobile'), msg });
+      setDone(true);
+      showToast('Enquiry submitted');
+    } catch (error) {
+      setSubmitError(error?.response?.data?.error?.message || 'We could not send your enquiry. Please try again.');
+    } finally { setSubmitting(false); }
   }
 
   if (done) {
@@ -455,13 +446,14 @@ function EnquiryPanel({ data }) {
   return (
     <div style={{ padding: 16 }}>
       <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Our diamond consultant will call you within 2 working hours</p>
+      {submitError && <p className="er" role="alert">{submitError}</p>}
       <form noValidate onSubmit={handleSubmit}>
         <ModalField name="name" label="Full name *" type="text" placeholder="Your name" error={errors.name} />
         <ModalField name="mobile" label="Mobile number *" type="tel" placeholder="10-digit mobile" prefix="+91" inputMode="numeric" error={errors.mobile} />
         <ModalField name="email" label="Email *" type="email" placeholder="you@email.com" error={errors.email} />
         <ModalField name="loc" label="Location *" type="text" placeholder="City / Area" error={errors.loc} />
-        <label className="chk"><input type="checkbox" defaultChecked /> Send me updates on WhatsApp</label>
-        <button className="btn gold bl" type="submit">Submit enquiry</button>
+        <label className="chk"><input type="checkbox" name="whatsappOptIn" defaultChecked /> Send me updates on WhatsApp</label>
+        <button className="btn gold bl" type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Submit enquiry'}</button>
       </form>
     </div>
   );
@@ -619,17 +611,18 @@ function GiftPanel() {
 }
 
 /* ---------- Shared field component ---------- */
-function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue }) {
+function ModalField({ name, label, type, placeholder, prefix, inputMode, error, defaultValue, value, onChange }) {
   const id = `f-modal-${name}`;
+  const fieldValue = value !== undefined ? { value, onChange } : { defaultValue: defaultValue || '' };
   return (
     <div className={`fld${error ? ' err' : ''}`} data-f={name}>
       <label htmlFor={id}>{label}</label>
       <div className={`in${type === 'textarea' ? ' ta' : ''}`}>
         {prefix && <span className="pre">{prefix}</span>}
         {type === 'textarea' ? (
-          <textarea id={id} name={name} placeholder={placeholder} defaultValue={defaultValue || ''} />
+          <textarea id={id} name={name} placeholder={placeholder} {...fieldValue} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} defaultValue={defaultValue || ''} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} {...fieldValue} />
         )}
       </div>
       {error && <div className="er">{error}</div>}

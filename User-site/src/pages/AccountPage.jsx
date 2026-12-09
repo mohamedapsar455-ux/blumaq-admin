@@ -1,0 +1,39 @@
+import { useCallback, useEffect, useState } from 'react';
+import api from '@/api/client';
+import useUiStore from '@/stores/uiStore';
+import { storage } from '@/utils/storage';
+
+const emptyAddress = { label: '', name: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '', country: 'India', isDefault: false };
+
+export default function AccountPage() {
+  const modal = useUiStore((state) => state.modal);
+  const openModal = useUiStore((state) => state.openModal);
+  const [profile, setProfile] = useState(null); const [addresses, setAddresses] = useState([]); const [orders, setOrders] = useState([]);
+  const [form, setForm] = useState(emptyAddress); const [editing, setEditing] = useState(null); const [profileForm, setProfileForm] = useState({ name: '', phone: '' });
+  const [status, setStatus] = useState('loading'); const [error, setError] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setStatus('loading'); setError('');
+    try {
+      const [account, orderList] = await Promise.all([api.get('/customer/me'), api.get('/customer/orders', { params: { page: 1, limit: 10 } })]);
+      setProfile(account.data.data); setAddresses(account.data.data.addresses || []); setOrders(orderList.data.data || []);
+      setProfileForm({ name: account.data.data.name || '', phone: account.data.data.phone || '' }); setStatus('ready');
+    } catch (err) { setStatus(err?.response?.status === 401 ? 'signed-out' : 'error'); setError(err?.response?.data?.error?.message || 'Unable to load your account.'); }
+  }, []);
+  useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load, modal]);
+
+  const saveProfile = async (event) => { event.preventDefault(); setBusy(true); setMessage(''); try { const response = await api.put('/customer/profile', profileForm); setProfile((current) => ({ ...current, ...response.data.data })); storage.set('user', { id: profile._id, name: profileForm.name, email: profile.email, m: profileForm.phone }); setMessage('Profile saved.'); } catch (err) { setMessage(err?.response?.data?.error?.message || 'Unable to save profile.'); } finally { setBusy(false); } };
+  const saveAddress = async (event) => { event.preventDefault(); setBusy(true); setMessage(''); try { const response = editing ? await api.put(`/customer/addresses/${editing}`, form) : await api.post('/customer/addresses', form); const saved = response.data.data; setAddresses((current) => editing ? current.map((item) => item._id === editing ? saved : item) : [...current, saved]); setForm(emptyAddress); setEditing(null); setMessage('Address saved.'); } catch (err) { setMessage(err?.response?.data?.error?.message || 'Unable to save address.'); } finally { setBusy(false); } };
+  const removeAddress = async (id) => { setMessage(''); try { await api.delete(`/customer/addresses/${id}`); setAddresses((current) => current.filter((item) => item._id !== id)); setMessage('Address removed.'); } catch (err) { setMessage(err?.response?.data?.error?.message || 'Unable to remove address.'); } };
+  const signOut = async () => { try { await api.post('/customer/logout'); } catch { /* Local sign-out still hides account data if the network is unavailable. */ } finally { storage.set('user', null); setProfile(null); setStatus('signed-out'); } };
+
+  if (status === 'signed-out') return <main className="wrap" style={{ padding: '64px 0', minHeight: '55vh' }}><h1 className="serif">Your Account</h1><p className="mute">Sign in to manage your details, addresses, and orders.</p><button className="btn navy" onClick={() => openModal('login')}>Sign in or create account</button></main>;
+  if (status === 'loading') return <main className="wrap" style={{ padding: '64px 0' }}><p role="status">Loading account…</p></main>;
+  if (status === 'error') return <main className="wrap" style={{ padding: '64px 0' }}><p role="alert">{error}</p><button className="btn navy" onClick={load}>Retry</button></main>;
+
+  return <main className="wrap" style={{ padding: '40px 0 72px' }}><header className="page-head"><h1 className="serif">My Account</h1><button className="btn line" onClick={signOut}>Sign out</button></header>{message && <p role="status">{message}</p>}
+    <section className="ccard" style={{ padding: 20, marginBottom: 20 }}><h2>Profile</h2><form className="account-form" onSubmit={saveProfile}><label>Name<input required maxLength={120} value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></label><label>Email<input type="email" disabled value={profile.email || ''} /></label><label>Phone<input type="tel" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} /></label><button className="btn navy" disabled={busy}>Save profile</button></form></section>
+    <section className="ccard" style={{ padding: 20, marginBottom: 20 }}><h2>Addresses</h2><div className="address-list">{addresses.map((address) => <article key={address._id} className="address-card"><strong>{address.label || address.name}{address.isDefault ? ' · Default' : ''}</strong><p>{address.line1}{address.line2 ? `, ${address.line2}` : ''}<br />{address.city}, {address.state} {address.pincode}, {address.country}<br />{address.phone}</p><button className="btn line" onClick={() => { setEditing(address._id); setForm(Object.fromEntries(Object.keys(emptyAddress).map((key) => [key, address[key] ?? emptyAddress[key]]))); }}>Edit</button><button className="btn line" onClick={() => removeAddress(address._id)}>Remove</button></article>)}</div><form className="account-form" onSubmit={saveAddress}><h3>{editing ? 'Edit address' : 'Add address'}</h3>{[['label','Label'],['name','Recipient'],['phone','Phone'],['line1','Address line 1'],['line2','Address line 2'],['city','City'],['state','State'],['pincode','PIN code'],['country','Country']].map(([key,label]) => <label key={key}>{label}<input required={key !== 'label' && key !== 'line2'} maxLength={key.startsWith('line') ? 200 : 120} value={form[key] || ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></label>)}<label className="check-row"><input type="checkbox" checked={form.isDefault} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} />Set as default</label><button className="btn navy" disabled={busy}>{editing ? 'Save address' : 'Add address'}</button>{editing && <button type="button" className="btn line" onClick={() => { setEditing(null); setForm(emptyAddress); }}>Cancel</button>}</form></section>
+    <section className="ccard" style={{ padding: 20 }}><h2>Recent orders</h2>{orders.length ? <div className="table-scroll"><table className="admin-table"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th></tr></thead><tbody>{orders.map((order) => <tr key={order._id}><td>{order.orderNo}</td><td>{new Date(order.createdAt).toLocaleDateString()}</td><td>{order.status}</td><td>{order.paymentStatus}</td><td>{order.totals?.grandTotal == null ? '—' : `₹${(order.totals.grandTotal / 100).toLocaleString('en-IN')}`}</td></tr>)}</tbody></table></div> : <p className="mute">No orders yet.</p>}</section>
+  </main>;
+}

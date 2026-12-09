@@ -13,12 +13,16 @@ import useLenis from '@/hooks/useLenis';
 import useScrollReveal from '@/hooks/useScrollReveal';
 import { useEffect } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import useWishlistStore from '@/stores/wishlistStore';
 
 export default function DefaultLayout() {
   const { categories, rates, announcements, settings } = useSiteData();
   const location = useLocation();
   useLenis();
   useScrollReveal([location.pathname, location.search]);
+  const syncWishlist = useWishlistStore((state) => state.syncRemote);
+
+  useEffect(() => { syncWishlist(); }, [syncWishlist]);
 
   useEffect(() => {
     ScrollTrigger.refresh();

@@ -36,6 +36,9 @@ test.beforeEach(async ({ page, baseURL }) => {
       };
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { asOf: new Date().toISOString(), period: { kind: 'all_time_snapshot' }, metrics } }) });
     }
+    if (url.pathname === '/api/settings/admin/system/analytics') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { __v: 0, analytics: { enabled: false, consentRequired: true } } }) });
+    }
     if (url.pathname === '/api/categories/admin/list') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
         success: true,
@@ -571,7 +574,10 @@ test('supports policy tabs and profile dropdown without non-auth API requests', 
     page.locator('.profile-menu')
   ).toBeHidden();
 
-  expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
+  expect(requests.every((url) => {
+    const path = new URL(url).pathname;
+    return path.startsWith('/api/admin/auth/') || path === '/api/admin/editorial/pages/terms-condition' || path === '/api/admin/editorial/pages/privacy-policy' || path === '/api/admin/editorial/pages/shipping-and-return' || path === '/api/admin/editorial/pages/csr-policy';
+  })).toBe(true);
 });
 
 // TEST 5 — Shared Admin UI components
@@ -997,11 +1003,15 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
       })
     ).toBeVisible();
 
-    await expect(
-      page.getByText(
-        'This page is reserved for a later implementation phase.'
-      )
-    ).toBeVisible();
+    if (suffix === 'analytic-script') {
+      await expect(page.getByLabel('Google Analytics 4 ID')).toBeVisible();
+    } else {
+      await expect(
+        page.getByText(
+          'This page is reserved for a later implementation phase.'
+        )
+      ).toBeVisible();
+    }
   }
 
   await page.reload();
@@ -1127,11 +1137,15 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
       })
     ).toBeVisible();
 
-    await expect(
-      page.getByText(
-        'This page is reserved for a later implementation phase.'
-      )
-    ).toBeVisible();
+    if (suffix === 'analytic-script') {
+      await expect(page.getByLabel('Google Analytics 4 ID')).toBeVisible();
+    } else {
+      await expect(
+        page.getByText(
+          'This page is reserved for a later implementation phase.'
+        )
+      ).toBeVisible();
+    }
   }
 
   await page.reload();
@@ -1171,6 +1185,9 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
     path: artifact('system-setup-tabs.png'),
   });
 
-  expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
+  expect(requests.every((url) => {
+    const path = new URL(url).pathname;
+    return path.startsWith('/api/admin/auth/') || path === '/api/settings/admin/system/analytics';
+  })).toBe(true);
   expect(failures).toEqual([]);
 });

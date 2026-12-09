@@ -25,9 +25,9 @@ export function AdminLogin() {
     }
     setBusy(true);
     try {
-      await auth.login({ email: email.trim(), password });
+      const user = await auth.login({ email: email.trim(), password });
       const next = location.state?.from;
-      navigate(typeof next === 'string' && next.startsWith('/admin/') && next !== '/admin/auth/login' ? next : '/admin', { replace: true });
+      navigate(user.mustChangePassword ? '/admin/change-password' : typeof next === 'string' && next.startsWith('/admin/') && next !== '/admin/auth/login' ? next : '/admin', { replace: true, state: user.mustChangePassword ? { from: next } : undefined });
     } catch {
       setError('Unable to sign in with those details. Please try again.');
     } finally { setBusy(false); }

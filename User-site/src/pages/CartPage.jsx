@@ -20,12 +20,15 @@ export default function CartPage() {
   const cartItems = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
+  const replaceItems = useCartStore((s) => s.replaceItems);
   const addWish = useWishlistStore((s) => s.toggle);
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
   const modal = useUiStore((s) => s.modal);
 
   const [products, setProducts] = useState({});
+  const cartHydrated = useRef(false);
+  const syncingCart = useRef(false);
   const [voucher, setVoucher] = useState(() => storage.get('voucher', ''));
   const [gift, setGift] = useState(() => storage.get('gift', null));
   const [addr, setAddr] = useState(() => storage.get('addr', {}));
@@ -33,8 +36,11 @@ export default function CartPage() {
 
   useEffect(() => {
     if (modal === null) {
-      setVoucher(storage.get('voucher', ''));
-      setGift(storage.get('gift', null));
+      const timer = setTimeout(() => {
+        setVoucher(storage.get('voucher', ''));
+        setGift(storage.get('gift', null));
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [modal]);
 
@@ -48,6 +54,24 @@ export default function CartPage() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    api.get('/customer/cart').then((res) => {
+      if (cancelled) return;
+      const remote = (res.data?.data?.items || []).filter((row) => row.product?.sku || row.product?.slug).map((row) => {
+        const code = row.product.sku || row.product.slug;
+        const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
+        return { k: `${code}|${pur}|${size}|${col}`, c: code, pur, size, col, q: row.qty || 1 };
+      });
+      const local = useCartStore.getState().items;
+      const combined = new Map(local.map((item) => [item.k, item]));
+      remote.forEach((item) => { if (!combined.has(item.k)) combined.set(item.k, item); });
+      if (remote.length) replaceItems([...combined.values()]);
+      cartHydrated.current = true;
+    }).catch(() => { cartHydrated.current = true; });
+    return () => { cancelled = true; };
+  }, [replaceItems]);
+
+  useEffect(() => {
     const codes = [...new Set(cartItems.map((i) => i.c))];
     if (codes.length === 0) return;
     codes.forEach((code) => {
@@ -59,7 +83,21 @@ export default function CartPage() {
         })
         .catch(() => {});
     });
-  }, [cartItems]);
+  }, [cartItems, products]);
+
+  useEffect(() => {
+    if (!cartHydrated.current || syncingCart.current) return;
+    const allProductsLoaded = cartItems.every((item) => products[item.c]?._id);
+    if (!allProductsLoaded) return;
+    syncingCart.current = true;
+    api.put('/customer/cart', { items: cartItems.map((item) => ({
+      product: products[item.c]._id,
+      purity: item.pur,
+      colour: item.col,
+      size: item.size,
+      qty: item.q,
+    })) }).catch(() => {}).finally(() => { syncingCart.current = false; });
+  }, [cartItems, products]);
 
   const items = cartItems.map((i) => ({ i, p: products[i.c] })).filter((x) => x.p);
 
@@ -123,14 +161,6 @@ export default function CartPage() {
   function removeVoucher() {
     setVoucher('');
     storage.set('voucher', '');
-  }
-
-  function thumbUrl(p) {
-    if (!p) return '';
-    if (p.thumbnail?.asset?._id) return assetUrl(p.thumbnail.asset._id, 's');
-    if (p.thumbnail?._id) return assetUrl(p.thumbnail._id, 's');
-    if (p.images?.[0]?.asset?._id) return assetUrl(p.images[0].asset._id, 's');
-    return '';
   }
 
   if (items.length === 0 && cartItems.length === 0) {

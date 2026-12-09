@@ -1,3 +1,20 @@
 * {
   box-sizing: border-box;
 }
+
+.account-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.account-form h3,
+.account-form .check-row,
+.account-form button { grid-column: 1 / -1; }
+.account-form label:not(.check-row) { display: grid; gap: 5px; color: var(--mute); font-size: 12px; }
+.account-form input:not([type="checkbox"]) { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; color: var(--navy); font: inherit; }
+.account-form input:disabled { background: #f5f4f1; }
+.address-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.address-card { padding: 14px; border: 1px solid var(--line); border-radius: var(--r); }
+.address-card button { margin: 10px 8px 0 0; }
+@media (max-width: 600px) { .account-form { grid-template-columns: 1fr; } }

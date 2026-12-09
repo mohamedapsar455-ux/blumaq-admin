@@ -10,6 +10,12 @@ import { ProductManagementPage, ProductFormPage, ProductDetailsPage } from './pa
 import { RateManagementPage } from './pages/RateManagementPage.jsx';
 import { CommerceManagementPage } from './pages/CommerceManagementPage.jsx';
 import { ContentManagementPage } from './pages/ContentManagementPage.jsx';
+import { BusinessSettingsPage } from './pages/BusinessSettingsPage.jsx';
+import { EditorialManagementPage } from './pages/EditorialManagementPage.jsx';
+import { CouponManagementPage } from './pages/CouponManagementPage.jsx';
+import { EnquiryManagementPage } from './pages/EnquiryManagementPage.jsx';
+import { EmployeeRoleManagementPage } from './pages/EmployeeRoleManagementPage.jsx';
+import { AdminPasswordChangePage } from './pages/AdminPasswordChangePage.jsx';
 
 import {
   Dashboard,
@@ -35,6 +41,7 @@ export default function App() {
       <Route path="/admin/auth/login" element={<AdminLogin />} />
 
       <Route element={<AdminLayout />}>
+        <Route path="/admin/change-password" element={<ProtectedRoute><AdminPasswordChangePage /></ProtectedRoute>} />
         {routes.filter((page) => page.path !== '/admin/auth/login').map((page) => (
           <Route
             key={page.path}
@@ -56,8 +63,18 @@ export default function App() {
                   ? <RateManagementPage />
                 : page.path === '/admin/customer/list' || page.path === '/admin/orders/list/all'
                   ? <CommerceManagementPage />
+                : page.path.startsWith('/admin/coupon/')
+                  ? <CouponManagementPage />
+                : page.path === '/admin/enquiry' || page.path === '/admin/product/product-enquiry'
+                  ? <EnquiryManagementPage />
+                : page.path === '/admin/employee/list' || page.path === '/admin/employee/add-new' || page.path === '/admin/custom-role/create'
+                  ? <EmployeeRoleManagementPage />
                 : page.path === '/admin/banner/list' || page.path === '/admin/business-settings/announcement'
                   ? <ContentManagementPage />
+                : page.path.startsWith('/admin/business-settings/') && (page.path.endsWith('/web-config') || page.path.endsWith('/social-media') || page.path.endsWith('/analytic-script'))
+                  ? <BusinessSettingsPage />
+                : page.path === '/admin/blog/list' || page.path === '/admin/blog_category/list' || (page.path.startsWith('/admin/business-settings/') && /terms-condition|privacy-policy|shipping-and-return|csr-policy/.test(page.path))
+                  ? <EditorialManagementPage />
                 : <PendingPage page={page} />
             }</ProtectedRoute>}
           />

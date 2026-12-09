@@ -6,7 +6,7 @@ const Role = require('../models/Role');
 const Session = require('../models/Session');
 const { writeAuditEvent } = require('../services/audit.service');
 
-function requireStaff(secret) {
+function requireStaff(secret, { allowMustChange = false } = {}) {
   return async (req, res, next) => {
     const token = req.cookies?.staff_token;
     if (!token) return fail(res, 'Authentication required', 401, 'UNAUTHORIZED');
@@ -14,14 +14,16 @@ function requireStaff(secret) {
       const payload = jwt.verify(token, secret, { algorithms: ['HS256'], issuer: 'blumaq-admin', audience: 'blumaq-admin' });
       if (payload.type !== 'staff' || !payload.sid || !mongoose.isValidObjectId(payload.sub)) throw new Error('Invalid token');
       const [staff, session] = await Promise.all([
-        Staff.findById(payload.sub).select('name email phone role isSuperAdmin image status tokenVersion').lean(),
+        Staff.findById(payload.sub).select('name email phone role isSuperAdmin image status tokenVersion mustChangePassword').lean(),
         Session.findOne({ _id: payload.sid, subject: payload.sub, subjectType: 'staff', revokedAt: null, expiresAt: { $gt: new Date() } }).lean(),
       ]);
       if (!staff || staff.status !== 'active' || !session || staff.tokenVersion !== payload.ver || session.tokenVersion !== payload.ver) throw new Error('Inactive session');
       let role = null;
       if (staff.role) role = await Role.findOne({ _id: staff.role, status: 'active', archivedAt: null }).select('name permissions').lean();
       if (!staff.isSuperAdmin && !role) throw new Error('Inactive role');
+      if (staff.mustChangePassword && !allowMustChange) return fail(res, 'Change your temporary password before continuing', 403, 'PASSWORD_CHANGE_REQUIRED');
       req.staff = { sub: String(staff._id), role: staff.role ? String(staff.role) : null, ver: staff.tokenVersion, type: 'staff', isSuperAdmin: staff.isSuperAdmin };
+      req.staff.mustChangePassword = Boolean(staff.mustChangePassword);
       req.staffRecord = staff;
       req.staffRole = role;
       req.authSession = session;
@@ -76,4 +78,4 @@ function optionalStaff(secret) {
   };
 }
 
-module.exports = { requireStaff, requirePermission, optionalStaff, effectivePermissions };
+module.exports = { requireStaff, requirePermission, optionalStaff, effectivePermissions, MODULE_PERMISSIONS };
