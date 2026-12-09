@@ -1,25 +1,41 @@
 import { create } from 'zustand';
 import { storage } from '@/utils/storage';
 
+function normalizeCartItem(item) {
+  const normalized = {
+    ...item,
+    pur: item.pur || '18 KT',
+    size: item.size || '',
+    col: item.col || 'Yellow',
+    diamondQuality: item.diamondQuality || 'GH-SI',
+  };
+  normalized.k = [normalized.c, normalized.pur, normalized.size, normalized.col, normalized.diamondQuality].join('|');
+  return normalized;
+}
+
+const initialItems = storage.get('cart', []).filter((item) => item?.c).map(normalizeCartItem);
+storage.set('cart', initialItems);
+
 const useCartStore = create((set, get) => ({
-  items: storage.get('cart', []),
+  items: initialItems,
 
   replaceItems(items) {
-    const safe = Array.isArray(items) ? items : [];
+    const safe = Array.isArray(items) ? items.filter((item) => item?.c).map(normalizeCartItem) : [];
     storage.set('cart', safe);
     set({ items: safe });
   },
 
   addItem(code, options = {}) {
-    const { pur = '18 KT', size = '', col = 'Yellow' } = options;
-    const key = `${code}|${pur}|${size}|${col}`;
+    const { pur = '18 KT', size = '', col = 'Yellow', diamondQuality = 'GH-SI' } = options;
+    const item = normalizeCartItem({ c: code, pur, size, col, diamondQuality, q: 1 });
+    const key = item.k;
     set((state) => {
       const items = [...state.items];
       const existing = items.find((i) => i.k === key);
       if (existing) {
         existing.q++;
       } else {
-        items.push({ k: key, c: code, pur, size, col, q: 1 });
+        items.push(item);
       }
       storage.set('cart', items);
       return { items };

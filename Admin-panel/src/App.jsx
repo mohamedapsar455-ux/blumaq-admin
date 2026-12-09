@@ -16,6 +16,15 @@ import { CouponManagementPage } from './pages/CouponManagementPage.jsx';
 import { EnquiryManagementPage } from './pages/EnquiryManagementPage.jsx';
 import { EmployeeRoleManagementPage } from './pages/EmployeeRoleManagementPage.jsx';
 import { AdminPasswordChangePage } from './pages/AdminPasswordChangePage.jsx';
+import {
+  AdminProfilePage,
+  BulkProductsPage,
+  DealManagementPage,
+  DeferredSystemSetupPage,
+  EnvironmentDiagnosticsPage,
+  IntegrationStatusPage,
+  WishlistManagementPage,
+} from './pages/AdministrationUtilityPages.jsx';
 
 import {
   Dashboard,
@@ -61,6 +70,14 @@ export default function App() {
                   ? <ProductDetailsPage />
                 : page.path === '/admin/rates'
                   ? <RateManagementPage />
+                : page.path === '/admin/bulk/list'
+                  ? <BulkProductsPage />
+                : page.path === '/admin/stock/product-in-wishlist'
+                  ? <WishlistManagementPage />
+                : page.path === '/admin/deal/day'
+                  ? <DealManagementPage />
+                : page.path === '/admin/profile'
+                  ? <AdminProfilePage />
                 : page.path === '/admin/customer/list' || page.path === '/admin/orders/list/all'
                   ? <CommerceManagementPage />
                 : page.path.startsWith('/admin/coupon/')
@@ -73,6 +90,12 @@ export default function App() {
                   ? <ContentManagementPage />
                 : page.path.startsWith('/admin/business-settings/') && (page.path.endsWith('/web-config') || page.path.endsWith('/social-media') || page.path.endsWith('/analytic-script'))
                   ? <BusinessSettingsPage />
+                : page.path === '/admin/business-settings/web-config/environment-setup'
+                  ? <EnvironmentDiagnosticsPage />
+                : /\/business-settings\/(sms-module|mail-config|payment-methods|recaptcha|google-map-apis|push-notification-setup|social-media-login)$/.test(page.path)
+                  ? <IntegrationStatusPage />
+                : /\/business-settings\/web-config\/(generate-site-map|currency-setup|languages|clean-database)$/.test(page.path)
+                  ? <DeferredSystemSetupPage />
                 : page.path === '/admin/blog/list' || page.path === '/admin/blog_category/list' || (page.path.startsWith('/admin/business-settings/') && /terms-condition|privacy-policy|shipping-and-return|csr-policy/.test(page.path))
                   ? <EditorialManagementPage />
                 : <PendingPage page={page} />

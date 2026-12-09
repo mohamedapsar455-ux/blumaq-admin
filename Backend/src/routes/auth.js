@@ -45,6 +45,11 @@ function createRouter(env) {
   const refreshLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: env.AUTH_REFRESH_LIMIT || 30, standardHeaders: true, legacyHeaders: false,
     message: { success: false, error: { code: 'RATE_LIMIT', message: 'Too many requests' } } });
   const loginSchema = z.object({ body: z.object({ email: z.string().email().max(200), password: z.string().min(1).max(200) }), query: z.object({}).optional(), params: z.object({}) });
+  const profileSchema = z.object({
+    name: z.string().trim().min(1).max(120),
+    phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,24}$/).nullable().optional(),
+    __v: z.number().int().min(0),
+  }).strict();
 
   router.get('/csrf', (req, res) => success(res, { csrfToken: csrf.bootstrap(req, res) }));
   router.get('/csrf/session', passwordChangeAuth, (req, res) => success(res, { csrfToken: csrf.bootstrap(req, res, req.authSession._id) }));
@@ -219,10 +224,36 @@ function createRouter(env) {
   router.get('/me', passwordChangeAuth, async (req, res) => success(res, {
     id: req.staffRecord._id, name: req.staffRecord.name, email: req.staffRecord.email, phone: req.staffRecord.phone,
     image: req.staffRecord.image, isSuperAdmin: req.staff.isSuperAdmin,
+    __v: req.staffRecord.__v,
     mustChangePassword: Boolean(req.staffRecord.mustChangePassword),
     role: req.staffRole ? { name: req.staffRole.name } : null,
     permissions: req.staff.isSuperAdmin ? [] : effectivePermissions(req.staffRole),
   }));
+
+  router.put('/profile', passwordChangeAuth, csrf.session, async (req, res, next) => {
+    try {
+      const input = profileSchema.parse(req.body);
+      const updated = await withAuditedMutation(req, {
+        action: 'staff.profile.update', entity: 'staff', diff: { fields: ['name', ...(input.phone === undefined ? [] : ['phone'])] },
+      }, async (session) => {
+        const staff = await Staff.findOne({ _id: req.staff.sub, __v: input.__v }).session(session);
+        if (!staff) return null;
+        staff.name = input.name;
+        if (input.phone !== undefined) staff.phone = input.phone || undefined;
+        staff.__v += 1;
+        await staff.save({ session, validateModifiedOnly: true });
+        return staff;
+      });
+      if (!updated) return fail(res, 'Profile changed; reload before saving', 409, 'VERSION_CONFLICT');
+      return success(res, {
+        id: updated._id, name: updated.name, email: updated.email, phone: updated.phone,
+        isSuperAdmin: updated.isSuperAdmin, mustChangePassword: Boolean(updated.mustChangePassword), __v: updated.__v,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid staff profile details', 400, 'VALIDATION_ERROR');
+      next(error);
+    }
+  });
 
   return router;
 }

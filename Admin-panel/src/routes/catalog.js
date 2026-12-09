@@ -363,6 +363,6 @@ export function requiredPermission(path) {
   if (/\/business-settings\/(sms-module|mail-config|payment-methods|recaptcha|google-map-apis|push-notification-setup|social-media-login)/.test(path)) return 'settings.integrations';
   if (path.includes('/business-settings/web-config/environment-setup')) return 'system.environment_view';
   if (path.startsWith('/admin/business-settings/')) return 'settings.business';
-  if (path === '/admin/profile') return 'employee.view';
+  if (path === '/admin/profile') return null;
   return null;
 }

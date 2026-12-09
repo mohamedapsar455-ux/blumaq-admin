@@ -261,6 +261,17 @@ function createRouter(env) {
     } catch (error) { if (error instanceof z.ZodError) return fail(res, 'Invalid order history query', 400, 'VALIDATION_ERROR'); next(error); }
   });
 
+  router.get('/orders/:id', customerAuth, async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 'Invalid order ID', 400, 'INVALID_ID');
+      const order = await Order.findOne({ _id: req.params.id, user: req.customer._id }).select(
+        'orderNo shippingAddress items.sku items.name items.image items.purity items.colour items.diamondQuality items.size items.qty items.unitPricePaise items.discountPaise items.taxPercent items.taxPaise items.shippingPaise items.lineTotalPaise coupon.code coupon.discountPaise giftMessage.to giftMessage.message giftMessage.from totals currency paymentMethod paymentStatus status statusHistory.status statusHistory.at statusHistory.note shipment.carrier shipment.trackingNo shipment.trackingUrl shipment.shippedAt shipment.deliveredAt invoice.number invoice.assetId invoice.issuedAt createdAt updatedAt',
+      ).lean();
+      if (!order) return fail(res, 'Order not found', 404, 'NOT_FOUND');
+      return success(res, order);
+    } catch (error) { next(error); }
+  });
+
   return router;
 }
 

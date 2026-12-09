@@ -5,6 +5,7 @@ const BusinessSettings = require('../models/BusinessSettings');
 const SystemSettings = require('../models/SystemSettings');
 const SocialMediaLink = require('../models/SocialMediaLink');
 const MetalRate = require('../models/MetalRate');
+const IntegrationConfig = require('../models/IntegrationConfig');
 const { requireStaff, requirePermission } = require('../middleware/auth');
 const { createCsrf } = require('../middleware/csrf');
 const { withAuditedMutation } = require('../services/audit.service');
@@ -63,10 +64,10 @@ function safeSettings(document) {
   };
 }
 
-function createRouter(_env) {
+function createRouter(env) {
   const router = express.Router();
-  const staffAuth = requireStaff(_env.JWT_STAFF_SECRET);
-  const csrf = createCsrf(_env);
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const csrf = createCsrf(env);
 
   router.get('/public', async (_req, res, next) => {
     try {
@@ -158,6 +159,53 @@ function createRouter(_env) {
       const document = await SystemSettings.findOne({ key: 'system' }).select('analytics __v').lean();
       return success(res, { _id: document?._id, __v: document?.__v ?? 0, analytics: document?.analytics || { enabled: false, consentRequired: true } });
     } catch (error) { next(error); }
+  });
+
+  router.get('/admin/system/environment', staffAuth, requirePermission('system.environment_view'), async (req, res, next) => {
+    try {
+      z.object({}).strict().parse(req.query);
+      const numericOr = (value, fallback) => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
+      return success(res, {
+        NODE_ENV: ['development', 'test', 'production'].includes(env.NODE_ENV) ? env.NODE_ENV : 'unknown',
+        PORT: numericOr(env.PORT, 5000),
+        USER_SITE_URL: typeof env.USER_SITE_URL === 'string' ? env.USER_SITE_URL : '',
+        ADMIN_PANEL_URL: typeof env.ADMIN_PANEL_URL === 'string' ? env.ADMIN_PANEL_URL : '',
+        DEV_PREVIEW_DRAFTS: env.DEV_PREVIEW_DRAFTS === 'true',
+        UPLOAD_MAX_IMAGE_MB: numericOr(env.UPLOAD_MAX_IMAGE_MB, 5),
+        UPLOAD_MAX_VIDEO_MB: numericOr(env.UPLOAD_MAX_VIDEO_MB, 50),
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid environment status query', 400, 'VALIDATION_ERROR');
+      next(error);
+    }
+  });
+
+  router.get('/admin/integrations/status', staffAuth, requirePermission('settings.integrations'), async (req, res, next) => {
+    try {
+      z.object({}).strict().parse(req.query);
+      const docs = await IntegrationConfig.find({}).select('provider category active mode').lean();
+      const current = new Map(docs.map((doc) => [doc.provider, doc]));
+      const categoryFor = (provider) => provider.startsWith('sms_') ? 'sms'
+        : provider.startsWith('mail_') ? 'mail'
+          : ['razorpay', 'cod'].includes(provider) ? 'payment'
+            : provider === 'recaptcha' ? 'security'
+              : provider === 'google_maps' ? 'maps'
+                : provider === 'fcm' ? 'push' : 'login';
+      const providers = IntegrationConfig.PROVIDERS.map((provider) => {
+        const document = current.get(provider);
+        return {
+          provider,
+          category: document?.category || categoryFor(provider),
+          configured: Boolean(document),
+          active: Boolean(document?.active),
+          mode: document?.mode === 'live' ? 'live' : 'test',
+        };
+      });
+      return success(res, { providers });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid integration status query', 400, 'VALIDATION_ERROR');
+      next(error);
+    }
   });
 
   router.put('/admin/system/analytics', staffAuth, requirePermission('system.analytics'), csrf.session, async (req, res, next) => {

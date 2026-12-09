@@ -14,7 +14,7 @@ function requireStaff(secret, { allowMustChange = false } = {}) {
       const payload = jwt.verify(token, secret, { algorithms: ['HS256'], issuer: 'blumaq-admin', audience: 'blumaq-admin' });
       if (payload.type !== 'staff' || !payload.sid || !mongoose.isValidObjectId(payload.sub)) throw new Error('Invalid token');
       const [staff, session] = await Promise.all([
-        Staff.findById(payload.sub).select('name email phone role isSuperAdmin image status tokenVersion mustChangePassword').lean(),
+        Staff.findById(payload.sub).select('name email phone role isSuperAdmin image status tokenVersion mustChangePassword __v').lean(),
         Session.findOne({ _id: payload.sid, subject: payload.sub, subjectType: 'staff', revokedAt: null, expiresAt: { $gt: new Date() } }).lean(),
       ]);
       if (!staff || staff.status !== 'active' || !session || staff.tokenVersion !== payload.ver || session.tokenVersion !== payload.ver) throw new Error('Inactive session');

@@ -28,21 +28,26 @@ export default function CartPage() {
 
   const [products, setProducts] = useState({});
   const cartHydrated = useRef(false);
-  const syncingCart = useRef(false);
-  const [voucher, setVoucher] = useState(() => storage.get('voucher', ''));
+  const cartSync = useRef({ running: false, pending: null });
+  const [cartSyncError, setCartSyncError] = useState('');
   const [gift, setGift] = useState(() => storage.get('gift', null));
-  const [addr, setAddr] = useState(() => storage.get('addr', {}));
+  const [addr, setAddr] = useState({});
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (modal === null) {
       const timer = setTimeout(() => {
-        setVoucher(storage.get('voucher', ''));
         setGift(storage.get('gift', null));
       }, 0);
       return () => clearTimeout(timer);
     }
   }, [modal]);
+
+  useEffect(() => {
+    // Previous versions persisted address details and accepted unverified voucher codes.
+    storage.set('addr', null);
+    storage.set('voucher', '');
+  }, []);
 
   useEffect(() => {
     function onHash() {
@@ -60,11 +65,15 @@ export default function CartPage() {
       const remote = (res.data?.data?.items || []).filter((row) => row.product?.sku || row.product?.slug).map((row) => {
         const code = row.product.sku || row.product.slug;
         const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
-        return { k: `${code}|${pur}|${size}|${col}`, c: code, pur, size, col, q: row.qty || 1 };
+        const diamondQuality = row.diamondQuality || 'GH-SI';
+        return { k: `${code}|${pur}|${size}|${col}|${diamondQuality}`, c: code, pur, size, col, diamondQuality, q: row.qty || 1 };
       });
       const local = useCartStore.getState().items;
       const combined = new Map(local.map((item) => [item.k, item]));
-      remote.forEach((item) => { if (!combined.has(item.k)) combined.set(item.k, item); });
+      remote.forEach((item) => {
+        const localItem = combined.get(item.k);
+        combined.set(item.k, localItem ? { ...localItem, q: Math.max(localItem.q || 1, item.q || 1) } : item);
+      });
       if (remote.length) replaceItems([...combined.values()]);
       cartHydrated.current = true;
     }).catch(() => { cartHydrated.current = true; });
@@ -76,7 +85,7 @@ export default function CartPage() {
     if (codes.length === 0) return;
     codes.forEach((code) => {
       if (products[code]) return;
-      api.get(`/products/${code}`)
+      api.get(`/products/${encodeURIComponent(code)}`)
         .then((res) => {
           const p = res.data?.data;
           if (p) setProducts((prev) => ({ ...prev, [code]: p }));
@@ -86,32 +95,45 @@ export default function CartPage() {
   }, [cartItems, products]);
 
   useEffect(() => {
-    if (!cartHydrated.current || syncingCart.current) return;
+    if (!cartHydrated.current) return;
     const allProductsLoaded = cartItems.every((item) => products[item.c]?._id);
     if (!allProductsLoaded) return;
-    syncingCart.current = true;
-    api.put('/customer/cart', { items: cartItems.map((item) => ({
+    cartSync.current.pending = cartItems.map((item) => ({
       product: products[item.c]._id,
       purity: item.pur,
       colour: item.col,
+      diamondQuality: item.diamondQuality || 'GH-SI',
       size: item.size,
       qty: item.q,
-    })) }).catch(() => {}).finally(() => { syncingCart.current = false; });
+    }));
+
+    async function flushCart() {
+      const sync = cartSync.current;
+      if (sync.running) return;
+      sync.running = true;
+      try {
+        while (sync.pending) {
+          const pending = sync.pending;
+          sync.pending = null;
+          try {
+            await api.put('/customer/cart', { items: pending });
+            setCartSyncError('');
+          } catch (error) {
+            setCartSyncError(error?.response?.data?.error?.message || 'Your cart is saved on this device but could not be synced. Retry by changing a cart item.');
+          }
+        }
+      } finally {
+        sync.running = false;
+        if (sync.pending) flushCart();
+      }
+    }
+    flushCart();
   }, [cartItems, products]);
 
   const items = cartItems.map((i) => ({ i, p: products[i.c] })).filter((x) => x.p);
 
   const unitPrice = (x) => x.p.pricePaise || 0;
-  const mrpPrice = (x) => x.p.compareAtPaise || unitPrice(x);
-
   const sub = items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
-  const mr = items.reduce((a, x) => a + mrpPrice(x) * x.i.q, 0);
-
-  let disc = 0;
-  if (voucher === 'BLUMAQ5') disc = sub * 0.05;
-  if (voucher === 'FIRST2K' && sub >= 4000000) disc = 200000;
-  if (voucher === 'GIFT1K' && sub >= 2000000) disc = 100000;
-  const total = sub - disc;
 
   const stepIdx = ['cart', 'delivery', 'payment'].indexOf(step);
 
@@ -149,18 +171,8 @@ export default function CartPage() {
     const errs = validateAddr(values);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
-    storage.set('addr', values);
     setAddr(values);
     goStep('payment');
-  }
-
-  function handlePlaceOrder() {
-    showToast('Online orders and payments are currently unavailable.');
-  }
-
-  function removeVoucher() {
-    setVoucher('');
-    storage.set('voucher', '');
   }
 
   if (items.length === 0 && cartItems.length === 0) {
@@ -182,7 +194,7 @@ export default function CartPage() {
     );
   }
 
-  const nextLabel = step === 'cart' ? 'Place order' : step === 'delivery' ? 'Continue to payment' : 'Confirm order';
+  const nextLabel = step === 'cart' ? 'Add delivery details' : 'Continue';
 
   return (
     <main>
@@ -190,6 +202,10 @@ export default function CartPage() {
       <div className="wrap">
         <div className="ck">
           <div>
+            {cartSyncError && <p role="alert" className="mute" style={{ margin: '0 0 14px' }}>{cartSyncError}</p>}
+            <p className="mute" role="status" style={{ margin: '0 0 14px', fontSize: 13 }}>
+              Checkout is paused while final pricing, delivery, and payment rules are confirmed. Product prices shown are not a payable order total; no order or payment will be submitted.
+            </p>
             {step === 'cart' && (
               <CartStep
                 items={items}
@@ -214,18 +230,11 @@ export default function CartPage() {
           <div className="sumcol">
             <div className="sum">
               <h4>Order summary</h4>
-              <div className="r"><span>Subtotal</span><span>{formatPrice(mr)}</span></div>
-              <div className="r d"><span>You save</span><span>− {formatPrice(mr - sub)}</span></div>
-              {disc > 0 && (
-                <div className="r d">
-                  <span>Voucher {voucher} <button style={{ color: 'var(--err)', fontSize: '11px' }} onClick={removeVoucher}>remove</button></span>
-                  <span>− {formatPrice(disc)}</span>
-                </div>
-              )}
-              <div className="r"><span>Shipping (insured)</span><span style={{ color: 'var(--ok)' }}>FREE</span></div>
-              <div className="r t"><span>Total (incl. GST)</span><span>{formatPrice(total)}</span></div>
-              <button className="vc" onClick={() => openModal('voucher')}>
-                <Icon name="tag" className="s" /> {voucher ? 'Change voucher' : 'Apply voucher'}
+              <div className="r"><span>Product subtotal</span><span>{formatPrice(sub)}</span></div>
+              <div className="r d"><span>Delivery and taxes</span><span>Confirmed before ordering</span></div>
+              <div className="r t"><span>Payable total</span><span>Not available</span></div>
+              <button className="vc" type="button" disabled aria-disabled="true">
+                <Icon name="tag" className="s" /> Voucher redemption unavailable
               </button>
               <div className="gm">
                 <span><Icon name="gift" className="s" /> {gift ? `Gift message for ${gift.to}` : 'Buying for a loved one?'}</span>
@@ -242,11 +251,6 @@ export default function CartPage() {
                     {nextLabel} <Icon name="arr" className="s" />
                   </button>
                 )}
-                {step === 'payment' && (
-                  <button className="btn gold bl" onClick={handlePlaceOrder}>
-                    {nextLabel} <Icon name="arr" className="s" />
-                  </button>
-                )}
               </div>
               <p className="help">
                 Need help? Call <a href="tel:+918807360600">+91 88073 60600</a> or{' '}
@@ -258,7 +262,7 @@ export default function CartPage() {
       </div>
 
       <div className="ckbar hide-d" style={{ display: 'flex' }}>
-        <div className="pp"><small>Total</small><b>{formatPrice(total)}</b></div>
+        <div className="pp"><small>Product subtotal</small><b>{formatPrice(sub)}</b></div>
         {step === 'cart' && (
           <button className="btn gold" onClick={() => goStep('delivery')}>
             {nextLabel} <Icon name="arr" className="s" />
@@ -266,11 +270,6 @@ export default function CartPage() {
         )}
         {step === 'delivery' && (
           <button className="btn gold" type="submit" form="adf">
-            {nextLabel} <Icon name="arr" className="s" />
-          </button>
-        )}
-        {step === 'payment' && (
-          <button className="btn gold" onClick={handlePlaceOrder}>
             {nextLabel} <Icon name="arr" className="s" />
           </button>
         )}
@@ -329,7 +328,7 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
       <div>
         <h3>{x.p.name}</h3>
         <div className="code">
-          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold{x.i.size ? ` · Size ${x.i.size}` : ''}
+          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold · {x.i.diamondQuality || 'GH-SI'}{x.i.size ? ` · Size ${x.i.size}` : ''}
         </div>
         <div className="rw">
           <label>
@@ -356,7 +355,7 @@ function DeliveryStep({ addr, errors, onSubmit }) {
     <>
       <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 4 }}>Delivery details</h2>
       <p className="mute" style={{ margin: '0 0 16px', fontSize: '13px' }}>
-        We deliver insured across India. Madurai customers can also pick up from our Anna Nagar store.
+        Add delivery details for a future estimate. Service availability and delivery charges are not confirmed here.
       </p>
       <form id="adf" className="sum" noValidate onSubmit={onSubmit}>
         <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name} error={errors.name} />
@@ -400,13 +399,18 @@ function Field({ name, label, type, placeholder, defaultValue, error, prefix, in
 
 function PaymentStep({ addr, goStep }) {
   if (!addr?.name) {
-    goStep('delivery');
-    return null;
+    return (
+      <section className="sum">
+        <h2 className="serif">Delivery details needed</h2>
+        <p className="mute">Add delivery details before reviewing the paused checkout.</p>
+        <button className="btn line" onClick={() => goStep('delivery')}>Add delivery details</button>
+      </section>
+    );
   }
 
   return (
     <>
-      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 12 }}>Payment</h2>
+      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 12 }}>Checkout unavailable</h2>
       <div className="sum" style={{ marginBottom: 14, fontSize: '13px' }}>
         <h4>
           Delivering to{' '}
@@ -419,27 +423,10 @@ function PaymentStep({ addr, goStep }) {
             : `${addr.addr}, ${addr.city} – ${addr.pin}`}
         </span>
       </div>
-      <div className="payopt">
-        <label>
-          <input type="radio" name="pay" value="Payment link (UPI / Card / Netbanking)" defaultChecked />
-          <span><b>Secure payment link</b><small>UPI, cards &amp; netbanking — sent to your WhatsApp after rate confirmation</small></span>
-        </label>
-        <label>
-          <input type="radio" name="pay" value="Pay at store" />
-          <span><b>Pay at store</b><small>Visit Anna Nagar, Madurai — try on before you pay</small></span>
-        </label>
-        <label>
-          <input type="radio" name="pay" value="Bank transfer" />
-          <span><b>Bank transfer / RTGS</b><small>For high-value orders — details shared by our team</small></span>
-        </label>
-        <label>
-          <input type="radio" name="pay" value="Easy instalments" />
-          <span><b>Blumaq Gold Plan · easy instalments</b><small>Pay monthly, get the design you love</small></span>
-        </label>
-      </div>
-      <p className="mute" style={{ fontSize: '11.5px', marginTop: 12 }}>
-        <Icon name="lock" className="s" /> Final value is confirmed against the day&apos;s gold rate before any payment is collected.
+      <p className="mute" role="status" style={{ fontSize: '13px', marginTop: 12 }}>
+        Checkout rules are still being confirmed. This page does not create an order, select a payment method, or collect payment.
       </p>
+      <button className="btn line" onClick={() => goStep('delivery')}>Change delivery details</button>
     </>
   );
 }
@@ -451,8 +438,8 @@ function TrustBar() {
         <span className="t"><Icon name="shield" /> IGI certified</span>
         <span className="t"><Icon name="ex" /> Lifetime exchange</span>
         <span className="t"><Icon name="ret" /> 15-day returns</span>
-        <span className="t"><Icon name="ship" /> Free insured shipping</span>
-        <span className="t"><Icon name="lock" /> Secure checkout</span>
+        <span className="t"><Icon name="ship" /> Delivery confirmed before ordering</span>
+        <span className="t"><Icon name="lock" /> No payment collected</span>
       </div>
     </section>
   );

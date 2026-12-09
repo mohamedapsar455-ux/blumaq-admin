@@ -39,6 +39,21 @@ test.beforeEach(async ({ page, baseURL }) => {
     if (url.pathname === '/api/settings/admin/system/analytics') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { __v: 0, analytics: { enabled: false, consentRequired: true } } }) });
     }
+    if (url.pathname === '/api/settings/admin/system/environment') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { NODE_ENV: 'test', PORT: 5000, USER_SITE_URL: '', ADMIN_PANEL_URL: '', DEV_PREVIEW_DRAFTS: false, UPLOAD_MAX_IMAGE_MB: 5, UPLOAD_MAX_VIDEO_MB: 50 } }) });
+    }
+    if (url.pathname === '/api/settings/admin/integrations/status') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { providers: [] } }) });
+    }
+    if (url.pathname === '/api/admin/commerce/wishlists') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [], pagination: { total: 0, page: 1, limit: 25, pages: 0 } }) });
+    }
+    if (url.pathname === '/api/admin/commerce/deals') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) });
+    }
+    if (url.pathname === '/api/products/admin/list') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [], pagination: { total: 0, page: 1, limit: 20, pages: 0 } }) });
+    }
     if (url.pathname === '/api/categories/admin/list') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
         success: true,
@@ -951,6 +966,19 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
     }
   });
 
+  await page.route('**/api/settings/admin/integrations/status', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    success: true,
+    data: { providers: [
+      { provider: 'sms_twilio', category: 'sms', configured: false, active: false, mode: 'test' },
+      { provider: 'mail_smtp', category: 'mail', configured: false, active: false, mode: 'test' },
+      { provider: 'razorpay', category: 'payment', configured: false, active: false, mode: 'test' },
+      { provider: 'recaptcha', category: 'security', configured: false, active: false, mode: 'test' },
+      { provider: 'google_maps', category: 'maps', configured: false, active: false, mode: 'test' },
+      { provider: 'fcm', category: 'push', configured: false, active: false, mode: 'test' },
+      { provider: 'login_google', category: 'login', configured: false, active: false, mode: 'test' },
+    ] },
+  }) }));
+
   const thirdPartyTabs = [
     ['SMS Config', 'sms-module'],
     ['Mail Config', 'mail-config'],
@@ -1003,15 +1031,8 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
       })
     ).toBeVisible();
 
-    if (suffix === 'analytic-script') {
-      await expect(page.getByLabel('Google Analytics 4 ID')).toBeVisible();
-    } else {
-      await expect(
-        page.getByText(
-          'This page is reserved for a later implementation phase.'
-        )
-      ).toBeVisible();
-    }
+    await expect(page.getByRole('table', { name: 'Provider status' })).toBeVisible();
+    await expect(page.getByText(/Credentials, connection tests, and live integrations are unavailable/)).toBeVisible();
   }
 
   await page.reload();
@@ -1053,7 +1074,10 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
     path: artifact('third-party-tabs.png'),
   });
 
-  expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
+  expect(requests.every((url) => {
+    const path = new URL(url).pathname;
+    return path.startsWith('/api/admin/auth/') || path === '/api/settings/admin/integrations/status';
+  })).toBe(true);
   expect(failures).toEqual([]);
 });
 
@@ -1086,6 +1110,10 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
       requests.push(request.url());
     }
   });
+
+  await page.route('**/api/settings/admin/system/environment', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    success: true, data: { NODE_ENV: 'test', PORT: 5000, USER_SITE_URL: 'http://127.0.0.1:5173' },
+  }) }));
 
   const systemSetupTabs = [
     ['Environment Setup', 'environment-setup'],
@@ -1139,11 +1167,11 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
 
     if (suffix === 'analytic-script') {
       await expect(page.getByLabel('Google Analytics 4 ID')).toBeVisible();
+    } else if (suffix === 'environment-setup') {
+      await expect(page.getByRole('table', { name: 'Safe environment diagnostics' })).toBeVisible();
     } else {
       await expect(
-        page.getByText(
-          'This page is reserved for a later implementation phase.'
-        )
+        page.getByRole('heading', { name: 'Unavailable action' })
       ).toBeVisible();
     }
   }
@@ -1187,7 +1215,101 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
 
   expect(requests.every((url) => {
     const path = new URL(url).pathname;
-    return path.startsWith('/api/admin/auth/') || path === '/api/settings/admin/system/analytics';
+    return path.startsWith('/api/admin/auth/') || path === '/api/settings/admin/system/analytics' || path === '/api/settings/admin/system/environment';
   })).toBe(true);
   expect(failures).toEqual([]);
+});
+
+test('Bulk Products downloads the protected CSV export with selected filters', async ({ page }) => {
+  let requested;
+  await page.route('**/api/products/admin/export**', async (route) => {
+    requested = new URL(route.request().url());
+    await route.fulfill({ status: 200, contentType: 'text/csv; charset=utf-8', body: '\uFEFFsku,name\r\nSYN-01,Synthetic Ring' });
+  });
+  await page.goto('/admin/bulk/list');
+  await page.getByLabel('Product name or SKU').fill('Synthetic');
+  await page.getByLabel('Status').selectOption('draft');
+  const downloadEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe('products.csv');
+  expect(requested.searchParams.get('q')).toBe('Synthetic');
+  expect(requested.searchParams.get('status')).toBe('draft');
+  await expect(page.getByRole('status')).toContainText('Product export downloaded');
+});
+
+test('Wishlist administration shows aggregate counts and submits supported filters', async ({ page }) => {
+  const requests = [];
+  await page.route('**/api/admin/commerce/wishlists**', async (route) => {
+    const url = new URL(route.request().url());
+    requests.push(url);
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+      success: true,
+      data: [{ product: { _id: 'product-1', sku: 'SYN-01', name: 'Synthetic Ring' }, wishlistCount: 7, lastSavedAt: '2026-12-01T00:00:00.000Z' }],
+      pagination: { total: 1, page: 1, limit: 25, pages: 1 },
+    }) });
+  });
+  await page.goto('/admin/stock/product-in-wishlist');
+  await expect(page.getByRole('cell', { name: 'Synthetic Ring' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '7', exact: true })).toBeVisible();
+  await page.getByLabel('Sort wishlist products').selectOption('recent');
+  await expect.poll(() => requests.at(-1)?.searchParams.get('sort')).toBe('recent');
+});
+
+test('Deal management creates an inactive draft and keeps active records read only', async ({ page }) => {
+  let deals = [{ _id: 'deal-active', status: 'active', displayOrder: 1, product: { _id: 'product-active', sku: 'SYN-A', name: 'Active Ring' }, __v: 0 }];
+  let createPayload;
+  await page.route('**/api/admin/commerce/deals', async (route) => {
+    if (route.request().method() === 'POST') {
+      createPayload = await route.request().postDataJSON();
+      deals = [...deals, { _id: 'deal-draft', status: 'inactive', displayOrder: createPayload.displayOrder, product: { _id: createPayload.product, sku: 'SYN-01', name: 'Synthetic Ring' }, __v: 0 }];
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: deals }) });
+  });
+  await page.route('**/api/products/admin/list**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    success: true,
+    data: [{ _id: 'product-1', sku: 'SYN-01', name: 'Synthetic Ring' }],
+    pagination: { total: 1, page: 1, limit: 100, pages: 1 },
+  }) }));
+  await page.goto('/admin/deal/day');
+  await expect(page.getByRole('button', { name: 'Read only' })).toBeDisabled();
+  await page.getByLabel('Verified published product').selectOption('product-1');
+  await page.getByRole('button', { name: 'Create inactive draft' }).click();
+  await expect.poll(() => createPayload).toEqual({ product: 'product-1', displayOrder: 0 });
+  await expect(page.getByRole('cell', { name: 'Inactive draft' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit draft' })).toBeEnabled();
+});
+
+test('Admin Profile edits only the current staff member through the protected profile API', async ({ page }) => {
+  let profile = { id: 'staff-1', name: 'Fixture Admin', email: 'admin@example.test', phone: '', isSuperAdmin: true, mustChangePassword: false, permissions: [], __v: 2 };
+  let profilePayload;
+  await page.route('**/api/admin/auth/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: profile }) }));
+  await page.route('**/api/admin/auth/profile', async (route) => {
+    profilePayload = await route.request().postDataJSON();
+    profile = { ...profile, name: profilePayload.name, phone: profilePayload.phone || '', __v: profile.__v + 1 };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: profile }) });
+  });
+  await page.goto('/admin/profile');
+  await page.getByLabel('Full name').fill('Updated Fixture Admin');
+  await page.getByLabel('Phone').fill('9876543210');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByRole('status')).toContainText('Your profile was updated');
+  expect(profilePayload).toEqual({ name: 'Updated Fixture Admin', phone: '9876543210', __v: 2 });
+  await expect(page.getByLabel('Email address')).toHaveValue('admin@example.test');
+  await expect(page.getByLabel('Email address')).toBeDisabled();
+});
+
+test('Environment and provider setup display allowlisted read-only data only', async ({ page }) => {
+  await page.route('**/api/settings/admin/system/environment', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    success: true, data: { NODE_ENV: 'test', PORT: 5000, USER_SITE_URL: 'http://127.0.0.1:5173', ADMIN_PANEL_URL: 'http://127.0.0.1:5174' },
+  }) }));
+  await page.route('**/api/settings/admin/integrations/status', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    success: true, data: { providers: [{ provider: 'sms_twilio', category: 'sms', configured: false, active: false, mode: 'test' }] },
+  }) }));
+  await page.goto('/admin/business-settings/web-config/environment-setup');
+  await expect(page.getByRole('cell', { name: 'test', exact: true })).toBeVisible();
+  await page.goto('/admin/business-settings/sms-module');
+  await expect(page.getByRole('cell', { name: 'sms_twilio' })).toBeVisible();
+  await expect(page.getByText('Not configured')).toBeVisible();
+  await expect(page.getByText(/Credentials, connection tests, and live integrations are unavailable/)).toBeVisible();
 });

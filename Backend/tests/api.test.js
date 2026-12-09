@@ -466,6 +466,28 @@ describe('Admin Auth API', () => {
     expect(r.status).toBe(200);
     expect(r.json.data.name).toBe('Test Admin');
     expect(r.json.data.email).toBe('admin@test.local');
+    expect(r.json.data.__v).toEqual(expect.any(Number));
+  });
+
+  it('updates only the signed-in staff member profile with CSRF, version check, and audit', async () => {
+    const cookie = await loginAsAdmin();
+    const profile = await req('/api/admin/auth/me', { cookie });
+    const saved = await req('/api/admin/auth/profile', { method: 'PUT', cookie, body: { name: 'Synthetic Admin Profile', phone: '+919876543210', __v: profile.json.data.__v } });
+    expect(saved.status).toBe(200);
+    expect(saved.json.data).toMatchObject({ id: profile.json.data.id, name: 'Synthetic Admin Profile', email: 'admin@test.local', phone: '+919876543210' });
+    expect(saved.json.data.__v).toBe(profile.json.data.__v + 1);
+    expect(saved.json.data).not.toHaveProperty('passwordHash');
+    expect((await req('/api/admin/auth/me', { cookie })).json.data.name).toBe('Synthetic Admin Profile');
+
+    const stale = await req('/api/admin/auth/profile', { method: 'PUT', cookie, body: { name: 'Stale Profile', __v: profile.json.data.__v } });
+    expect(stale.status).toBe(409);
+    expect((await req('/api/admin/auth/profile', { method: 'PUT', cookie: '', body: { name: 'Anonymous', __v: 0 } })).status).toBe(401);
+    const mutation = await req('/api/admin/auth/profile', { method: 'PUT', cookie, body: { name: 'Escalated', isSuperAdmin: true, __v: saved.json.data.__v } });
+    expect(mutation.status).toBe(400);
+    const event = await mongoose.model('AuditLog').findOne({ action: 'staff.profile.update', entityId: new mongoose.Types.ObjectId(profile.json.data.id) });
+    expect(event).toBeTruthy();
+    const restored = await req('/api/admin/auth/profile', { method: 'PUT', cookie, body: { name: 'Test Admin', phone: null, __v: saved.json.data.__v } });
+    expect(restored.status).toBe(200);
   });
 
   it('GET /api/admin/auth/me rejects without cookie', async () => {
@@ -1130,6 +1152,73 @@ describe('Asset Serving API', () => {
   });
 });
 
+describe('Read-only Admin Commerce API', () => {
+  it('provides privacy-safe wishlist popularity and draft-only Deal of the Day management', async () => {
+    const cookie = await loginAsAdmin();
+    const Category = mongoose.model('Category');
+    const Product = mongoose.model('Product');
+    const Wishlist = mongoose.model('Wishlist');
+    const DealOfDay = mongoose.model('DealOfDay');
+    const User = mongoose.model('User');
+    const category = await Category.findOne({ slug: 'rings', status: 'active', archivedAt: null });
+    const suffix = `${Date.now()}${Math.floor(Math.random() * 10000)}`;
+    const sku = `WLD${suffix}`.slice(0, 24);
+    const [product] = await Product.create([{
+      sku, slug: sku.toLowerCase(), name: 'Synthetic Wishlist and Deal Ring', category: category._id,
+      status: 'published', isActive: true, verification: 'verified', priceVerification: 'verified', pricePaise: 140000,
+    }]);
+    const [unverified] = await Product.create([{
+      sku: `WLU${suffix}`.slice(0, 24), slug: `wishlist-unverified-${suffix}`,
+      name: 'Synthetic Hidden Wishlist Ring', category: category._id, status: 'published', isActive: true, pricePaise: 90000,
+    }]);
+    const users = await User.create([
+      { name: 'Private Wishlist Customer One', email: `wl-one-${suffix}@test.local` },
+      { name: 'Private Wishlist Customer Two', email: `wl-two-${suffix}@test.local` },
+    ]);
+    try {
+      await Wishlist.create([
+        { user: users[0]._id, items: [{ product: product._id, addedAt: new Date('2026-01-02T00:00:00Z') }, { product: unverified._id }] },
+        { user: users[1]._id, items: [{ product: product._id, addedAt: new Date('2026-01-03T00:00:00Z') }] },
+      ]);
+      const unauthenticated = await req('/api/admin/commerce/wishlists');
+      expect(unauthenticated.status).toBe(401);
+      const list = await req('/api/admin/commerce/wishlists', { cookie });
+      expect(list.status).toBe(200);
+      expect(list.json.data).toEqual([expect.objectContaining({
+        product: expect.objectContaining({ sku, name: 'Synthetic Wishlist and Deal Ring' }), wishlistCount: 2,
+      })]);
+      expect(JSON.stringify(list.json)).not.toContain('Private Wishlist Customer');
+      expect((await req('/api/admin/commerce/wishlists?q=missing', { cookie })).json.data).toEqual([]);
+
+      const activeAttempt = await req('/api/admin/commerce/deals', { method: 'POST', cookie, body: { product: product._id, status: 'active' } });
+      expect(activeAttempt.status).toBe(400);
+      const draftResponse = await req('/api/admin/commerce/deals', { method: 'POST', cookie, body: { product: product._id, displayOrder: 3 } });
+      expect(draftResponse.status).toBe(201);
+      expect(draftResponse.json.data).toMatchObject({ product: product._id.toString(), status: 'inactive', displayOrder: 3 });
+      const deal = await DealOfDay.findById(draftResponse.json.data._id);
+      expect(deal.status).toBe('inactive');
+      const updated = await req(`/api/admin/commerce/deals/${deal._id}`, { method: 'PUT', cookie, body: { displayOrder: 4, __v: deal.__v } });
+      expect(updated.status).toBe(200);
+      expect(updated.json.data).toMatchObject({ status: 'inactive', displayOrder: 4 });
+      const stale = await req(`/api/admin/commerce/deals/${deal._id}`, { method: 'PUT', cookie, body: { displayOrder: 5, __v: deal.__v } });
+      expect(stale.status).toBe(409);
+
+      const active = await DealOfDay.create({ product: unverified._id, status: 'active' });
+      const activeUpdate = await req(`/api/admin/commerce/deals/${active._id}`, { method: 'PUT', cookie, body: { displayOrder: 5, __v: active.__v } });
+      expect(activeUpdate.status).toBe(409);
+      expect((await DealOfDay.findById(active._id)).status).toBe('active');
+      expect(await mongoose.model('AuditLog').countDocuments({ action: /^deal_draft\./ })).toBeGreaterThan(0);
+    } finally {
+      await Promise.all([
+        Wishlist.deleteMany({ user: { $in: users.map(({ _id }) => _id) } }),
+        User.deleteMany({ _id: { $in: users.map(({ _id }) => _id) } }),
+        DealOfDay.deleteMany({ product: { $in: [product._id, unverified._id] } }),
+        Product.deleteMany({ _id: { $in: [product._id, unverified._id] } }),
+      ]);
+    }
+  });
+});
+
 describe('Customer account and persistence API', () => {
   it('registers and logs in a customer, protects profile, and persists an address', async () => {
     const email = `customer-${Date.now()}@test.local`;
@@ -1196,9 +1285,57 @@ describe('Customer account and persistence API', () => {
     expect(unverified.status).toBe(409);
     expect(unverified.json.error.code).toBe('PRODUCT_NOT_CHECKOUT_READY');
   });
+
+  it('returns order detail only to its owning customer with historical snapshots', async () => {
+    const Order = mongoose.model('Order');
+    const suffix = Date.now();
+    const ownerEmail = `order-owner-${suffix}@test.local`;
+    const otherEmail = `order-other-${suffix}@test.local`;
+    const ownerRegistration = await req('/api/customer/register', { method: 'POST', skipCsrf: true, body: { name: 'Order Owner', email: ownerEmail, password: 'SecurePass123!' } });
+    const otherRegistration = await req('/api/customer/register', { method: 'POST', skipCsrf: true, body: { name: 'Other Customer', email: otherEmail, password: 'SecurePass123!' } });
+    const ownerLogin = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email: ownerEmail, password: 'SecurePass123!' } });
+    const otherLogin = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email: otherEmail, password: 'SecurePass123!' } });
+    const ownerCookie = ownerLogin.cookies.find((line) => line.startsWith('customer_token=')).split(';', 1)[0];
+    const otherCookie = otherLogin.cookies.find((line) => line.startsWith('customer_token=')).split(';', 1)[0];
+    const order = await Order.create({
+      orderNo: `BD-${suffix}`, user: ownerRegistration.json.data.id,
+      customerSnapshot: { name: 'Order Owner', email: ownerEmail },
+      shippingAddress: { name: 'Order Owner', line1: 'Synthetic Order Road', city: 'Madurai' },
+      items: [{ sku: 'SYNTHETIC-ORDER-SKU', name: 'Historical Ring Name', qty: 1, unitPricePaise: 125000 }],
+      totals: { subtotal: 125000, grandTotal: 125000 }, status: 'pending', paymentStatus: 'pending', currency: 'INR',
+    });
+
+    expect((await req(`/api/customer/orders/${order._id}`, { cookie: ownerCookie })).json.data).toMatchObject({
+      orderNo: `BD-${suffix}`, shippingAddress: { line1: 'Synthetic Order Road' },
+      items: [expect.objectContaining({ sku: 'SYNTHETIC-ORDER-SKU', name: 'Historical Ring Name', unitPricePaise: 125000 })],
+    });
+    expect((await req(`/api/customer/orders/${order._id}`, { cookie: otherCookie })).status).toBe(404);
+    expect((await req(`/api/customer/orders/${order._id}`)).status).toBe(401);
+    expect((await req('/api/customer/orders/not-an-id', { cookie: ownerCookie })).status).toBe(400);
+  });
 });
 
 describe('Business and social settings API', () => {
+  it('shows allowlisted runtime metadata and provider status without revealing secrets', async () => {
+    const cookie = await loginAsAdmin();
+    const environment = await req('/api/settings/admin/system/environment', { cookie });
+    expect(environment.status).toBe(200);
+    expect(Object.keys(environment.json.data).sort()).toEqual([
+      'ADMIN_PANEL_URL', 'DEV_PREVIEW_DRAFTS', 'NODE_ENV', 'PORT', 'UPLOAD_MAX_IMAGE_MB', 'UPLOAD_MAX_VIDEO_MB', 'USER_SITE_URL',
+    ].sort());
+    expect(JSON.stringify(environment.json.data)).not.toContain('CREDENTIAL_ENCRYPTION_KEY');
+    expect((await req('/api/settings/admin/system/environment?secret=true', { cookie })).status).toBe(400);
+
+    const IntegrationConfig = mongoose.model('IntegrationConfig');
+    await IntegrationConfig.create({ provider: 'mail_smtp', category: 'mail', active: false, mode: 'test', publicConfig: { host: 'mail.invalid' }, secretConfig: Buffer.from('synthetic-test-secret') });
+    const status = await req('/api/settings/admin/integrations/status', { cookie });
+    expect(status.status).toBe(200);
+    expect(status.json.data.providers).toContainEqual({ provider: 'mail_smtp', category: 'mail', configured: true, active: false, mode: 'test' });
+    expect(JSON.stringify(status.json.data)).not.toContain('synthetic-test-secret');
+    expect(JSON.stringify(status.json.data)).not.toContain('mail.invalid');
+    expect((await req('/api/settings/admin/integrations/status?secret=true', { cookie })).status).toBe(400);
+  });
+
   it('allows audited versioned business settings updates and rejects stale versions', async () => {
     const cookie = await loginAsAdmin();
     const current = await req('/api/settings/admin/business', { cookie });

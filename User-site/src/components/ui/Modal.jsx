@@ -208,15 +208,44 @@ function LoginPanel() {
     e.preventDefault();
     setError(''); setBusy(true);
     try {
+      // Ensure the guest session exists and combine its persisted cart with local items
+      // before authentication changes /customer/cart to the account owner.
+      try {
+        const guestResponse = await api.get('/customer/cart');
+        const combined = new Map(useCartStore.getState().items.map((item) => [item.k, item]));
+        for (const row of guestResponse.data?.data?.items || []) {
+          const code = row.product?.sku || row.product?.slug;
+          if (!code) continue;
+          const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
+          const diamondQuality = row.diamondQuality || 'GH-SI';
+          const key = [code, pur, size, col, diamondQuality].join('|');
+          const localItem = combined.get(key);
+          combined.set(key, { k: key, c: code, pur, size, col, diamondQuality, q: Math.max(localItem?.q || 0, row.qty || 1) });
+        }
+        const guestItems = await Promise.all([...combined.values()].map(async (item) => {
+          try {
+            const product = (await api.get(`/products/${encodeURIComponent(item.c)}`)).data?.data;
+            return product?._id ? { product: product._id, purity: item.pur, colour: item.col, diamondQuality: item.diamondQuality || 'GH-SI', size: item.size, qty: item.q } : null;
+          } catch { return null; }
+        }));
+        await api.put('/customer/cart', { items: guestItems.filter(Boolean) });
+        useCartStore.getState().replaceItems([...combined.values()]);
+      } catch { /* Authentication remains available when guest cart sync is unavailable. */ }
+
       if (register) await api.post('/customer/register', { name: values.name.trim(), email: values.email.trim(), phone: values.mobile || undefined, password: values.password });
       const response = await api.post('/customer/login', { email: values.email.trim(), password: values.password });
       storage.set('user', { id: response.data.data.id, name: response.data.data.name, email: response.data.data.email, m: response.data.data.phone || '' });
-      const local = useCartStore.getState().items;
-      const mapped = await Promise.all(local.map(async (item) => {
-        try { const product = (await api.get(`/products/${encodeURIComponent(item.c)}`)).data?.data; return product?._id ? { product: product._id, purity: item.pur, colour: item.col, size: item.size, qty: item.q } : null; } catch { return null; }
-      }));
-      await api.put('/customer/cart', { items: mapped.filter(Boolean) }).catch(() => {});
       await api.post('/customer/cart/merge', {}).catch(() => {});
+      try {
+        const accountCart = await api.get('/customer/cart');
+        const remoteItems = (accountCart.data?.data?.items || []).filter((row) => row.product?.sku || row.product?.slug).map((row) => {
+          const code = row.product.sku || row.product.slug;
+          const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
+          const diamondQuality = row.diamondQuality || 'GH-SI';
+          return { k: [code, pur, size, col, diamondQuality].join('|'), c: code, pur, size, col, diamondQuality, q: row.qty || 1 };
+        });
+        useCartStore.getState().replaceItems(remoteItems);
+      } catch { /* Preserve local items if the account cart cannot be reloaded. */ }
       await syncWishlist();
       closeModal();
       navigate('/account');
@@ -518,59 +547,13 @@ function QuickViewPanel({ data }) {
 /* ---------- Voucher ---------- */
 function VoucherPanel() {
   const closeModal = useUiStore((s) => s.closeModal);
-  const showToast = useUiStore((s) => s.showToast);
-  const [code, setCode] = useState('');
-  const [error, setError] = useState('');
-
-  const vouchers = [
-    ['BLUMAQ5', '5% off on diamond value'],
-    ['FIRST2K', '₹2,000 off on first order above ₹40,000'],
-    ['GIFT1K', '₹1,000 off on gifts above ₹20,000'],
-  ];
-
-  function apply(v) {
-    if (!['BLUMAQ5', 'FIRST2K', 'GIFT1K'].includes(v)) {
-      setError('This voucher code is not valid');
-      return;
-    }
-    storage.set('voucher', v);
-    closeModal();
-    showToast(`Voucher ${v} applied`);
-  }
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    apply(code.trim().toUpperCase());
-  }
 
   return (
     <div style={{ padding: 16 }}>
-      <p className="mute" style={{ marginBottom: 14, fontSize: 13 }}>Choose an offer or enter a code</p>
-      <form noValidate onSubmit={handleSubmit}>
-        <div className={`fld${error ? ' err' : ''}`} data-f="code">
-          <label htmlFor="f-voucher-code">Voucher code</label>
-          <div className="in">
-            <input
-              id="f-voucher-code"
-              type="text"
-              placeholder="Enter code"
-              style={{ textTransform: 'uppercase' }}
-              value={code}
-              onChange={(e) => { setCode(e.target.value); setError(''); }}
-            />
-          </div>
-          {error && <div className="er">{error}</div>}
-        </div>
-        <button className="btn navy bl" type="submit">Apply</button>
-      </form>
-      <div className="vlist">
-        {vouchers.map(([v, desc]) => (
-          <div key={v} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--line, #eee)' }}>
-            <span><b>{v}</b><br /><small className="mute">{desc}</small></span>
-            <button style={{ color: 'var(--navy)', fontWeight: 600, fontSize: 13 }} onClick={() => apply(v)}>Apply</button>
-          </div>
-        ))}
-      </div>
+      <p className="mute" role="status" style={{ marginBottom: 14, fontSize: 13 }}>
+        Voucher redemption is unavailable until discount eligibility and calculation rules are approved. No code will be applied to your cart.
+      </p>
+      <button className="btn line bl" type="button" onClick={closeModal}>Close</button>
     </div>
   );
 }
