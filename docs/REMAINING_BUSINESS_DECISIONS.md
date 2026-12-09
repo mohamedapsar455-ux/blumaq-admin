@@ -2,6 +2,16 @@
 
 This list records decisions that block business behavior. Options below are proposals for review, not implemented rules. Safe validation, draft editing, auditability, and test infrastructure can continue independently.
 
+## Product option defaults
+
+- **Feature:** Cart acceptance of purity, metal colour, diamond quality, or size when the product has no corresponding configured option list.
+- **Missing decision:** Whether an empty `purityOptions`, `metalColourOptions`, `diamondQualityOptions`, and product/category `sizeOptions` means the option is unavailable, uses a documented legacy default, or allows a customer-entered value.
+- **Relevant fields:** Product `goldKarat`, `metalColour`, `clarity`, `color`, `purityOptions`, `metalColourOptions`, `diamondQualityOptions`, `sizeOptions`; Category `sizeOptions`.
+- **Proposed options:** Fail closed for unconfigured selections; or define explicit legacy defaults that match the customer UI and record that these selections do not imply a recalculated price.
+- **Example inputs required:** One product per jewellery type with missing option arrays, the allowed selections shown to customers, and whether category sizes may override product sizes.
+- **Blocked:** Confirming unsupported cart variants and displaying a configuration-independent option set as authoritative.
+- **Can continue independently:** Validate all selections when explicit product/category options exist, and preserve the selected option in the cart without calculating a price.
+
 ## Pricing and product publication
 
 - **Feature:** Customer-visible product price and publication.

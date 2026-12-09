@@ -26,6 +26,7 @@
 - Bulk/deal/wishlist/profile and unsupported provider/system-setup routes remain navigation-only where no API or approved provider behavior exists. No fabricated integrations were added.
 - Checkout/order creation, pricing, coupons redemption, payment, tax, shipping, status transitions, and editorial publication require the decisions listed in `REMAINING_BUSINESS_DECISIONS.md`.
 - No newly confirmed application defect remains from the passing suites. Existing informational output: User-site jsdom `scrollTo()` notices; Vite large-chunk advisory.
+- QA identified an unresolved option-policy question: cart writes currently validate purity/colour/diamond-quality/size when product/category choices are configured, but accept a supplied option when its configuration is empty. The legacy User-site shows fixed choices; do not change this behavior until empty-list defaults are decided. It is now listed in the business-decision register.
 - Production security blockers remain: confirm credential rotation and deployment secrets, production origin/rate-limit configuration, and the project's previously listed production security checklist before release. Do not use Atlas or real customer/business data for local verification.
 
 ## Exact next task
