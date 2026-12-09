@@ -11,6 +11,7 @@ const { mountRoutes } = require('./routes');
 
 function createApp(env) {
   const app = express();
+  const origins = [env.USER_SITE_URL, env.ADMIN_PANEL_URL];
 
   app.use(
     helmet({
@@ -19,7 +20,14 @@ function createApp(env) {
     })
   );
 
-  const origins = [env.USER_SITE_URL, env.ADMIN_PANEL_URL];
+  app.use((req, res, next) => {
+    const origin = req.get('origin');
+    if (origin && !origins.includes(origin)) {
+      return res.status(403).json({ success: false, error: { code: 'ORIGIN_DENIED', message: 'Request origin is not allowed' } });
+    }
+    next();
+  });
+
   app.use(
     cors({
       origin(origin, cb) {

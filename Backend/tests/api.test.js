@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import http from 'http';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import mongoose from 'mongoose';
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 
 let db, server, base, createApp;
 const appEnv = {
@@ -19,6 +20,9 @@ const appEnv = {
   DEV_PREVIEW_DRAFTS: 'true',
   UPLOAD_MAX_IMAGE_MB: 5,
   UPLOAD_MAX_VIDEO_MB: 50,
+  AUTH_LOGIN_LIMIT: 100,
+  AUTH_ACCOUNT_LOGIN_LIMIT: 100,
+  AUTH_REFRESH_LIMIT: 100,
 };
 
 async function req(path, options = {}) {
@@ -27,15 +31,30 @@ async function req(path, options = {}) {
     for (const [k, v] of Object.entries(options.query)) url.searchParams.set(k, v);
   }
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (options.cookie) headers.Cookie = options.cookie;
+  let cookie = options.cookie || '';
+  const method = options.method || 'GET';
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !headers['X-CSRF-Token'] && !headers['x-csrf-token'] && !options.skipCsrf) {
+    const csrfPath = path.endsWith('/auth/login') ? '/api/admin/auth/csrf'
+      : path.endsWith('/auth/logout') || path.endsWith('/auth/refresh') ? '/api/admin/auth/csrf/refresh' : '/api/admin/auth/csrf/session';
+    const csrfUrl = new URL(csrfPath, base);
+    const csrfResponse = await fetch(csrfUrl, { headers: cookie ? { Cookie: cookie } : {} });
+    const csrfJson = await csrfResponse.json();
+    headers['X-CSRF-Token'] = csrfJson.data?.csrfToken;
+    const responseCookies = csrfResponse.headers.getSetCookie?.() || [];
+    const merged = new Map(cookie.split(';').map((part) => part.trim().split('=')).filter(([name]) => name).map(([name, ...value]) => [name, `${name}=${value.join('=')}`]));
+    for (const line of responseCookies) { const pair = line.split(';', 1)[0]; const [name] = pair.split('='); merged.set(name, pair); }
+    cookie = [...merged.values()].join('; ');
+  }
+  if (cookie) headers.Cookie = cookie;
 
-  const fetchOpts = { method: options.method || 'GET', headers };
+  const fetchOpts = { method, headers };
   if (options.body) fetchOpts.body = JSON.stringify(options.body);
 
   const res = await fetch(url, fetchOpts);
   const json = await res.json().catch(() => null);
-  const setCookie = res.headers.get('set-cookie');
-  return { status: res.status, json, setCookie };
+  const cookies = res.headers.getSetCookie?.() || (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')] : []);
+  const setCookie = cookies.join('; ');
+  return { status: res.status, json, setCookie, cookies };
 }
 
 beforeAll(async () => {
@@ -80,14 +99,19 @@ afterAll(async () => {
 });
 
 // ---- Helper: login and get cookie ----
-async function loginAsAdmin() {
+async function loginAs(email, password) {
+  const csrf = await req('/api/admin/auth/csrf');
+  const cookie = csrf.cookies.map((line) => line.split(';', 1)[0]).join('; ');
   const r = await req('/api/admin/auth/login', {
     method: 'POST',
-    body: { email: 'admin@test.local', password: 'TestPass123!' },
+    cookie,
+    headers: { 'X-CSRF-Token': csrf.json.data.csrfToken },
+    body: { email, password },
   });
-  const cookie = r.setCookie?.split(';')[0];
-  return cookie;
+  return r.cookies.filter((line) => line.startsWith('staff_token=') || line.startsWith('staff_refresh=')).map((line) => line.split(';', 1)[0]).join('; ');
 }
+
+const loginAsAdmin = () => loginAs('admin@test.local', 'TestPass123!');
 
 // ==================== Public Product API ====================
 
@@ -303,13 +327,24 @@ describe('Settings API', () => {
 // ==================== Admin Auth API ====================
 
 describe('Admin Auth API', () => {
+  it('declares explicit permissions on every mounted category and product admin operation', () => {
+    const routes = ['categories', 'products'].flatMap((name) => {
+      const source = fs.readFileSync(new URL(`../src/routes/${name}.js`, import.meta.url), 'utf8');
+      return [...source.matchAll(/router\.(get|post|put|delete)\('([^']+)'\s*,([^\n]*)/g)]
+        .filter(([, method, path]) => path === '/admin/list' || ['post', 'put', 'delete'].includes(method))
+        .map(([, method, path, middleware]) => ({ name, method, path, middleware }));
+    });
+    expect(routes).toHaveLength(8);
+    routes.forEach(({ middleware }) => expect(middleware).toContain('requirePermission('));
+  });
+
   it('POST /api/admin/auth/login succeeds with valid credentials', async () => {
     const r = await req('/api/admin/auth/login', {
       method: 'POST',
       body: { email: 'admin@test.local', password: 'TestPass123!' },
     });
     expect(r.status).toBe(200);
-    expect(r.json.data.name).toBe('Test Admin');
+    expect(r.json.data.staff.name).toBe('Test Admin');
     expect(r.setCookie).toContain('staff_token');
     expect(r.setCookie).toContain('HttpOnly');
   });
@@ -344,10 +379,272 @@ describe('Admin Auth API', () => {
     expect(r.status).toBe(401);
   });
 
+  it('rejects customer tokens on staff-only routes', async () => {
+    const token = jwt.sign({ sub: new mongoose.Types.ObjectId().toString(), type: 'customer' }, appEnv.JWT_CUSTOMER_SECRET, { expiresIn: '5m' });
+    expect((await req('/api/admin/auth/me', { cookie: `staff_token=${token}` })).status).toBe(401);
+  });
+
+  it('sets ten-minute access and seven-day refresh lifetimes and rejects an expired access token', async () => {
+    const cookie = await loginAsAdmin();
+    const token = cookie.match(/(?:^|;\s*)staff_token=([^;]+)/)?.[1];
+    const payload = jwt.decode(token);
+    expect(payload.exp - payload.iat).toBe(600);
+    const session = await mongoose.model('Session').findById(payload.sid);
+    expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
+    expect(session.expiresAt.getTime()).toBeLessThan(Date.now() + 8 * 24 * 60 * 60 * 1000);
+    const expired = jwt.sign({ sub: payload.sub, sid: payload.sid, ver: payload.ver, type: payload.type, iss: payload.iss, aud: payload.aud,
+      iat: Math.floor(Date.now() / 1000) - 1200, exp: Math.floor(Date.now() / 1000) - 600 }, appEnv.JWT_STAFF_SECRET, { algorithm: 'HS256' });
+    expect((await req('/api/admin/auth/me', { cookie: `staff_token=${expired}` })).status).toBe(401);
+  });
+
+  it('sets production cookie security flags and exact cookie paths', async () => {
+    const app = createApp({ ...appEnv, NODE_ENV: 'production' });
+    const csrfResponse = await request(app).get('/api/admin/auth/csrf').expect(200);
+    const bootstrapCookies = csrfResponse.headers['set-cookie'];
+    const contextCookie = bootstrapCookies.find((cookie) => cookie.startsWith('csrf_context='));
+    const csrfCookie = bootstrapCookies.find((cookie) => cookie.startsWith('csrf_token='));
+    expect(contextCookie).toContain('HttpOnly'); expect(contextCookie).toContain('Secure'); expect(contextCookie).toContain('SameSite=Strict'); expect(contextCookie).toContain('Path=/api/admin');
+    expect(csrfCookie).not.toContain('HttpOnly'); expect(csrfCookie).toContain('Secure'); expect(csrfCookie).toContain('SameSite=Strict'); expect(csrfCookie).toContain('Path=/api');
+    const cookieHeader = bootstrapCookies.map((cookie) => cookie.split(';', 1)[0]).join('; ');
+    const login = await request(app).post('/api/admin/auth/login').set('Cookie', cookieHeader).set('X-CSRF-Token', csrfResponse.body.data.csrfToken)
+      .send({ email: 'admin@test.local', password: 'TestPass123!' }).expect(200);
+    const cookies = login.headers['set-cookie'];
+    const access = cookies.find((cookie) => cookie.startsWith('staff_token='));
+    const refresh = cookies.find((cookie) => cookie.startsWith('staff_refresh='));
+    expect(access).toContain('HttpOnly'); expect(access).toContain('Secure'); expect(access).toContain('SameSite=Strict'); expect(access).toContain('Path=/api'); expect(access).toContain('Max-Age=600');
+    expect(refresh).toContain('HttpOnly'); expect(refresh).toContain('Secure'); expect(refresh).toContain('SameSite=Strict'); expect(refresh).toContain('Path=/api/admin/auth'); expect(refresh).toContain('Max-Age=604800');
+  });
+
+  it('rejects missing or mismatched CSRF tokens before any catalogue write', async () => {
+    const cookie = await loginAsAdmin();
+    const count = await mongoose.model('Category').countDocuments();
+    const missing = await req('/api/categories', { method: 'POST', cookie, skipCsrf: true, body: { name: 'CSRF fixture', slug: 'csrf-fixture' } });
+    const mismatched = await req('/api/categories', { method: 'POST', cookie, headers: { 'X-CSRF-Token': 'incorrect-token' }, body: { name: 'CSRF fixture', slug: 'csrf-fixture' } });
+    expect(missing.status).toBe(403);
+    expect(missing.json.error.code).toBe('CSRF_INVALID');
+    expect(mismatched.status).toBe(403);
+    expect(await mongoose.model('Category').countDocuments()).toBe(count);
+  });
+
+  it('expires refresh sessions without extending their original lifetime', async () => {
+    const cookie = await loginAsAdmin();
+    const token = cookie.match(/(?:^|;\s*)staff_token=([^;]+)/)?.[1];
+    const session = await mongoose.model('Session').findById(jwt.decode(token).sid);
+    await mongoose.model('Session').updateOne({ _id: session._id }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+    expect((await req('/api/admin/auth/refresh', { method: 'POST', cookie })).status).toBe(401);
+  });
+
   it('POST /api/admin/auth/logout clears cookie', async () => {
-    const r = await req('/api/admin/auth/logout', { method: 'POST' });
+    const cookie = await loginAsAdmin();
+    const r = await req('/api/admin/auth/logout', { method: 'POST', cookie });
     expect(r.status).toBe(200);
     expect(r.json.data.loggedOut).toBe(true);
+    expect((await req('/api/admin/auth/me', { cookie })).status).toBe(401);
+    expect((await req('/api/products/admin/list', { cookie })).status).toBe(401);
+  });
+
+  it('immediately blocks an existing session when staff is disabled', async () => {
+    const hash = await (await import('bcrypt')).hash('SyntheticStaff123!', 10);
+    const staff = await mongoose.model('Staff').create({ name: 'Disable Fixture', email: 'disable-me@test.local', passwordHash: hash, isSuperAdmin: true, status: 'active' });
+    const cookie = await loginAs('disable-me@test.local', 'SyntheticStaff123!');
+    await mongoose.model('Staff').updateOne({ _id: staff._id }, { $set: { status: 'inactive' } });
+    expect((await req('/api/admin/auth/me', { cookie })).status).toBe(401);
+    expect((await req('/api/products/admin/list', { cookie })).status).toBe(401);
+  });
+
+  it('allows super-admin permission bypass for the documented catalogue admin routes', async () => {
+    const cookie = await loginAsAdmin();
+    expect((await req('/api/categories/admin/list', { cookie })).status).toBe(200);
+    expect((await req('/api/products/admin/list', { cookie })).status).toBe(200);
+  });
+
+  it('rotates refresh tokens and revokes the session when an old token is reused', async () => {
+    const originalCookie = await loginAsAdmin();
+    const originalAccess = originalCookie.match(/(?:^|;\s*)staff_token=([^;]+)/)?.[1];
+    const sessionId = jwt.decode(originalAccess).sid;
+    const originalExpiry = (await mongoose.model('Session').findById(sessionId)).expiresAt.getTime();
+    const refresh = await req('/api/admin/auth/refresh', { method: 'POST', cookie: originalCookie });
+    expect(refresh.status).toBe(200);
+    expect((await mongoose.model('Session').findById(sessionId)).expiresAt.getTime()).toBe(originalExpiry);
+    const replacementCookie = refresh.cookies.filter((line) => line.startsWith('staff_token=') || line.startsWith('staff_refresh=')).map((line) => line.split(';', 1)[0]).join('; ');
+    expect(replacementCookie).not.toBe(originalCookie);
+    const replay = await req('/api/admin/auth/refresh', { method: 'POST', cookie: originalCookie });
+    expect(replay.status).toBe(401);
+    expect((await req('/api/admin/auth/me', { cookie: replacementCookie })).status).toBe(401);
+  });
+
+  it('rejects an access cookie after staff tokenVersion changes', async () => {
+    const cookie = await loginAsAdmin();
+    const staff = await mongoose.model('Staff').findOne({ email: 'admin@test.local' });
+    await mongoose.model('Staff').updateOne({ _id: staff._id }, { $inc: { tokenVersion: 1 } });
+    expect((await req('/api/admin/auth/me', { cookie })).status).toBe(401);
+  });
+
+  it('enforces current role permissions without allowing a denied write', async () => {
+    const Role = mongoose.model('Role');
+    const Staff = mongoose.model('Staff');
+    const role = await Role.create({ name: 'Phase 4.3 Read Only Fixture', permissions: ['product.view'], status: 'active' });
+    const hash = await (await import('bcrypt')).hash('SyntheticStaff123!', 10);
+    await Staff.create({ name: 'Read Only Fixture', email: 'readonly@test.local', passwordHash: hash, role: role._id, status: 'active' });
+    const cookie = await loginAs('readonly@test.local', 'SyntheticStaff123!');
+    expect((await req('/api/products/admin/list', { cookie })).status).toBe(200);
+    const before = await mongoose.model('Product').countDocuments();
+    const category = await mongoose.model('Category').findOne({ slug: 'rings' });
+    const product = await mongoose.model('Product').findOne({ category: category._id });
+    const denied = await req('/api/products', { method: 'POST', cookie, body: { sku: 'RBAC-DENIED', name: 'Denied fixture', category: category._id.toString() } });
+    expect(denied.status).toBe(403);
+    expect((await req(`/api/products/${product._id}`, { method: 'PUT', cookie, body: { name: 'Unauthorized update' } })).status).toBe(403);
+    expect((await req(`/api/products/${product._id}`, { method: 'DELETE', cookie })).status).toBe(403);
+    expect((await req('/api/categories/admin/list', { cookie })).status).toBe(403);
+    expect((await req('/api/categories', { method: 'POST', cookie, body: { name: 'Denied category', slug: 'denied-category' } })).status).toBe(403);
+    expect((await req(`/api/categories/${category._id}`, { method: 'PUT', cookie, body: { name: 'Unauthorized category' } })).status).toBe(403);
+    expect((await req(`/api/categories/${category._id}`, { method: 'DELETE', cookie })).status).toBe(403);
+    expect(await mongoose.model('Product').countDocuments()).toBe(before);
+    expect((await mongoose.model('Product').findById(product._id).lean()).name).toBe(product.name);
+    expect((await mongoose.model('Category').findById(category._id).lean()).name).toBe(category.name);
+    await Role.updateOne({ _id: role._id }, { $set: { permissions: ['unknown.permission'] } });
+    expect((await req('/api/products/admin/list', { cookie })).status).toBe(403);
+    await Role.updateOne({ _id: role._id }, { $set: { status: 'inactive' } });
+    expect((await req('/api/admin/auth/me', { cookie })).status).toBe(401);
+  });
+
+  it('allows only one concurrent refresh rotation and revokes on replay', async () => {
+    const cookie = await loginAsAdmin();
+    const [first, second] = await Promise.all([
+      req('/api/admin/auth/refresh', { method: 'POST', cookie }),
+      req('/api/admin/auth/refresh', { method: 'POST', cookie }),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([200, 401]);
+    const winner = first.status === 200 ? first : second;
+    const rotatedCookie = winner.cookies.filter((line) => line.startsWith('staff_token=') || line.startsWith('staff_refresh=')).map((line) => line.split(';', 1)[0]).join('; ');
+    expect((await req('/api/admin/auth/me', { cookie: rotatedCookie })).status).toBe(401);
+  });
+
+  it('does not allow inactive staff to establish a session', async () => {
+    const hash = await (await import('bcrypt')).hash('SyntheticStaff123!', 10);
+    await mongoose.model('Staff').create({ name: 'Inactive Fixture', email: 'inactive@test.local', passwordHash: hash, status: 'inactive' });
+    const inactive = await req('/api/admin/auth/login', { method: 'POST', body: { email: 'inactive@test.local', password: 'SyntheticStaff123!' } });
+    const missing = await req('/api/admin/auth/login', { method: 'POST', body: { email: 'not-found@test.local', password: 'SyntheticStaff123!' } });
+    expect(inactive.status).toBe(401);
+    expect(inactive.json.error.message).toBe(missing.json.error.message);
+  });
+
+  it('applies login throttling and rejects untrusted request origins', async () => {
+    const app = createApp({ ...appEnv, AUTH_LOGIN_LIMIT: 2 });
+    const agent = request.agent(app);
+    const bootstrap = await agent.get('/api/admin/auth/csrf').expect(200);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await agent.post('/api/admin/auth/login').set('X-CSRF-Token', bootstrap.body.data.csrfToken)
+        .send({ email: 'nobody@test.local', password: 'bad' }).expect(401);
+    }
+    await agent.post('/api/admin/auth/login').set('X-CSRF-Token', bootstrap.body.data.csrfToken)
+      .send({ email: 'nobody@test.local', password: 'bad' }).expect(429);
+    expect((await req('/api/health', { headers: { Origin: 'https://untrusted.example' } })).status).toBe(403);
+  });
+
+  it('throttles a normalized account across distinct client IPs without exposing the identity', async () => {
+    const app = createApp({ ...appEnv, AUTH_LOGIN_LIMIT: 100, AUTH_ACCOUNT_LOGIN_LIMIT: 2 });
+    app.set('trust proxy', 1);
+    const clients = [request.agent(app), request.agent(app), request.agent(app)];
+    const attempts = [
+      ['203.0.113.10', 'admin@test.local'],
+      ['203.0.113.11', 'ADMIN@TEST.LOCAL'],
+      ['203.0.113.12', 'admin@test.local'],
+    ];
+    const responses = [];
+    for (let index = 0; index < attempts.length; index++) {
+      const bootstrap = await clients[index].get('/api/admin/auth/csrf').expect(200);
+      responses.push(await clients[index].post('/api/admin/auth/login')
+        .set('X-Forwarded-For', attempts[index][0])
+        .set('X-CSRF-Token', bootstrap.body.data.csrfToken)
+        .send({ email: attempts[index][1], password: 'wrong' }));
+    }
+    expect(responses.map(({ status }) => status)).toEqual([401, 401, 429]);
+    expect(responses[0].body.error.message).toBe(responses[1].body.error.message);
+    expect(JSON.stringify(responses.map(({ body }) => body))).not.toContain('admin@test.local');
+
+    const unknownClient = request.agent(app);
+    const unknownCsrf = await unknownClient.get('/api/admin/auth/csrf').expect(200);
+    const unknown = await unknownClient.post('/api/admin/auth/login').set('X-Forwarded-For', '203.0.113.13')
+      .set('X-CSRF-Token', unknownCsrf.body.data.csrfToken).send({ email: 'missing@test.local', password: 'wrong' });
+    expect(unknown.status).toBe(401);
+    expect(unknown.body.error.message).toBe(responses[0].body.error.message);
+  });
+
+  it('does not return password hashes or auth tokens and records redacted login failures', async () => {
+    const before = await mongoose.model('AuditLog').countDocuments({ action: 'staff.login.failed' });
+    const failed = await req('/api/admin/auth/login', { method: 'POST', body: { email: 'unknown@test.local', password: 'SyntheticSecret' } });
+    const successResponse = await req('/api/admin/auth/login', { method: 'POST', body: { email: 'admin@test.local', password: 'TestPass123!' } });
+    expect(failed.status).toBe(401);
+    expect(successResponse.status).toBe(200);
+    expect(JSON.stringify(successResponse.json)).not.toMatch(/passwordHash|staff_token|staff_refresh|SyntheticSecret/);
+    const logs = await mongoose.model('AuditLog').find({ action: 'staff.login.failed' }).lean();
+    expect(logs.length).toBeGreaterThan(before);
+    expect(JSON.stringify(logs)).not.toContain('SyntheticSecret');
+  });
+
+  it('fails closed when login audit persistence fails', async () => {
+    const AuditLog = mongoose.model('AuditLog');
+    const before = await mongoose.model('Session').countDocuments();
+    const create = vi.spyOn(AuditLog, 'create').mockRejectedValueOnce(new Error('synthetic audit storage outage'));
+    try {
+      const response = await req('/api/admin/auth/login', { method: 'POST', body: { email: 'admin@test.local', password: 'TestPass123!' } });
+      expect(response.status).toBe(503);
+      expect(response.cookies.some((cookie) => cookie.startsWith('staff_token='))).toBe(false);
+      expect(await mongoose.model('Session').countDocuments()).toBe(before);
+    } finally { create.mockRestore(); }
+  });
+
+  it('does not rotate a refresh token when its audit event cannot be persisted', async () => {
+    const cookie = await loginAsAdmin();
+    const token = cookie.match(/(?:^|;\s*)staff_token=([^;]+)/)?.[1];
+    const session = await mongoose.model('Session').findById(jwt.decode(token).sid);
+    const beforeHash = session.refreshTokenHash;
+    const create = vi.spyOn(mongoose.model('AuditLog'), 'create').mockRejectedValueOnce(new Error('synthetic audit storage outage'));
+    try {
+      const response = await req('/api/admin/auth/refresh', { method: 'POST', cookie });
+      expect(response.status).toBe(503);
+      expect((await mongoose.model('Session').findById(session._id)).refreshTokenHash).toBe(beforeHash);
+      expect(response.cookies.some((item) => item.startsWith('staff_refresh='))).toBe(false);
+    } finally { create.mockRestore(); }
+  });
+
+  it('rolls back a catalogue mutation when its required audit write fails', async () => {
+    const cookie = await loginAsAdmin();
+    const before = await mongoose.model('Product').countDocuments();
+    const create = vi.spyOn(mongoose.model('AuditLog'), 'create').mockRejectedValueOnce(new Error('synthetic audit storage outage'));
+    try {
+      const response = await req('/api/products', { method: 'POST', cookie, body: { sku: 'AUDIT-ROLLBACK', name: 'Synthetic rollback', category: String((await mongoose.model('Category').findOne({ slug: 'rings' }))._id) } });
+      expect(response.status).toBe(503);
+      expect(await mongoose.model('Product').countDocuments()).toBe(before);
+      expect(await mongoose.model('Product').exists({ sku: 'AUDIT-ROLLBACK' })).toBeNull();
+    } finally { create.mockRestore(); }
+  });
+
+  it('still denies an unauthorized write if denial-audit persistence fails', async () => {
+    const Role = mongoose.model('Role');
+    const role = await Role.create({ name: 'Audit Denial Fixture', permissions: ['product.view'], status: 'active' });
+    const hash = await (await import('bcrypt')).hash('SyntheticStaff123!', 10);
+    await mongoose.model('Staff').create({ name: 'Audit Denial Fixture', email: 'audit-denial@test.local', passwordHash: hash, role: role._id, status: 'active' });
+    const cookie = await loginAs('audit-denial@test.local', 'SyntheticStaff123!');
+    const before = await mongoose.model('Product').countDocuments();
+    const create = vi.spyOn(mongoose.model('AuditLog'), 'create').mockRejectedValueOnce(new Error('synthetic audit storage outage'));
+    try {
+      const response = await req('/api/products', { method: 'POST', cookie, body: { sku: 'DENIAL-AUDIT', name: 'Denied fixture', category: String((await mongoose.model('Category').findOne({ slug: 'rings' }))._id) } });
+      expect(response.status).toBe(503);
+      expect(await mongoose.model('Product').countDocuments()).toBe(before);
+    } finally { create.mockRestore(); }
+  });
+
+  it('revokes and clears a session even when the logout audit write fails', async () => {
+    const cookie = await loginAsAdmin();
+    const create = vi.spyOn(mongoose.model('AuditLog'), 'create').mockRejectedValueOnce(new Error('synthetic audit storage outage'));
+    try {
+      const response = await req('/api/admin/auth/logout', { method: 'POST', cookie });
+      expect(response.status).toBe(503);
+      expect(response.cookies.some((item) => item.startsWith('staff_token=;'))).toBe(true);
+      expect((await req('/api/admin/auth/me', { cookie })).status).toBe(401);
+    } finally { create.mockRestore(); }
   });
 });
 

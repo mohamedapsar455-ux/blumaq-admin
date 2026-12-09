@@ -4,10 +4,10 @@ Statuses use **passed**, **pending**, **blocked**, **deferred**, and **not appli
 
 | ID | Individual criterion | Status | Evidence or blocker |
 | --- | --- | --- | --- |
-| A01 | Staff login works with secure production cookie, generic failures and throttling | Pending | Auth API exists. Admin UI and new regression run pending. |
-| A02 | Logout invalidates the session and replays fail | Pending | Existing cookie clear must be extended to server revocation. |
-| A03 | Direct protected URLs and APIs reject anonymous, customer, inactive and revoked sessions | Pending | [API matrix](PHASE_4_API_MATRIX.md) |
-| A04 | Sidebar order, search, groups, independent scroll, active state and permission-filtered navigation work | Pending | Foundation navigation passed browser checks. Permission filtering awaits staff authorization. [Phase 4.2 tests](PHASE_4_2_TEST_REPORT.md) |
+| A01 | Staff login works with secure production cookie, generic failures and throttling | Passed locally | Phase 4.3 tests cover production cookie attributes, generic invalid/unknown failures, throttling and the isolated login UI. Shared rate-limit storage remains a production deployment requirement. |
+| A02 | Logout invalidates the session and replays fail | Passed locally | Session revocation, stale access rejection and refresh-token replay are covered by [Phase 4.3 tests](PHASE_4_3_TEST_REPORT.md). |
+| A03 | Direct protected URLs and APIs reject anonymous, customer, inactive and revoked sessions | Passed locally | API checks cover anonymous/customer token rejection, staff token-version change, role deactivation/permission change, session revocation and UI direct-route denial. |
+| A04 | Sidebar order, search, groups, independent scroll, active state and permission-filtered navigation work | Passed locally | Existing foundation navigation checks plus limited-role filtering/direct-route denial. See [Phase 4.3 tests](PHASE_4_3_TEST_REPORT.md). |
 | A05 | Dashboard metrics and status counts come from backend with verified meaning | Blocked | Owner must define Total Sale and counting boundaries. Dashboard API missing. |
 | A06 | Categories list, search, add, edit, home toggle and archive preserve references and public visibility | Pending | Existing APIs are partial. PDF pp. 3–5. |
 | A07 | Product list searches and paginates real catalogue fields, exports authorized rows and opens valid actions | Pending | Requires projection and workflow changes. Export format and barcode behavior need evidence. |
@@ -26,13 +26,13 @@ Statuses use **passed**, **pending**, **blocked**, **deferred**, and **not appli
 | A20 | Loading states avoid misleading values and permit recovery from slow requests | Pending | Shared loading and retry fixtures passed. Module request lifecycles await integration. |
 | A21 | Empty lists match reference treatments and reflect backend emptiness | Pending | Shared empty table fixture passed. Backend-driven screens await integration. |
 | A22 | Validation/server errors show useful redacted feedback and preserve the last saved state | Pending | Axios and shared error fixtures passed. Write workflows remain disabled. |
-| A23 | Deny-by-default per-action backend authorization is enforced including old catalogue routes | Pending | Staff-token middleware currently lacks action checks. |
-| A24 | CSRF, validation of bodies/params/queries, and rate limiting are exercised at normal entry points | Pending | Current shared limits and partial Zod coverage audited. |
+| A23 | Deny-by-default per-action backend authorization is enforced including old catalogue routes | Passed locally | All currently mounted category/product admin list/create/update/archive operations enforce current staff, session, role and action permission. Tests cover all eight operations, unknown permissions, SuperAdmin bypass and unchanged records after denied writes. Later module APIs remain out of scope. |
+| A24 | CSRF, validation of bodies/params/queries, and rate limiting are exercised at normal entry points | Passed locally | Auth schema validation, session-bound CSRF, origin allowlist, per-IP limits and normalized account-based failure throttling are covered by isolated tests. Multi-instance deployments still require shared limiter storage and trusted proxy configuration. |
 | A25 | Explicit nested allow-lists reject unsupported fields and prevent mass assignment | Pending | Existing product/category PUT body pass-through must be replaced. |
 | A26 | Protected pricing and publication fields are restricted to authorized server commands | Pending | Requires lifecycle and pricing contracts. |
-| A27 | Sensitive changes produce audit events without secrets or PII in logs | Pending | AuditLog model exists, action integration pending. |
+| A27 | Sensitive changes produce audit events without secrets or PII in logs | Passed locally | Auth outcomes, denials and category/product mutations are audited with allow-listed fields. Failure tests confirm login/session or catalogue write does not proceed silently; mutations roll back with audit failure. |
 | A28 | Phase 3 checkpoint and source trees are preserved in the documentation-only closure | Passed | `356f998` ancestor and source diff checks. |
-| A29 | Existing backend, customer build and storefront browser regressions pass after implementation | Pending | No application tests run during this documentation closure. |
+| A29 | Existing backend, customer build and storefront browser regressions pass after implementation | Passed locally | Backend 120/120, User-site tests 93/93 and User-site production build passed. Admin 15/15 Playwright, lint and production build also passed. Backend used only the local memory replica set; no Atlas or GridFS operation. See [Phase 4.3 test report](PHASE_4_3_TEST_REPORT.md). |
 | A30 | Latest credential rotation after screenshot exposure is owner-confirmed | Blocked | Earlier rotations reported historically. Latest secure Atlas re-rotation remains unconfirmed. |
 | A31 | Later modules and uncaptured views receive separate implementation acceptance | Deferred | [Development plan](DEVELOPMENT_PLAN.md) and [visual coverage](ADMIN_SCREENSHOT_MAP.md). |
 | A32 | Pixel matching for browser chrome and the operating-system taskbar | Not applicable | Comparison covers the admin app viewport. |
@@ -66,4 +66,23 @@ Statuses use **passed**, **pending**, **blocked**, **deferred**, and **not appli
 | Phase 4.2 foundation implementation | Accepted | User approval, 2026-12-08 | None for this milestone. |
 | Phase 4.2 functional acceptance | Passed | [11-test regression](PHASE_4_2_TEST_REPORT.md) | None for the local foundation preview. |
 | Measurable layout corrections | Passed | [Geometry comparison](PHASE_4_2_TEST_REPORT.md#visual-comparison) | None; sidebar/topbar dimensions preserved. |
-| Phase 4.2 overall acceptance | Accepted | User approval, 2026-12-08 | Credential rotation remains blocked; Phase 4.3 is not authorized. |
+| Phase 4.2 overall acceptance | Accepted | User approval, 2026-12-08 | Credential rotation remains an outstanding production issue; Phase 4.3 was subsequently authorized under the separate approved scope below. |
+
+## Phase 4.3 final acceptance review — 2026-12-09
+
+| Requirement | Status | Evidence | Remaining limitation |
+| --- | --- | --- | --- |
+| Staff login, logout, refresh and `/me` session lifecycle | Passed locally | [Implementation report](PHASE_4_3_IMPLEMENTATION_REPORT.md) and [test report](PHASE_4_3_TEST_REPORT.md) | Requires production deployment and operational review before real accounts are used. |
+| CSRF, origin validation, cookies and auth throttling | Passed locally | Backend synthetic integration tests | Multi-instance production must configure a shared rate-limit store; Admin/API deployment must be same-site for `SameSite=Strict` cookies. |
+| Action-level RBAC for existing category/product admin APIs | Passed locally | [Permission matrix](PERMISSION_MATRIX.md); allow/deny and no-write tests | Only currently mounted category/product admin operations are enforced in this phase. |
+| Admin login, session restore, guards, logout and permission navigation | Passed locally | [Login screenshots and Playwright results](PHASE_4_3_TEST_REPORT.md) | Login view is an evidence-based design assumption because the PDF has no Login/Forgot/Reset capture. |
+| Isolated backend and frontend regressions | Passed locally | [Test report](PHASE_4_3_TEST_REPORT.md) | No Atlas or live business data was accessed. |
+| Existing Phase 4.2 route inventory and Admin layout | Passed locally | 40 unique routes; regression report | Later module pages remain placeholders. |
+| Production credential rotation | Outstanding security blocker | Existing Atlas password and `MONGODB_URI` were preserved as instructed | Rotate Atlas/application credentials under a separate controlled production-readiness task. |
+| Phase 4.3 overall acceptance | Accepted locally, 2026-12-09 | Owner approved Phase 4.3 local implementation and functional acceptance; final regression: 120 Backend + 15 Admin Playwright + 93 User-site tests passed | Not production-ready; see the eight production requirements below. Phase 4.4 is not approved or started. No deployment or push is authorized. |
+
+### Final security review — 2026-12-09
+
+The targeted authentication, refresh, RBAC, CSRF/cookie, audit and catalogue regression review is complete. The user accepted Phase 4.3 for local implementation and functional use on 2026-12-09. Local functional acceptance passed; local security verification passed within the tested scope. The isolated backend rerun passed 120/120; Admin Playwright passed 15/15, lint/build passed, and User-site tests/build passed (228 tests total). The first overlapping backend run had one GridFS setup hook timeout; the unchanged serial rerun passed. There were no unauthorized business-data mutations, Atlas operations, or User-site source modifications. The login page is an evidence-based design assumption because the supplied reference has no login screenshot.
+
+This acceptance does not mark the project production-ready. Before production, complete: (1) rotation of previously exposed database credentials; (2) credential-encryption key dependency verification and safe rotation; (3) shared rate-limit storage for multiple backend instances; (4) correct trusted proxy configuration; (5) same-site HTTPS hosting and credentialed CORS; (6) transaction-capable database storage; (7) durable audit persistence and production monitoring; and (8) authentication/session verification in secured staging. No Atlas operation or credential change was performed. Phase 4.4 is not approved or started.

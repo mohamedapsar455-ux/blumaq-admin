@@ -3,8 +3,11 @@ import { ChevronDown, ChevronsLeft, House, Image, Menu, Search, Settings, UserRo
 import { Link } from 'react-router-dom';
 import { menu, menuPath } from '../routes/catalog.js';
 import logo from '../assets/admin-logo.png';
+import { useAuth } from '../auth/auth-context.js';
+import { requiredPermission } from '../routes/catalog.js';
 
 export function AdminProfileDropdown() {
+  const auth = useAuth();
   const details = useRef(null);
   useEffect(() => {
     function closeOutside(event) {
@@ -20,11 +23,12 @@ export function AdminProfileDropdown() {
     }
   }}>
     <summary><ChevronDown size={14} aria-hidden="true" />
-      <span><strong>Admin</strong><small>Foundation preview</small></span>
+      <span><strong>{auth.user?.name || 'Admin'}</strong><small>{auth.user?.email || 'Staff account'}</small></span>
       <span className="profile-avatar"><Image size={17} aria-hidden="true" /></span>
     </summary>
     <div className="profile-menu">
       <Link to="/admin/profile" onClick={() => { details.current.open = false; }}>Profile</Link>
+      <button type="button" onClick={async () => { details.current.open = false; await auth.logout(); }}>Sign out</button>
     </div>
   </details>;
 }
@@ -44,13 +48,16 @@ export function Topbar({ compact, mobileOpen, onCompact, onMobile }) {
   </header>;
 }
 
-export function SidebarMenu({ activePath, query, onNavigate }) {
+export function SidebarMenu({ activePath, query, onNavigate, hasPermission }) {
   const [choices, setChoices] = useState({});
   const active = menuPath(activePath);
   const term = query.trim().toLowerCase();
   const matches = (entry) => entry.label.toLowerCase().includes(term);
+  const allowed = (entry) => !requiredPermission(entry.path || '') || hasPermission(requiredPermission(entry.path || ''));
   const sections = menu.map(([heading, entries]) =>
-    [heading, entries.filter((entry) => matches(entry) || entry.children?.some(matches))])
+    [heading, entries.map((entry) => entry.children
+      ? { ...entry, children: entry.children.filter(allowed) }
+      : entry).filter((entry) => allowed(entry) && (matches(entry) || entry.children?.some(matches)) && (!entry.children || entry.children.length))])
     .filter(([, entries]) => entries.length);
 
   function renderLink(entry, child = false) {
@@ -87,7 +94,7 @@ export function SidebarMenu({ activePath, query, onNavigate }) {
   </nav>;
 }
 
-export function Sidebar({ activePath, onNavigate }) {
+export function Sidebar({ activePath, onNavigate, hasPermission }) {
   const [query, setQuery] = useState('');
   const sidebar = useRef(null);
   useEffect(() => {
@@ -101,7 +108,7 @@ export function Sidebar({ activePath, onNavigate }) {
       <input type="search" placeholder="Search Menu..." aria-label="Search menu"
         value={query} onChange={(event) => setQuery(event.target.value)} />
     </label>
-    <SidebarMenu activePath={activePath} query={query} onNavigate={() => {
+    <SidebarMenu activePath={activePath} query={query} hasPermission={hasPermission} onNavigate={() => {
       setQuery('');
       onNavigate();
     }} />

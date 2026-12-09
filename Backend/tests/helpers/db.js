@@ -17,6 +17,10 @@ async function setupDB() {
     instanceOpts: [{ launchTimeout: 120000, dbPath: fixtureDirectory }],
   });
   const uri = replSet.getUri();
+  const parsed = new URL(uri);
+  if (!['127.0.0.1', 'localhost', '[::1]', '::1'].includes(parsed.hostname) || parsed.username || parsed.password) {
+    throw new Error('Backend tests may connect only to the generated local MongoDB memory replica set');
+  }
   await mongoose.connect(uri);
   return uri;
 }

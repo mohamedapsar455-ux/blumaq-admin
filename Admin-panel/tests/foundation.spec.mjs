@@ -1,7 +1,7 @@
 
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { routes } from '../src/routes/catalog.js';
 import { createAdminApi } from '../src/api/client.js';
 
@@ -16,8 +16,18 @@ const artifact = (name) =>
 
 // Prevent requests to the actual backend and external services
 test.beforeEach(async ({ page, baseURL }) => {
-  await page.route('**/*', (route) => {
+  await page.context().route('**/*', (route) => {
     const url = new URL(route.request().url());
+
+    if (url.pathname.startsWith('/api/admin/auth/')) {
+      const profile = { id: 'fixture-staff', name: 'Fixture Admin', email: 'admin@example.test', isSuperAdmin: true, permissions: [] };
+      const data = url.pathname.endsWith('/me') ? profile
+        : url.pathname.endsWith('/login') ? { staff: profile }
+          : url.pathname.includes('/csrf') ? { csrfToken: 'synthetic-csrf-token' }
+            : url.pathname.endsWith('/logout') ? { loggedOut: true }
+              : { refreshed: true };
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    }
 
     return url.origin === baseURL &&
       !url.pathname.startsWith('/api/')
@@ -28,6 +38,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 
 // TEST 1 — Verify all registered routes
 test('starts, redirects and registers every mapped and proposed route', async ({ page }) => {
+  test.setTimeout(120000);
   const failures = [];
 
   page.on('pageerror', (error) =>
@@ -45,14 +56,13 @@ test('starts, redirects and registers every mapped and proposed route', async ({
   ).toBe(40);
 
   for (const { path, title } of routes) {
-    await page.goto(path);
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
 
-    await expect(
-      page.getByRole('heading', {
-        name: title,
-        exact: true,
-      })
-    ).toBeVisible();
+    if (path === '/admin/auth/login') {
+      await expect(page).toHaveURL(/\/admin$/);
+    } else {
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    }
   }
 
   await page.goto('/admin/missing');
@@ -64,6 +74,116 @@ test('starts, redirects and registers every mapped and proposed route', async ({
   ).toBeVisible();
 
   expect(failures).toEqual([]);
+});
+
+test('renders responsive staff login and accepts the isolated fixture session', async ({ page }) => {
+  let authenticated = false;
+  const runtimeErrors = [];
+  page.on('pageerror', (error) => runtimeErrors.push(error.message));
+  await page.route('**/api/admin/auth/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/me') && !authenticated) {
+      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAUTHORIZED', message: 'Sign in required' } }) });
+    }
+    if (path.endsWith('/csrf/refresh') && !authenticated) {
+      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAUTHORIZED', message: 'Sign in required' } }) });
+    }
+    if (path.endsWith('/login')) authenticated = true;
+    return route.fallback();
+  });
+  await page.setViewportSize({ width: 1875, height: 841 });
+  await page.goto('/admin/auth/login');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.locator('.sidebar')).toHaveCount(0);
+  const screenshotDir = fileURLToPath(new URL('../../coverage/phase4-3/', import.meta.url));
+  await mkdir(screenshotDir, { recursive: true });
+  await page.screenshot({ path: screenshotDir + '/admin-login-desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.login-card')).toBeVisible();
+  await page.screenshot({ path: screenshotDir + '/admin-login-mobile.png', fullPage: true });
+  await page.getByLabel('Email address').fill('admin@example.test');
+  await page.getByRole('textbox', { name: 'Password' }).fill('SyntheticPass123!');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.setViewportSize({ width: 1875, height: 841 });
+  await expect(page.locator('.sidebar')).toBeVisible();
+  expect(runtimeErrors).toEqual([]);
+});
+
+test('denies a direct Admin route when the fixture role lacks its permission', async ({ page }) => {
+  await page.route('**/api/admin/auth/me', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ success: true, data: { id: 'limited-staff', name: 'Limited Staff', email: 'limited@example.test', isSuperAdmin: false, permissions: ['dashboard.view'] } }),
+  }));
+  await page.goto('/admin/category/view');
+  await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Categories' })).toHaveCount(0);
+});
+
+test('shares one refresh across concurrent safe reads and never retries a write', async () => {
+  const client = createAdminApi('http://fixture.invalid/api');
+  let refreshCount = 0;
+  const reads = new Map();
+  client.defaults.adapter = async (config) => {
+    if (config.url.includes('/admin/auth/csrf/refresh')) return { status: 200, data: { success: true, data: { csrfToken: 'fixture-csrf' } }, config, headers: {} };
+    if (config.url.endsWith('/admin/auth/refresh')) { refreshCount++; return { status: 200, data: { success: true, data: { refreshed: true } }, config, headers: {} }; }
+    if (config.method === 'post') {
+      const error = new Error('unauthorized'); error.config = config; error.response = { status: 401 }; error.isAxiosError = true; throw error;
+    }
+    const count = (reads.get(config.url) || 0) + 1;
+    reads.set(config.url, count);
+    if (count === 1) { const error = new Error('unauthorized'); error.config = config; error.response = { status: 401 }; error.isAxiosError = true; throw error; }
+    return { status: 200, data: { success: true, data: config.url }, config, headers: {} };
+  };
+  await Promise.all([client.get('/resource-a'), client.get('/resource-b')]);
+  expect(refreshCount).toBe(1);
+  await expect(client.post('/mutation', { value: 1 })).rejects.toThrow('Sign in is required.');
+  expect(refreshCount).toBe(1);
+});
+
+test('serializes refresh across tabs with the shared origin lock', async () => {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  let lockTail = Promise.resolve();
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { dispatchEvent() {} } });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks: { request: async (_name, callback) => {
+    const previous = lockTail;
+    let release;
+    lockTail = new Promise((resolve) => { release = resolve; });
+    await previous;
+    try { return await callback(); } finally { release(); }
+  } } } });
+  let refreshCount = 0;
+  let activeRefreshes = 0;
+  let maxConcurrentRefreshes = 0;
+  const createTabClient = (path) => {
+    const client = createAdminApi('http://fixture.invalid/api');
+    let resourceCalls = 0;
+    client.defaults.adapter = async (config) => {
+      if (config.url.includes('/admin/auth/csrf/refresh')) return { status: 200, data: { success: true, data: { csrfToken: 'fixture-csrf' } }, config, headers: {} };
+      if (config.url.endsWith('/admin/auth/refresh')) {
+        activeRefreshes++;
+        maxConcurrentRefreshes = Math.max(maxConcurrentRefreshes, activeRefreshes);
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        refreshCount++;
+        activeRefreshes--;
+        return { status: 200, data: { success: true, data: { refreshed: true } }, config, headers: {} };
+      }
+      resourceCalls++;
+      if (resourceCalls === 1) { const error = new Error('expired'); error.config = config; error.response = { status: 401 }; throw error; }
+      return { status: 200, data: { success: true, data: path }, config, headers: {} };
+    };
+    return client;
+  };
+  try {
+    const tabs = [createTabClient('/resource-a'), createTabClient('/resource-b')];
+    await Promise.all([tabs[0].get('/resource-a'), tabs[1].get('/resource-b')]);
+    expect(refreshCount).toBe(2);
+    expect(maxConcurrentRefreshes).toBe(1);
+  } finally {
+    if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow); else delete globalThis.window;
+    if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator); else delete globalThis.navigator;
+  }
 });
 
 // TEST 2 — Sidebar navigation
@@ -156,14 +276,14 @@ test('searches children, resets after navigation and shows no matches', async ({
 });
 
 // TEST 4 — Policy tabs and profile dropdown
-test('supports policy tabs and profile dropdown without issuing API requests', async ({ page }) => {
+test('supports policy tabs and profile dropdown without non-auth API requests', async ({ page }) => {
   const requests = [];
 
   page.on('request', (request) => {
     if (
       new URL(request.url()).pathname.startsWith('/api/')
     ) {
-      requests.push(request.method());
+      requests.push(request.url());
     }
   });
 
@@ -236,7 +356,7 @@ test('supports policy tabs and profile dropdown without issuing API requests', a
     page.locator('.profile-menu')
   ).toBeHidden();
 
-  expect(requests).toEqual([]);
+  expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
 });
 
 // TEST 5 — Shared Admin UI components
@@ -574,7 +694,7 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
     if (
       new URL(request.url()).pathname.startsWith('/api/')
     ) {
-      requests.push(request.method());
+      requests.push(request.url());
     }
   });
 
@@ -676,7 +796,7 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
     path: artifact('third-party-tabs.png'),
   });
 
-  expect(requests).toEqual([]);
+  expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
   expect(failures).toEqual([]);
 });
 
@@ -693,7 +813,7 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
     if (
       new URL(request.url()).pathname.startsWith('/api/')
     ) {
-      requests.push(request.method());
+      requests.push(request.url());
     }
   });
 
@@ -791,6 +911,6 @@ test('ADM-002: all System Setup tabs support navigation', async ({ page }) => {
     path: artifact('system-setup-tabs.png'),
   });
 
-  expect(requests).toEqual([]);
+  expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
   expect(failures).toEqual([]);
 });

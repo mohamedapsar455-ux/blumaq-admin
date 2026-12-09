@@ -2,17 +2,18 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { AdminLayout } from './layouts/AdminLayout.jsx';
+import { AuthProvider, ProtectedRoute } from './auth/AuthContext.jsx';
+import { AdminLogin } from './pages/AdminLogin.jsx';
 
 import {
   Dashboard,
   PendingPage,
 } from './pages/FoundationPages.jsx';
 
-import { routes } from './routes/catalog.js';
+import { requiredPermission, routes } from './routes/catalog.js';
 
 export default function App() {
-  return (
-    <Routes>
+  return <AuthProvider><Routes>
       <Route
         path="/"
         element={<Navigate to="/admin" replace />}
@@ -25,29 +26,30 @@ export default function App() {
         }
       />
 
+      <Route path="/admin/auth/login" element={<AdminLogin />} />
+
       <Route element={<AdminLayout />}>
-        {routes.map((page) => (
+        {routes.filter((page) => page.path !== '/admin/auth/login').map((page) => (
           <Route
             key={page.path}
             path={page.path}
-            element={
+            element={<ProtectedRoute permission={requiredPermission(page.path)}>{
               page.path === '/admin'
                 ? <Dashboard />
                 : <PendingPage page={page} />
-            }
+            }</ProtectedRoute>}
           />
         ))}
 
         <Route
           path="*"
-          element={
+          element={<ProtectedRoute>{
             <PendingPage
               page={{ title: 'Page not found' }}
               missing={true}
             />
-          }
+          }</ProtectedRoute>}
         />
       </Route>
-    </Routes>
-  );
+  </Routes></AuthProvider>;
 }

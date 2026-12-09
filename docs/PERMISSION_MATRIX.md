@@ -1,16 +1,29 @@
-# Permission Matrix — DESIGN
+# Permission Matrix — Phase 4.3 Enforcement
 
-> Status: designed in Phase 1, to be implemented in Phase 9 (enforcement) and Phase 18 (role UI).
+> Status: design contract retained. Phase 4.3 implements live permission resolution and enforcement for the currently mounted category and product administration APIs. Role management UI and later module APIs remain out of scope.
 
 ## Model
 
-- **Deny by default.** Every admin route declares `requirePermission('<module>.<action>')`. A route without a declaration fails at startup (a guard test enforces this).
+- **Deny by default.** Every data-bearing admin route declares `requirePermission('<module>.<action>')`. The backend route coverage test checks every currently mounted category/product administration route.
 - The role form shows 8 **modules** (spec §28). Each module expands to a fixed set of fine-grained **permissions**. Ticking a module grants all of its permissions. Finer per-action editing is a proposed extension and is not shown in the reference form.
 - `isSuperAdmin` bypasses checks, except where re-authentication is required. It can only be set by `Backend/scripts/create-super-admin.js` or by another super admin.
 - **No self-escalation:** a staff member cannot edit their own role, cannot assign a role holding permissions they lack, and cannot create or modify super admins.
-- Permissions are resolved on every request from the role document (cached ≤ 30 s and invalidated on role change). Role changes therefore apply without re-login. Deactivating an employee or role bumps `tokenVersion`, which revokes active sessions.
+- For Phase 4.3, permissions are resolved from the active role on every protected request without a role cache. Permission changes apply on the next request without re-login. Staff status, role status, session revocation and token version are checked on each request.
 - The frontend hides sidebar items for missing permissions, guards routes with a 403 page, and hides action buttons. The backend is the source of truth.
 - Customers have no staff permissions. Customer tokens are rejected by all `/api/admin` routes.
+
+## Phase 4.3 implementation boundary
+
+- Active role permission strings and the documented module-to-permission grants are read on each protected request. No role permission cache is used.
+- `isSuperAdmin` bypasses the implemented checks as specified above. This phase does not implement re-authentication-protected actions or any later-phase mutation endpoint.
+- Implemented backend checks: category list/create/update/archive use `category.view/create/update/delete`; product list/create/update/archive use `product.view/create/update/archive`.
+- Those write routes also require a session-bound CSRF token. Public catalogue routes remain unguarded and preserve their existing visibility behavior.
+- Every current protected category/product route has an explicit action guard. Additional API routes added in later phases must declare their permission before being mounted.
+- Sidebar and direct-route permission names are mapped from this matrix. Their hiding/403 behavior is a usability layer; backend authorization remains authoritative.
+- A denied permission is audited before the request ends. If the audit store is unavailable, the request fails closed with 503 and the protected handler does not run.
+- Category/product data changes and their success audit event share one MongoDB transaction. If audit persistence fails, the data change rolls back. Logout and replay revocation remain effective even if their audit event cannot be stored; auth cookies are cleared and the API returns 503.
+- Final review (2026-12-09) reconfirmed live staff status, role status and permissions, session revocation, and token-version checks; backend denial tests assert no protected catalogue mutation. Client route/sidebar checks are convenience only and cannot grant API access.
+- Phase 4.3 was accepted for local implementation and functional scope on 2026-12-09. This does not imply production readiness: production must complete the credential, key, shared limiter, trusted proxy, same-site HTTPS/CORS, transactional database, durable audit/monitoring, and secured staging requirements in the acceptance report.
 
 ## Module → permissions
 

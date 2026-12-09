@@ -65,6 +65,8 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--border); border-radius: 8px; min-width: 155px; box-shadow: 0 8px 20px #20304718; }
 .profile-menu a { display: block; padding: 14px 18px; }
 .profile-menu a:hover { background: #f4f8fc; }
+.profile-menu button { display: block; width: 100%; padding: 14px 18px; border: 0; background: white; text-align: left; color: inherit; }
+.profile-menu button:hover { background: #f4f8fc; }
 
 .sidebar { background: var(--sidebar-blue); color: var(--nav-text); overflow: auto;
   scrollbar-width: thin; scrollbar-color: #7394b8 transparent; }
@@ -205,3 +207,24 @@ dialog::backdrop { background: #112b4966; }
   .stats-card-small .stat-icon { width: 17px; height: 17px; }
   .admin-footer { font-size: 15px; }
 }
+
+.login-page { min-height: 100dvh; display: grid; place-items: center; padding: 28px 18px; background: #f5f8fb; }
+.login-card { width: min(100%, 440px); padding: 38px 40px 42px; border: 1px solid #e3eaf0; border-radius: 14px; background: #fff; box-shadow: 0 16px 48px #15314c12; }
+.login-logo { display: block; width: 52px; height: 52px; object-fit: contain; margin-bottom: 26px; }
+.login-eyebrow { margin: 0 0 8px; color: #0076bc; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.login-card h1 { margin: 0; color: #203348; font-size: 28px; line-height: 1.25; }
+.login-description { margin: 9px 0 26px; color: #627488; font-size: 15px; line-height: 1.5; }
+.login-card form > label { display: block; margin: 17px 0 7px; color: #334257; font-size: 14px; font-weight: 600; }
+.login-card input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cbd7e1; border-radius: 6px; background: white; color: #203348; }
+.login-password { position: relative; }
+.login-password input { padding-right: 48px; }
+.password-toggle { position: absolute; top: 0; right: 0; width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: transparent; color: #65798e; }
+.login-submit { width: 100%; min-height: 47px; margin-top: 22px; border: 0; border-radius: 6px; background: #0076bc; color: white; font-size: 15px; font-weight: 700; }
+.login-submit:hover:not(:disabled) { background: #0065a2; }
+.login-error { margin: 14px 0 0; color: #ae303b; font-size: 14px; line-height: 1.4; }
+.auth-loading { min-height: 100dvh; display: grid; place-items: center; background: #f5f8fb; }
+.auth-loading span { width: 30px; height: 30px; border: 3px solid #c9dce9; border-top-color: #0076bc; border-radius: 50%; animation: auth-spin .7s linear infinite; }
+.forbidden-page { min-height: 50vh; display: grid; align-content: center; justify-items: center; color: #334257; text-align: center; }
+.forbidden-page h1 { margin-bottom: 4px; }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+@media (max-width: 480px) { .login-card { padding: 30px 24px 34px; } }

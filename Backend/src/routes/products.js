@@ -5,7 +5,9 @@ const { z } = require('zod');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { validate } = require('../middleware/validate');
-const { requireStaff } = require('../middleware/auth');
+const { requireStaff, requirePermission } = require('../middleware/auth');
+const { createCsrf } = require('../middleware/csrf');
+const { withAuditedMutation } = require('../services/audit.service');
 const { success, created, paginated, fail } = require('../utils/response');
 const { AppError } = require('../utils/AppError');
 
@@ -23,6 +25,7 @@ const filterValues = z.union([z.string(), z.array(z.string()).max(20)])
 function createRouter(env) {
   const router = express.Router();
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const csrf = createCsrf(env);
 
   const visibleProducts = publicProductFilter(env);
 
@@ -197,7 +200,7 @@ function createRouter(env) {
   });
 
   // ---- Admin: list all products ----
-  router.get('/admin/list', staffAuth, async (req, res, next) => {
+  router.get('/admin/list', staffAuth, requirePermission('product.view'), async (req, res, next) => {
     try {
       const page = Math.max(1, parseInt(req.query.page) || 1);
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
@@ -237,55 +240,54 @@ function createRouter(env) {
     params: z.object({}),
   });
 
-  router.post('/', staffAuth, validate(createSchema), async (req, res, next) => {
+  router.post('/', staffAuth, requirePermission('product.create'), csrf.session, validate(createSchema), async (req, res, next) => {
     try {
       const data = req.validated.body;
-      const category = await Category.findById(data.category);
-      if (!category) return fail(res, 'Category not found', 400, 'INVALID_CATEGORY');
-
-      const product = await Product.create({
-        sku: data.sku.toUpperCase(),
-        slug: data.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        name: data.name,
-        category: category._id,
-        metalLabel: data.metalLabel,
-        pricePaise: data.pricePaise || 0,
-        shortDescription: data.shortDescription,
-        status: 'draft',
-        verification: 'pending',
-        priceVerification: 'pending',
+      const product = await withAuditedMutation(req, { action: 'product.create', entity: 'product' }, async (session) => {
+        const category = await Category.findById(data.category).session(session);
+        if (!category) return null;
+        const [createdProduct] = await Product.create([{
+          sku: data.sku.toUpperCase(),
+          slug: data.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          name: data.name,
+          category: category._id,
+          metalLabel: data.metalLabel,
+          pricePaise: data.pricePaise || 0,
+          shortDescription: data.shortDescription,
+          status: 'draft',
+          verification: 'pending',
+          priceVerification: 'pending',
+        }], { session });
+        return createdProduct;
       });
+      if (!product) return fail(res, 'Category not found', 400, 'INVALID_CATEGORY');
       return created(res, product);
     } catch (err) { next(err); }
   });
 
   // ---- Admin: update product ----
-  router.put('/:id', staffAuth, async (req, res, next) => {
+  router.put('/:id', staffAuth, requirePermission('product.update'), csrf.session, async (req, res, next) => {
     try {
       if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         return fail(res, 'Invalid product ID', 400, 'INVALID_ID');
       }
-      const product = await Product.findByIdAndUpdate(
-        req.params.id,
-        { $set: req.body },
-        { returnDocument: 'after', runValidators: true },
-      );
+      const product = await withAuditedMutation(req, { action: 'product.update', entity: 'product' }, (session) => Product.findByIdAndUpdate(
+        req.params.id, { $set: req.body }, { returnDocument: 'after', runValidators: true, session },
+      ));
       if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
       return success(res, product);
     } catch (err) { next(err); }
   });
 
   // ---- Admin: archive product ----
-  router.delete('/:id', staffAuth, async (req, res, next) => {
+  router.delete('/:id', staffAuth, requirePermission('product.archive'), csrf.session, async (req, res, next) => {
     try {
       if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         return fail(res, 'Invalid product ID', 400, 'INVALID_ID');
       }
-      const product = await Product.findByIdAndUpdate(
-        req.params.id,
-        { archivedAt: new Date(), archivedBy: req.staff.sub, status: 'archived' },
-        { returnDocument: 'after' },
-      );
+      const product = await withAuditedMutation(req, { action: 'product.archive', entity: 'product' }, (session) => Product.findByIdAndUpdate(
+        req.params.id, { archivedAt: new Date(), archivedBy: req.staff.sub, status: 'archived', }, { returnDocument: 'after', session },
+      ));
       if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
       return success(res, { archived: true, sku: product.sku });
     } catch (err) { next(err); }

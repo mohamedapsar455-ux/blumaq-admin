@@ -5,12 +5,15 @@ const { z } = require('zod');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const { validate } = require('../middleware/validate');
-const { requireStaff } = require('../middleware/auth');
+const { requireStaff, requirePermission } = require('../middleware/auth');
+const { createCsrf } = require('../middleware/csrf');
+const { withAuditedMutation } = require('../services/audit.service');
 const { success, created, paginated, fail } = require('../utils/response');
 
 function createRouter(env) {
   const router = express.Router();
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const csrf = createCsrf(env);
   const visibleProducts = publicProductFilter(env);
 
   // ---- Public: list categories ----
@@ -69,7 +72,7 @@ function createRouter(env) {
   });
 
   // ---- Admin: list all categories ----
-  router.get('/admin/list', staffAuth, async (_req, res, next) => {
+  router.get('/admin/list', staffAuth, requirePermission('category.view'), async (_req, res, next) => {
     try {
       const docs = await Category.find({ archivedAt: null })
         .sort({ displayOrder: 1 })
@@ -88,41 +91,40 @@ function createRouter(env) {
     params: z.object({}),
   });
 
-  router.post('/', staffAuth, validate(createSchema), async (req, res, next) => {
+  router.post('/', staffAuth, requirePermission('category.create'), csrf.session, validate(createSchema), async (req, res, next) => {
     try {
       const { name, slug } = req.validated.body;
-      const doc = await Category.create({ name, slug: slug.toLowerCase() });
+      const doc = await withAuditedMutation(req, { action: 'category.create', entity: 'category' }, async (session) => {
+        const [createdDoc] = await Category.create([{ name, slug: slug.toLowerCase() }], { session });
+        return createdDoc;
+      });
       return created(res, doc);
     } catch (err) { next(err); }
   });
 
   // ---- Admin: update category ----
-  router.put('/:id', staffAuth, async (req, res, next) => {
+  router.put('/:id', staffAuth, requirePermission('category.update'), csrf.session, async (req, res, next) => {
     try {
       if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         return fail(res, 'Invalid category ID', 400, 'INVALID_ID');
       }
-      const doc = await Category.findByIdAndUpdate(
-        req.params.id,
-        { $set: req.body },
-        { returnDocument: 'after', runValidators: true },
-      );
+      const doc = await withAuditedMutation(req, { action: 'category.update', entity: 'category' }, (session) => Category.findByIdAndUpdate(
+        req.params.id, { $set: req.body }, { returnDocument: 'after', runValidators: true, session },
+      ));
       if (!doc) return fail(res, 'Category not found', 404, 'NOT_FOUND');
       return success(res, doc);
     } catch (err) { next(err); }
   });
 
   // ---- Admin: archive category ----
-  router.delete('/:id', staffAuth, async (req, res, next) => {
+  router.delete('/:id', staffAuth, requirePermission('category.delete'), csrf.session, async (req, res, next) => {
     try {
       if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         return fail(res, 'Invalid category ID', 400, 'INVALID_ID');
       }
-      const doc = await Category.findByIdAndUpdate(
-        req.params.id,
-        { archivedAt: new Date(), archivedBy: req.staff.sub, status: 'inactive' },
-        { returnDocument: 'after' },
-      );
+      const doc = await withAuditedMutation(req, { action: 'category.archive', entity: 'category' }, (session) => Category.findByIdAndUpdate(
+        req.params.id, { archivedAt: new Date(), archivedBy: req.staff.sub, status: 'inactive' }, { returnDocument: 'after', session },
+      ));
       if (!doc) return fail(res, 'Category not found', 404, 'NOT_FOUND');
       return success(res, { archived: true, slug: doc.slug });
     } catch (err) { next(err); }

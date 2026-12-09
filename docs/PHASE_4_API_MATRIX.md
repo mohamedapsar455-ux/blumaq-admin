@@ -47,3 +47,31 @@ All paths in this table are **proposed**. Services are planned responsibilities 
 | Recovery, profile, password change / uncaptured | No contract selected beyond mounted auth above | Auth/account handlers / session and recovery / Staff, Otp, Session | Session or restricted recovery proof as applicable | Strict per-flow schema once agreed | Redacted account response and generic recovery errors | Deferred pending scope/evidence. Rate limits, expiry, revocation and no account enumeration. |
 
 Sidebar labels, form Reset, tabs and client navigation are UI interactions. They require no independent API beyond the underlying page contracts.
+
+## Phase 4.3 implemented authentication and authorization
+
+The following live contracts supersede the earlier planning descriptions above for staff authentication. All tests use the local MongoDB memory replica set; this does not authorize or imply an Atlas operation.
+
+| Method and endpoint | Guard / behavior | Cookies and CSRF | Result |
+| --- | --- | --- | --- |
+| GET `/api/admin/auth/csrf` | Issues a signed double-submit token bound to an anonymous pre-login context | HttpOnly context cookie at `/api/admin`; readable CSRF cookie at `/api`; SameSite Strict, Secure in production | 200 with CSRF token in response data |
+| POST `/api/admin/auth/login` | Per-IP request limit plus failed-attempt throttle per normalized account identity, schema validation, generic account/password failure, active staff and active role check, login audit | Requires pre-login CSRF header; sets 10-minute HttpOnly access cookie and 7-day HttpOnly refresh cookie | 200 safe staff summary; invalid credentials return generic 401 |
+| GET `/api/admin/auth/me` | Validates JWT, active staff, token version, unrevoked session, and current active role | Access cookie | 200 allow-listed staff summary and current permissions; 401 otherwise |
+| GET `/api/admin/auth/csrf/session` | Requires active staff session | Issues CSRF token bound to session ID | 200 token |
+| GET `/api/admin/auth/csrf/refresh` | Resolves the refresh session, including after access-token expiry | Issues CSRF token bound to that session | 200 token or 401 |
+| POST `/api/admin/auth/refresh` | IP throttled; fixed session expiry; atomic single-use refresh hash rotation; prior-token reuse revokes session | Refresh cookie plus session-bound CSRF | 200 rotates cookies; invalid, expired, or replayed session returns 401 |
+| POST `/api/admin/auth/logout` | Revokes the session | Refresh cookie plus session-bound CSRF; clears auth and CSRF cookies with matching paths and attributes | 200 `{loggedOut:true}` |
+
+Current permission checks are live on every request, without a role cache. Category and product action guards and denial tests are listed in [PERMISSION_MATRIX.md](PERMISSION_MATRIX.md). All category/product writes require session-bound CSRF. An origin outside `USER_SITE_URL` and `ADMIN_PANEL_URL` is rejected before routing. The defaults are 8 login requests per 15 minutes per IP, 5 failed logins per normalized account per 15 minutes, and 30 refresh requests per 15 minutes per IP. The account key is HMAC-derived and not logged or returned. Production multi-instance deployments need a shared rate-limit store; the default in-memory store is process-local. Configure Express `trust proxy` to the trusted proxy hop count in proxied deployments.
+
+Refresh requests are atomic: only one request can replace the current refresh hash. A later submission of any recorded prior hash revokes that session. Within a tab, the frontend shares one refresh promise; across tabs it uses the Web Locks API. Browsers without Web Locks require reauthentication rather than attempting an uncoordinated refresh. The frontend retries only safe read methods after refresh. Mutations are never replayed automatically.
+
+Audit events are required for authentication decisions and protected category/product operations. Login creates a session only if its audit event commits. Successful category/product writes and their audit records commit in the same transaction; audit failure rolls the write back. Permission-denial audit failure returns 503 before the handler. Logout and replay revocation remain in force and cookies clear even if the audit record fails. These behaviors require transaction-capable MongoDB and durable audit storage in production.
+
+No customer auth, role CRUD, staff management, password recovery, integration-secret viewing, dashboard endpoints, or later-phase module endpoint was added. Existing public catalogue routes were left public.
+
+## Phase 4.3 local acceptance and production boundary
+
+Accepted locally on 2026-12-09: 120 backend, 15 Admin Playwright, and 93 User-site tests passed (228 total); both production builds passed; Admin lint had zero errors or warnings; all 40 Admin routes are unique. The login screen is a design assumption because the original reference contains no login screenshot. No User-site source was changed, no unauthorized business mutation occurred, and no Atlas operation was performed.
+
+This does not establish production readiness. Production requires exposed database credential rotation; verification of credential-encryption key dependencies and safe rotation; shared rate-limit storage; exact trusted proxy configuration; same-site HTTPS Admin/API hosting with credentialed CORS; transaction-capable database storage; durable audit persistence and monitoring; and authentication/session verification in secured staging.

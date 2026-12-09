@@ -328,3 +328,32 @@ export function pageTabs(path) {
     group.some((tab) => tab.path === normalized)
   );
 }
+
+export function requiredPermission(path) {
+  if (path === '/admin') return 'dashboard.view';
+  if (path.startsWith('/admin/category/')) return 'category.view';
+  if (path.startsWith('/admin/product/product-enquiry')) return 'enquiry.view';
+  if (path.startsWith('/admin/product/add-new')) return 'product.create';
+  if (path.startsWith('/admin/product/')) return 'product.view';
+  if (path.startsWith('/admin/bulk/')) return 'bulk.view';
+  if (path.startsWith('/admin/orders/')) return 'order.view';
+  if (path.startsWith('/admin/banner/')) return 'banner.view';
+  if (path.startsWith('/admin/deal/')) return 'promotion.deal_manage';
+  if (path.startsWith('/admin/business-settings/announcement')) return 'promotion.announcement';
+  if (path.startsWith('/admin/blog_category/')) return 'blog.view';
+  if (path.startsWith('/admin/blog/')) return 'blog.view';
+  if (path.startsWith('/admin/stock/')) return 'wishlist.view';
+  if (path.startsWith('/admin/coupon/')) return 'coupon.view';
+  if (path.startsWith('/admin/enquiry')) return 'enquiry.view';
+  if (path.startsWith('/admin/customer/')) return 'customer.view';
+  if (path.startsWith('/admin/custom-role/')) return 'role.view';
+  if (path.startsWith('/admin/employee/add-new')) return 'employee.create';
+  if (path.startsWith('/admin/employee/')) return 'employee.view';
+  if (path.startsWith('/admin/business-settings/social-media')) return 'social.manage';
+  if (/\/business-settings\/(terms-condition|privacy-policy|shipping-and-return|csr-policy)/.test(path)) return 'page.view';
+  if (/\/business-settings\/(sms-module|mail-config|payment-methods|recaptcha|google-map-apis|push-notification-setup|social-media-login)/.test(path)) return 'settings.integrations';
+  if (path.includes('/business-settings/web-config/environment-setup')) return 'system.environment_view';
+  if (path.startsWith('/admin/business-settings/')) return 'settings.business';
+  if (path === '/admin/profile') return 'employee.view';
+  return null;
+}

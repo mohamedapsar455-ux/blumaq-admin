@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-08 (Phase 4.2 accepted)_
+_Last updated: 2026-12-09 (Phase 4.3 final security review)_
 
 ## Current phase
 
-**Phase 4.2 — Admin React foundation accepted with documented visual limitations.**
+**Phase 4.3 — Staff authentication and role-based permissions accepted for local implementation and functional use (2026-12-09).** Not production-ready; Phase 4.4 has not been approved or started. Phase 4.2 remains accepted with documented visual limitations.
 
 ## Phases (revised 7-phase plan)
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-08 (Phase 4.2 accepted)_
 | 1 Project Audit | ✅ Complete (approved) |
 | 2 Backend Foundation | ✅ Complete (2A–2G, approved) |
 | 3 Customer UI Conversion | ✅ Implementation complete (3A–3G), acceptance pending |
-| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 foundation accepted; later work not started |
+| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3 local implementation and functional acceptance passed; Phase 4.4 not started |
 | 5 Promotions, Content, Customers, Shopping and Orders | ⏳ Pending (blocked on screenshots) |
 | 6 Employees, Enquiries, Business Setup, Integrations and Settings | ⏳ Pending |
 | 7 Legacy Migration, Full Testing and Deployment | ⏳ Pending |
@@ -1120,3 +1120,15 @@ The owner-provided handover authorized continuation of Phase 4.2. Preserved the 
 Corrected dashboard positions from the measured comparison: analytics card y=209, headline cards x=430/y=296, status tiles x=430/y=491. Preserved the 354 px sidebar and 82 px topbar. Increased footer typography to 19 px and aligned attribution wrapping and footer links to the reference. Strengthened sidebar strokes and replaced the category filter, storefront, and chart bar glyphs with local SVGs. No project-local admin font assets or source font metadata exist; minor font/icon differences are accepted limitations, with no pixel-perfect claim. Final isolated verification passed lint, build, and 11/11 Playwright tests. Before/after captures are local ignored artifacts, with a desktop reference comparison image. The user accepted Phase 4.2 on 2026-12-08: foundation implementation accepted, functional acceptance passed, measurable corrections passed, visual acceptance accepted with documented limitations. Credentials remain unconfirmed; Phase 4.3 was not started. [Final report](PHASE_4_2_TEST_REPORT.md) · [Implementation details](PHASE_4_2_IMPLEMENTATION_REPORT.md)
 
 Added the reference PDF path to `.gitignore`; `git check-ignore` verified that the PDF itself is excluded. No commit or push was made.
+
+## 2026-12-08 Phase 4.3 staff authentication and permissions
+
+Implemented the approved staff-only authentication scope on `phase-4-admin` from checkpoint `c4fb6204ce1f261cb81183efef7ae6f32b9455ef`. Added 10-minute access cookies, seven-day fixed-lifetime rotating refresh sessions, current staff/role/version checks, session-bound signed CSRF, origin validation, per-IP and account-based auth throttling, fail-closed audit behavior and action-level permissions for existing category/product admin APIs. Added the Admin login screen, route/session guards, logout, permission-filtered navigation and safe refresh behavior with same-origin cross-tab locking. The 40 route definitions and accepted Phase 4.2 shell remain.
+
+Backend isolated verification passed 120/120 tests; Admin ESLint passed with zero errors/warnings, production build passed and Playwright passed 15/15. User-site tests passed 93/93 and its production build succeeded. Admin route coverage confirms 40 registered unique routes. The current detailed results are in the [Phase 4.3 test report](PHASE_4_3_TEST_REPORT.md).
+
+Backend tests use only the local MongoDB memory replica set; the fixture helper rejects non-loopback and credential-bearing database URIs. Browser checks use synthetic auth fixtures and block other API/external traffic. No Atlas connection, live catalogue read/write or GridFS operation occurred. The existing Atlas password and `MONGODB_URI` remain unchanged; credential rotation remains an outstanding pre-production security issue, and the credential-encryption key was not changed because its data dependencies remain unverified. The reference PDF has no login-page capture; visual matching of the new login page is therefore limited to the accepted Admin design language. Phase 4.3 awaits owner acceptance. Phase 4.4, deployment, commit and push were not started.
+
+## 2026-12-09 Phase 4.3 final security review
+
+Reviewed account-based throttling, session refresh/replay behavior, permission/session enforcement, CSRF/cookie/origin controls, audit failure policy, and public catalogue regression. The user accepted Phase 4.3 locally on 2026-12-09. Local functional acceptance passed and local security verification passed within the tested scope. Final serial backend verification passed 120/120; Admin Playwright 15/15, Admin lint/build, User-site tests 93/93 and User-site build passed (228 tests total). An overlapping initial backend run timed out one GridFS setup hook (119 passed); the unmodified serial rerun passed. Route inventory remains 40 unique routes. No unauthorized business mutation, Atlas operation, credential change, User-site source change, or push occurred. Production requirements remain outstanding; Phase 4.4 is not approved or started. The user authorized the local Phase 4.3 checkpoint; see [final review results](PHASE_4_3_TEST_REPORT.md).
