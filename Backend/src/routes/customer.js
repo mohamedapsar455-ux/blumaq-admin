@@ -49,7 +49,7 @@ function createRouter(env) {
   const customerCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api/customer', maxAge: 24 * 60 * 60 * 1000 };
   const clearCookie = (res) => res.clearCookie('customer_token', { path: customerCookie.path, httpOnly: true, secure: customerCookie.secure, sameSite: customerCookie.sameSite });
   const tokenHash = (token) => crypto.createHmac('sha256', env.REFRESH_TOKEN_SECRET).update(token).digest('hex');
-  const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false });
+  const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(env.AUTH_LOGIN_LIMIT) || 8, standardHeaders: true, legacyHeaders: false });
   router.use((req, res, next) => {
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
       const origin = req.get('origin');
@@ -130,6 +130,23 @@ function createRouter(env) {
       return success(res, user);
     } catch (error) { if (error instanceof z.ZodError) return fail(res, 'Invalid profile details', 400, 'VALIDATION_ERROR'); if (error.code === 11000) return fail(res, 'Phone number is already in use', 409, 'ACCOUNT_EXISTS'); next(error); }
   });
+
+  router.post('/change-password', customerAuth, async (req, res, next) => {
+    try {
+      const input = z.object({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(10).max(200) }).strict().parse(req.body);
+      if (input.currentPassword === input.newPassword) return fail(res, 'New password must differ from the current password', 400, 'SAME_PASSWORD');
+      const user = await User.findById(req.customer._id).select('+passwordHash tokenVersion');
+      if (!user || !user.passwordHash) return fail(res, 'Account not found', 404, 'NOT_FOUND');
+      const matches = await bcrypt.compare(input.currentPassword, user.passwordHash);
+      if (!matches) return fail(res, 'Current password is incorrect', 401, 'INVALID_CREDENTIALS');
+      user.passwordHash = await bcrypt.hash(input.newPassword, 12);
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+      await user.save({ validateModifiedOnly: true });
+      await Session.updateMany({ subjectType: 'user', subject: user._id, revokedAt: null, _id: { $ne: req.customerSession._id } }, { $set: { revokedAt: new Date() } });
+      return success(res, { changed: true });
+    } catch (error) { if (error instanceof z.ZodError) return fail(res, 'Invalid password change input', 400, 'VALIDATION_ERROR'); next(error); }
+  });
+
   router.post('/addresses', customerAuth, async (req, res, next) => {
     try {
       const address = addressSchema.parse(req.body);

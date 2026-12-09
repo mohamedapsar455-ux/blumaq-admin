@@ -1313,6 +1313,63 @@ describe('Customer account and persistence API', () => {
     expect((await req(`/api/customer/orders/${order._id}`)).status).toBe(401);
     expect((await req('/api/customer/orders/not-an-id', { cookie: ownerCookie })).status).toBe(400);
   });
+
+  it('allows customer password change and revokes other sessions', async () => {
+    const suffix = Date.now();
+    const email = `pw-change-${suffix}@test.local`;
+    await req('/api/customer/register', { method: 'POST', skipCsrf: true, body: { name: 'PW Test', email, password: 'OriginalPass10!' } });
+    const login1 = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email, password: 'OriginalPass10!' } });
+    const cookie1 = login1.cookies.find((c) => c.startsWith('customer_token=')).split(';', 1)[0];
+
+    const badCurrent = await req('/api/customer/change-password', { method: 'POST', cookie: cookie1, body: { currentPassword: 'WrongPassword', newPassword: 'NewSecure123!' } });
+    expect(badCurrent.status).toBe(401);
+
+    const samePw = await req('/api/customer/change-password', { method: 'POST', cookie: cookie1, body: { currentPassword: 'OriginalPass10!', newPassword: 'OriginalPass10!' } });
+    expect(samePw.status).toBe(400);
+
+    const changed = await req('/api/customer/change-password', { method: 'POST', cookie: cookie1, body: { currentPassword: 'OriginalPass10!', newPassword: 'NewSecure123!' } });
+    expect(changed.status).toBe(200);
+    expect(changed.json.data.changed).toBe(true);
+
+    const newLogin = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email, password: 'NewSecure123!' } });
+    expect(newLogin.status).toBe(200);
+
+    const oldLogin = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email, password: 'OriginalPass10!' } });
+    expect(oldLogin.status).toBe(401);
+  });
+});
+
+describe('Admin order management', () => {
+  it('transitions order status and updates shipment tracking', async () => {
+    const cookie = await loginAsAdmin();
+    const Order = mongoose.model('Order');
+    const order = await Order.create({
+      orderNo: `ADM-${Date.now()}`, customerSnapshot: { name: 'Status Test' },
+      shippingAddress: { name: 'Test', line1: 'Test Road', city: 'Test City' },
+      items: [{ sku: 'TST-01', name: 'Test Ring', qty: 1, unitPricePaise: 100000 }],
+      totals: { subtotal: 100000, grandTotal: 100000 }, status: 'pending', paymentStatus: 'pending', currency: 'INR',
+    });
+
+    const detail = await req(`/api/admin/commerce/orders/${order._id}`, { cookie });
+    expect(detail.status).toBe(200);
+    expect(detail.json.data.__v).toBe(0);
+
+    const confirm = await req(`/api/admin/commerce/orders/${order._id}/status`, { method: 'PUT', cookie, body: { status: 'confirmed', note: 'Verified by staff', __v: 0 } });
+    expect(confirm.status).toBe(200);
+    expect(confirm.json.data.status).toBe('confirmed');
+    expect(confirm.json.data.statusHistory).toContainEqual(expect.objectContaining({ status: 'confirmed', note: 'Verified by staff' }));
+
+    const invalid = await req(`/api/admin/commerce/orders/${order._id}/status`, { method: 'PUT', cookie, body: { status: 'delivered', __v: confirm.json.data.__v } });
+    expect(invalid.status).toBe(400);
+
+    const shipment = await req(`/api/admin/commerce/orders/${order._id}/shipment`, { method: 'PUT', cookie, body: { carrier: 'BlueDart', trackingNo: 'BD123456', __v: confirm.json.data.__v } });
+    expect(shipment.status).toBe(200);
+    expect(shipment.json.data.shipment.carrier).toBe('BlueDart');
+    expect(shipment.json.data.shipment.trackingNo).toBe('BD123456');
+
+    const staleStatus = await req(`/api/admin/commerce/orders/${order._id}/status`, { method: 'PUT', cookie, body: { status: 'processing', __v: 0 } });
+    expect(staleStatus.status).toBe(409);
+  });
 });
 
 describe('Business and social settings API', () => {

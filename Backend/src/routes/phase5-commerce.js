@@ -213,11 +213,88 @@ function createRouter(env) {
     try {
       if (!mongoose.Types.ObjectId.isValid(req.validated.params.id)) return fail(res, 'Invalid order ID', 400, 'INVALID_ID');
       const order = await Order.findById(req.validated.params.id).select(
-        'orderNo user customerSnapshot shippingAddress billingAddress storePickup items.product items.sku items.name items.image items.purity items.colour items.diamondQuality items.size items.qty items.unitPricePaise items.discountPaise items.taxPercent items.taxPaise items.shippingPaise items.lineTotalPaise coupon.code coupon.discountPaise giftMessage.to giftMessage.message giftMessage.from totals currency paymentMethod paymentStatus status statusHistory.status statusHistory.at statusHistory.note shipment.carrier shipment.trackingNo shipment.trackingUrl shipment.shippedAt shipment.deliveredAt invoice.number invoice.assetId invoice.issuedAt createdAt updatedAt',
+        'orderNo user customerSnapshot shippingAddress billingAddress storePickup items.product items.sku items.name items.image items.purity items.colour items.diamondQuality items.size items.qty items.unitPricePaise items.discountPaise items.taxPercent items.taxPaise items.shippingPaise items.lineTotalPaise coupon.code coupon.discountPaise giftMessage.to giftMessage.message giftMessage.from totals currency paymentMethod paymentStatus status statusHistory.status statusHistory.at statusHistory.note shipment.carrier shipment.trackingNo shipment.trackingUrl shipment.shippedAt shipment.deliveredAt invoice.number invoice.assetId invoice.issuedAt createdAt updatedAt __v',
       ).lean();
       if (!order) return fail(res, 'Order not found', 404, 'NOT_FOUND');
       return success(res, order);
     } catch (error) { next(error); }
+  });
+
+  const TRANSITION_MAP = {
+    pending: ['confirmed', 'cancelled'],
+    confirmed: ['processing', 'cancelled'],
+    processing: ['out_for_delivery', 'cancelled'],
+    out_for_delivery: ['delivered'],
+    delivered: ['returned'],
+  };
+  const orderStatusSchema = z.object({
+    status: z.enum(['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'cancelled', 'returned']),
+    note: z.string().trim().max(500).optional(),
+    __v: z.number().int().min(0),
+  }).strict();
+  const orderStatusPerm = [staffAuth, requirePermission('order.update_status')];
+  const orderShipmentPerm = [staffAuth, requirePermission('order.update_shipment')];
+
+  router.put('/orders/:id/status', ...orderStatusPerm, csrf.session, async (req, res, next) => {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(req.params.id)) return fail(res, 'Invalid order ID', 400, 'INVALID_ID');
+      const input = orderStatusSchema.parse(req.body);
+      const updated = await withAuditedMutation(req, {
+        action: 'order.status.update', entity: 'order', entityId: req.params.id,
+        diff: { targetStatus: input.status },
+      }, async (session) => {
+        const order = await Order.findOne({ _id: req.params.id, __v: input.__v }).session(session);
+        if (!order) return null;
+        const allowed = TRANSITION_MAP[order.status];
+        if (!allowed || !allowed.includes(input.status)) throw new AppError(`Cannot transition from ${order.status} to ${input.status}`, 400, 'INVALID_TRANSITION');
+        order.status = input.status;
+        order.statusHistory.push({ status: input.status, at: new Date(), by: req.staff.sub, note: input.note || undefined });
+        if (input.status === 'delivered' && order.shipment) order.shipment.deliveredAt = new Date();
+        order.__v += 1;
+        await order.save({ session, validateModifiedOnly: true });
+        return order;
+      });
+      if (!updated) return fail(res, 'Order changed; reload before updating', 409, 'VERSION_CONFLICT');
+      return success(res, { _id: updated._id, status: updated.status, statusHistory: updated.statusHistory, __v: updated.__v });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid order status input', 400, 'VALIDATION_ERROR');
+      if (error.code === 'INVALID_TRANSITION') return fail(res, error.message, 400, 'INVALID_TRANSITION');
+      next(error);
+    }
+  });
+
+  const shipmentSchema = z.object({
+    carrier: z.string().trim().max(120).optional(),
+    trackingNo: z.string().trim().max(120).optional(),
+    trackingUrl: z.string().url().max(500).optional().or(z.literal('')),
+    __v: z.number().int().min(0),
+  }).strict();
+
+  router.put('/orders/:id/shipment', ...orderShipmentPerm, csrf.session, async (req, res, next) => {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(req.params.id)) return fail(res, 'Invalid order ID', 400, 'INVALID_ID');
+      const input = shipmentSchema.parse(req.body);
+      const updated = await withAuditedMutation(req, {
+        action: 'order.shipment.update', entity: 'order', entityId: req.params.id,
+        diff: { fields: Object.keys(input).filter((key) => key !== '__v') },
+      }, async (session) => {
+        const order = await Order.findOne({ _id: req.params.id, __v: input.__v }).session(session);
+        if (!order) return null;
+        if (!order.shipment) order.shipment = {};
+        if (input.carrier !== undefined) order.shipment.carrier = input.carrier;
+        if (input.trackingNo !== undefined) order.shipment.trackingNo = input.trackingNo;
+        if (input.trackingUrl !== undefined) order.shipment.trackingUrl = input.trackingUrl || undefined;
+        order.markModified('shipment');
+        order.__v += 1;
+        await order.save({ session, validateModifiedOnly: true });
+        return order;
+      });
+      if (!updated) return fail(res, 'Order changed; reload before updating', 409, 'VERSION_CONFLICT');
+      return success(res, { _id: updated._id, shipment: updated.shipment, __v: updated.__v });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid shipment details', 400, 'VALIDATION_ERROR');
+      next(error);
+    }
   });
 
   return router;
