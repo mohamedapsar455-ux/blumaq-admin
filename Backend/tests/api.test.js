@@ -123,6 +123,7 @@ describe('Public Product API', () => {
     expect(r.json.success).toBe(true);
     expect(r.json.data).toBeInstanceOf(Array);
     expect(r.json.pagination).toBeTruthy();
+    if (r.json.data[0]) for (const field of ['verification','priceVerification','sourceRef','legacyId','archivedAt']) expect(r.json.data[0]).not.toHaveProperty(field);
     expect(r.json.pagination.total).toBe(123);
     expect(r.json.data.length).toBe(20);
   });
@@ -231,6 +232,18 @@ describe('Public Product API', () => {
 });
 
 describe('Production product visibility', () => {
+  it('keeps published but unverified products out of production list and detail', async () => {
+    const category = await mongoose.model('Category').findOne({ slug: 'rings' });
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const [product] = await mongoose.model('Product').create([{ sku: `UNVER-${suffix}`, slug: `unverified-${suffix}`, name: 'Synthetic unverified product', category: category._id, status: 'published', pricePaise: 12345, isActive: true }]);
+    try {
+      const api = request(createApp({ ...appEnv, NODE_ENV: 'production', DEV_PREVIEW_DRAFTS: 'false' }));
+      const list = await api.get('/api/products').expect(200);
+      expect(list.body.data.some(({ _id }) => _id === String(product._id))).toBe(false);
+      await api.get(`/api/products/${product.slug}`).expect(404);
+    } finally { await product.deleteOne(); }
+  });
+
   it.each(['false', 'true'])('excludes draft products with preview set to %s', async (preview) => {
     const api = request(createApp({
       ...appEnv,
@@ -412,7 +425,7 @@ describe('Admin Auth API', () => {
         .filter(([, method, path]) => path === '/admin/list' || ['post', 'put', 'delete'].includes(method))
         .map(([, method, path, middleware]) => ({ name, method, path, middleware }));
     });
-    expect(routes).toHaveLength(10);
+    expect(routes).toHaveLength(13);
     routes.forEach(({ middleware }) => expect(middleware).toMatch(/requirePermission\(|\.\.\.(?:read|write)\b/));
     const categorySource = fs.readFileSync(new URL('../src/routes/categories.js', import.meta.url), 'utf8');
     expect(categorySource).toMatch(/const read = \[staffAuth, requirePermission\('category\.view'\)\]/);
@@ -759,11 +772,13 @@ describe('Protected Admin Product API', () => {
         name: 'Test Ring',
         category: catDoc._id.toString(),
         pricePaise: 100000,
+        descriptionHtml: '<p onclick="alert(1)">A ring</p><script>alert(2)</script><img src=x>',
       },
     });
     expect(r.status).toBe(201);
     expect(r.json.data.sku).toBe('TEST-001');
     expect(r.json.data.status).toBe('draft');
+    expect(r.json.data.descriptionHtml).toBe('<p>A ring</p>');
   });
 
   it('PUT /api/products/:id updates a product', async () => {
@@ -771,17 +786,10 @@ describe('Protected Admin Product API', () => {
     const r = await req(`/api/products/${p._id}`, {
       method: 'PUT',
       cookie,
-      body: { name: 'Updated Test Ring' },
+      body: { name: 'Updated Test Ring', version: p.__v },
     });
-    expect(r.status).toBe(200);
+    expect(r.status, JSON.stringify(r.json)).toBe(200);
     expect(r.json.data.name).toBe('Updated Test Ring');
-  });
-
-  it('DELETE /api/products/:id archives a product', async () => {
-    const p = await mongoose.model('Product').findOne({ sku: 'TEST-001' });
-    const r = await req(`/api/products/${p._id}`, { method: 'DELETE', cookie });
-    expect(r.status).toBe(200);
-    expect(r.json.data.archived).toBe(true);
   });
 
   it('rejects product creation without auth', async () => {
@@ -790,6 +798,34 @@ describe('Protected Admin Product API', () => {
       body: { sku: 'FAIL', name: 'No Auth', category: 'fake' },
     });
     expect(r.status).toBe(401);
+  });
+
+  it('rejects lifecycle and identity mass assignment and stale product writes', async () => {
+    const product = await mongoose.model('Product').findOne({ sku: 'TEST-001' });
+    const protectedWrite = await req(`/api/products/${product._id}`, { method: 'PUT', cookie, body: { name: 'Nope', status: 'published', version: product.__v } });
+    expect(protectedWrite.status, JSON.stringify(protectedWrite.json)).toBe(400);
+    expect(protectedWrite.json.error.code).toBe('PROTECTED_FIELD');
+    const staleWrite = await req(`/api/products/${product._id}`, { method: 'PUT', cookie, body: { name: 'Stale name', version: product.__v + 1 } });
+    expect(staleWrite.status, JSON.stringify(staleWrite.json)).toBe(409);
+    expect(staleWrite.json.error.code).toBe('VERSION_CONFLICT');
+  });
+
+  it('requires verified product and price data, a valid category, and media before publication', async () => {
+    const product = await mongoose.model('Product').findOne({ sku: 'TEST-001' });
+    const r = await req(`/api/products/${product._id}/publish`, { method: 'POST', cookie, body: { version: product.__v } });
+    expect(r.status, JSON.stringify(r.json)).toBe(409);
+    expect(r.json.error.code).toBe('PUBLICATION_INELIGIBLE');
+    const stored = await mongoose.model('Product').findById(product._id).lean();
+    expect(stored.status).toBe('draft');
+    expect(stored.verification).toBe('pending');
+    expect(stored.priceVerification).toBe('pending');
+  });
+
+  it('DELETE /api/products/:id archives a product', async () => {
+    const p = await mongoose.model('Product').findOne({ sku: 'TEST-001' });
+    const r = await req(`/api/products/${p._id}`, { method: 'DELETE', cookie, body: { version: p.__v } });
+    expect(r.status, JSON.stringify(r.json)).toBe(200);
+    expect(r.json.data.archived).toBe(true);
   });
 });
 
@@ -1024,6 +1060,26 @@ async function uploadWideTestAsset() {
 }
 
 describe('Asset Serving API', () => {
+  it('requires asset.view permission for the media library', async () => {
+    expect((await req('/api/assets/admin/list')).status).toBe(401);
+    const cookie = await loginAsAdmin();
+    const response = await req('/api/assets/admin/list', { cookie, query: { page: '1', limit: '3' } });
+    expect(response.status).toBe(200);
+    expect(response.json.success).toBe(true);
+    expect(response.json.data).toHaveLength(3);
+    expect(response.json.pagination.total).toBeGreaterThan(0);
+  });
+
+  it('validates uploaded image content instead of trusting the filename or MIME header', async () => {
+    const cookie = await loginAsAdmin();
+    const response = await req('/api/assets/admin/upload', {
+      method: 'POST', cookie, binary: Buffer.from('not an image'),
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Asset-Type': 'other', 'X-Asset-Filename': 'fake.png' },
+    });
+    expect(response.status).toBe(415);
+    expect(response.json.error.code).toBe('UNSUPPORTED_MEDIA');
+  });
+
   it('GET /api/assets/:id serves an asset', async () => {
     const asset = await mongoose.model('Asset').findOne({ assetType: 'product_image', status: 'active' });
     const url = new URL(`/api/assets/${asset._id}`, base);

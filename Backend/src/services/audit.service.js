@@ -1,6 +1,30 @@
 const mongoose = require('mongoose');
 const AuditLog = require('../models/AuditLog');
 const { AppError } = require('../utils/AppError');
+const auditClientsInitialized = new WeakMap();
+
+async function ensureAuditCollection() {
+  const connection = mongoose.connection;
+  const database = connection.db;
+  const client = connection.getClient();
+  if (!database || !client) throw new Error('Audit database is not connected');
+  let initialization = auditClientsInitialized.get(client);
+  if (!initialization) {
+    initialization = (async () => {
+      const collectionName = AuditLog.collection.collectionName;
+      if (!await database.listCollections({ name: collectionName }, { nameOnly: true }).hasNext()) {
+        try {
+          await database.createCollection(collectionName);
+        } catch (error) {
+          if (error.code !== 48) throw error; // NamespaceExists from concurrent initialization
+        }
+      }
+      await AuditLog.createIndexes();
+    })();
+    auditClientsInitialized.set(client, initialization);
+  }
+  await initialization;
+}
 
 function auditRecord({ req, action, entity, entityId, diff = {}, staff = req?.staffRecord, actorType = 'staff' }) {
   return {
@@ -23,6 +47,9 @@ async function writeAuditEvent(event, session) {
 }
 
 async function withAuditedMutation(req, { action, entity, diff = {} }, operation) {
+  // MongoDB cannot create a collection inside a transaction. Ensure the first
+  // audit write on a fresh database has a collection before opening one.
+  await ensureAuditCollection();
   const session = await mongoose.startSession();
   let result;
   try {

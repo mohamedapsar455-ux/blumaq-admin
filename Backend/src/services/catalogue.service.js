@@ -4,7 +4,7 @@ const { canPreviewDrafts } = require('../config/environment');
 function publicProductFilter(env) {
   return canPreviewDrafts(env)
     ? { archivedAt: null }
-    : { status: 'published', isActive: true, archivedAt: null };
+    : { status: 'published', isActive: true, archivedAt: null, verification: 'verified', priceVerification: 'verified', pricePaise: { $gt: 0 } };
 }
 
 async function applyPublicCategoryStats(categories, env) {

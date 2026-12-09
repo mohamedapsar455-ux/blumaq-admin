@@ -73,6 +73,7 @@ export const menu = [
           'In-House Product List'
         ),
         page('Bulk Product', '/bulk/list'),
+        page('Gold & Diamond Rates', '/rates'),
         page(
           'Product Enquiry',
           '/product/product-enquiry',
@@ -166,6 +167,7 @@ export const menu = [
       ),
 
       group('Pages & Media', PanelsTopLeft, [
+        page('Media Library', '/media', 'Media Library'),
         page(
           'Pages',
           '/business-settings/terms-condition'
@@ -278,6 +280,8 @@ export const routes = [
 
   // Additional Admin pages
   page('Add New Product', '/product/add-new'),
+  page('Edit Product', '/product/edit/:id'),
+  page('Product Details', '/product/detail/:id'),
   page('Add New Employee', '/employee/add-new'),
   page('Profile', '/profile'),
   page('Staff Login', '/auth/login')
@@ -332,8 +336,12 @@ export function pageTabs(path) {
 export function requiredPermission(path) {
   if (path === '/admin') return 'dashboard.view';
   if (path.startsWith('/admin/category/')) return 'category.view';
+  if (path.startsWith('/admin/media')) return 'asset.view';
+  if (path === '/admin/rates') return 'pricing.view';
   if (path.startsWith('/admin/product/product-enquiry')) return 'enquiry.view';
   if (path.startsWith('/admin/product/add-new')) return 'product.create';
+  if (path.startsWith('/admin/product/edit/')) return 'product.update';
+  if (path.startsWith('/admin/product/detail/')) return 'product.view';
   if (path.startsWith('/admin/product/')) return 'product.view';
   if (path.startsWith('/admin/bulk/')) return 'bulk.view';
   if (path.startsWith('/admin/orders/')) return 'order.view';

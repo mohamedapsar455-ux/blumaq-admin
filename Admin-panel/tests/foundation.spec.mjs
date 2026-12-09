@@ -78,11 +78,11 @@ test('starts, redirects and registers every mapped and proposed route', async ({
 
   await expect(page).toHaveURL(/\/admin$/);
 
-  expect(routes).toHaveLength(40);
+  expect(routes).toHaveLength(44);
 
   expect(
     new Set(routes.map(({ path }) => path)).size
-  ).toBe(40);
+  ).toBe(44);
 
   for (const { path, title } of routes) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
@@ -1045,6 +1045,19 @@ test('ADM-001: all Third Party tabs support navigation', async ({ page }) => {
 
   expect(requests.every((url) => new URL(url).pathname.startsWith('/api/admin/auth/'))).toBe(true);
   expect(failures).toEqual([]);
+});
+
+test('Product List displays a live count and unavailable unverified values', async ({ page }) => {
+  await page.route('**/api/admin/auth/me', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { id: 'catalog-admin', name: 'Catalog Admin', email: 'catalog@example.test', isSuperAdmin: false, permissions: ['product.view','product.create','product.update','product.archive'] } }) }));
+  await page.route('**/api/products/admin/options', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { categories: [{ _id: 'cat-1', name: 'Rings', slug: 'rings' }], brands: [] } }) }));
+  await page.route('**/api/products/admin/list**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [{ _id: 'prod-1', sku: 'SYN-001', slug: 'syn-001', name: 'Synthetic Ring', status: 'draft', isActive: true, verification: 'pending', priceVerification: 'pending', goldWeightG: null, goldPricePaise: null, diamondWeightCt: null, diamondPricePaise: null, __v: 0 }], pagination: { total: 1, page: 1, limit: 20, pages: 1 } }) }));
+  await page.route('**/api/admin/auth/csrf/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { csrfToken: 'synthetic-csrf' } }) }));
+  await page.goto('/admin/product/list/in_house');
+  await expect(page.getByRole('heading', { name: 'In-House Product List' })).toBeVisible();
+  await expect(page.getByText('1 products')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Synthetic Ring' })).toBeVisible();
+  await expect(page.getByText('Unverified').first()).toBeVisible();
+  await expect(page.getByText('Unavailable').first()).toBeVisible();
 });
 
 // TEST 11 — ADM-002 System Setup navigation regression

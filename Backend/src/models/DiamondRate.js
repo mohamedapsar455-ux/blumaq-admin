@@ -11,5 +11,6 @@ const diamondRateSchema = new mongoose.Schema(
 );
 
 diamondRateSchema.index({ quality: 1, effectiveFrom: -1 });
+diamondRateSchema.index({ quality: 1, effectiveFrom: 1 }, { unique: true });
 
 module.exports = mongoose.model('DiamondRate', diamondRateSchema);

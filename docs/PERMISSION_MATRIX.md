@@ -45,13 +45,26 @@
 - Product creation and reassignment update the destination category relationship version inside their product transaction. Archive checks references and updates that same category record in its transaction; the isolated concurrent test verifies only one valid outcome.
 - See the [Phase 4.5 implementation report](PHASE_4_5_IMPLEMENTATION_REPORT.md) and [test report](PHASE_4_5_TEST_REPORT.md). Local functional acceptance was approved on 2026-12-09. Admin mutations retain existing category permission, session-bound CSRF and transactional audit requirements. Existing production security requirements remain outstanding.
 
+## Phase 4.6 Product Management — planning only
+
+- Existing Product permissions are `product.view`, `product.create`, `product.update`, `product.archive`, `product.export`, and `product.import`. Export/import permission names do not mean an endpoint or workflow exists. `bulk.view/create/update/delete` are separate unused permissions for the Bulk Product placeholder.
+- Product read/write work must retain active staff/role/session checks, deny-by-default authorization, session-bound CSRF for mutations, and same-transaction mandatory audit persistence. Product category creation/reassignment must preserve the Phase 4.5 `Category.relationshipVersion` concurrency guard.
+- Dedicated `product.verify`, `product.price_approve`, and `product.publish` permissions are implemented as explicit role grants. They are intentionally not included in the broad Product Management module mapping; do not grant them to all catalogue managers implicitly.
+- Product writes use server-side description sanitization, strict allow-lists, version checks and mandatory transaction audit. Authorized CSV export uses `product.export`, a field allow-list, formula-injection protection and export audit metadata. Bulk import remains deferred.
+- Rate history/entry uses `pricing.view/update`; media listing/upload uses `asset.view/upload`; read-only customer/order views use `customer.view` and `order.view`.
+- See the [Phase 4.6 plan](PHASE_4_6_IMPLEMENTATION_PLAN.md) and [Product Field Matrix](PHASE_4_6_PRODUCT_FIELD_MATRIX.md). Implementation is in progress; full acceptance remains pending regression.
+
 ## Module → permissions
+
+## Phase 4.6 implementation update (2026-12-09)
+
+Rate and media view/write permissions use the existing pricing and asset permission families. Product publication, product-information verification and price approval require explicit `product.publish`, `product.verify`, and `product.price_approve` grants and are not inherited from the broad Product Management module. Phase 5 customer/order Admin pages are read-only and use `customer.view`/`order.view`; no order or payment mutation permission is used.
 
 | Module (role form) | Sidebar items | Permissions |
 |---|---|---|
 | Dashboard | Dashboard | `dashboard.view` |
 | Order Management | Orders › All | `order.view`, `order.update_status`, `order.update_shipment`, `order.invoice`, `order.export` |
-| Product Management | Category Setup, InHouse Products (Products, Bulk Product, Product Enquiry), Blog Category, Blog, Wishlisted Products, Coupon, Enquiry | `category.view/create/update/delete`, `product.view/create/update/archive/export/import`, `pricing.view/update`, `bulk.view/create/update/delete`, `enquiry.view/resolve`, `blog.view/create/update/delete/publish`, `wishlist.view/export`, `coupon.view/create/update/delete`, `asset.upload/update/delete` |
+| Product Management | Category Setup, InHouse Products (Products, Bulk Product, Rates, Product Enquiry), Blog Category, Blog, Wishlisted Products, Coupon, Enquiry, Media Library | `category.view/create/update/delete`, `product.view/create/update/archive/export/import`, `pricing.view/update`, `bulk.view/create/update/delete`, `enquiry.view/resolve`, `blog.view/create/update/delete/publish`, `wishlist.view/export`, `coupon.view/create/update/delete`, `asset.view/upload/update/delete` |
 | Promotion Management | Banners, Latest Product, Announcement | `banner.view/create/update/delete/publish`, `promotion.deal_manage`, `promotion.announcement`, `promotion.home_sections`, `asset.upload` |
 | Help & Support Section | *(no confirmed sidebar items)* | `support.view` (reserved; no screens until confirmed) |
 | Reports & Analytics | *(no confirmed sidebar items)* | `reports.view` (reserved; dashboard export later) |

@@ -103,3 +103,19 @@ This acceptance does not mark the project production-ready. Before production, c
 | Phase 4.5 overall local acceptance | Accepted, 2026-12-09 | Owner approved local implementation and functional use; 133 Backend + 24 Admin Playwright + 97 User-site tests passed (254 total) | Visual acceptance includes documented minor differences; project is not production-ready. |
 
 Visual acceptance is approved with the documented preview glyph, synthetic profile, typography and spacing limitations. No pixel-perfect equivalence is claimed. No Atlas or live business-data operation occurred. The Atlas password and `MONGODB_URI` were not read or changed. A local Git checkpoint records this approved work; it is not pushed or merged. The project remains not production-ready; see the prior Phase 4 security limitations.
+
+## Phase 4.6 Product Management planning — 2026-12-09
+
+| Planning item | Status | Evidence / next approval |
+|---|---|---|
+| Existing Product model, Admin/public APIs, User-site consumers, migration and permissions audited | Reviewed locally; no live data access | [Phase 4.6 plan](PHASE_4_6_IMPLEMENTATION_PLAN.md) and [Product Field Matrix](PHASE_4_6_PRODUCT_FIELD_MATRIX.md). |
+| Product reference pages | Visually reviewed | Reference PDF pp. 6–12 and 14; Bulk Product page 13 is a separate empty page, not a proven import workflow. |
+| Product list, creation, editing, lifecycle, media and API contracts | Implemented; verification in progress | Targeted Product API cases passed; full serial Backend regression and Admin Playwright pending. See [Phase 4 completion report](PHASE_4_COMPLETION_REPORT.md). |
+| Product verification and publishing | Implemented; acceptance pending | Dedicated permissions, stale-write checks, production verified-product/price gate, active category and public media prerequisites. Migrated drafts were not changed. |
+| Media management | Implemented; targeted tests passed | Permission-gated listing and validated uploads, checksum deduplication, shared asset retention; complete advanced library operations deferred. |
+| Gold/diamond rate management | Implemented; targeted tests passed | Append-only effective-dated records with established units. No rates or formulas invented. |
+| Dynamic jewellery pricing | Partially implemented by design | Formula-derived values remain unavailable until owner-approved inputs, calculation order and rounding rules exist. |
+| Admin routes | Implemented; verified | Playwright confirms 44 registered and unique routes, including Product edit/details, Rates, Media and approved existing route catalog. |
+| Phase 4.6–4.10 overall acceptance | In progress; not accepted yet | Full Backend, Admin lint/build/Playwright and User-site tests/build remain required. |
+
+The prior Phase 4.5 baseline remains 133 Backend, 24 Admin Playwright and 97 User-site tests (254 total), 40 unique Admin routes, Admin ESLint and both production builds passed. Current Phase 4 tests are not accepted until final regression completes. Phase 5 currently has draft-only Banner/Announcement support and read-only Customer/Order management; remaining Phase 5 modules are open. No Atlas/live business data access occurred. The project remains not production-ready.

@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-09 (Phase 4.5 local implementation and functional acceptance approved; checkpoint authorized)_
+_Last updated: 2026-12-09 (Accelerated Phase 4.6–4.10 implementation and bounded Phase 5 work in progress)_
 
 ## Current phase
 
-**Phase 4.3 — Staff authentication and role-based permissions accepted locally (2026-12-09). Phase 4.4 — Dashboard and Analytics accepted locally for implementation and functional use (2026-12-09). Phase 4.5 — Category Management and homepage visibility synchronization accepted locally for implementation and functional use (2026-12-09), with documented visual limitations.** Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
+**Phase 4.3–4.5 accepted locally (2026-12-09). Phase 4.6–4.10 implementation is in progress under the owner's accelerated approval. Product Management, targeted media APIs/UI, effective-dated gold/diamond rate APIs/UI and read-only catalogue publication gates are implemented; regression verification is in progress. Bounded Phase 5 content and read-only customer/order administration are also underway.** Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
 
 ## Phases (revised 7-phase plan)
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-09 (Phase 4.5 local implementation and functional accepta
 | 1 Project Audit | ✅ Complete (approved) |
 | 2 Backend Foundation | ✅ Complete (2A–2G, approved) |
 | 3 Customer UI Conversion | ✅ Implementation complete (3A–3G), acceptance pending |
-| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3 and Phase 4.4 local acceptance passed; Phase 4.5 locally accepted for implementation and functional use |
+| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3–4.5 local acceptance passed; Phase 4.6 plan prepared, source implementation awaits approval |
 | 5 Promotions, Content, Customers, Shopping and Orders | ⏳ Pending (blocked on screenshots) |
 | 6 Employees, Enquiries, Business Setup, Integrations and Settings | ⏳ Pending |
 | 7 Legacy Migration, Full Testing and Deployment | ⏳ Pending |
@@ -1164,3 +1164,23 @@ Final verification after the correction: Backend 133/133, Admin Playwright 24/24
 Category Setup desktop/tablet/mobile captures and a separate footer capture are under ignored `coverage/admin-phase4-2/phase4-5-category-*.png`. Desktop was compared with the existing reference raster for PDF page 3. Layout matches the documented structure closely; minor placeholder glyph, profile, typography and spacing differences remain. No pixel-perfect claim is made.
 
 All backend tests used the generated loopback MongoDB memory replica set and synthetic fixtures. Browser APIs were intercepted; the User-site category regression fixtures were synthetic. The owner approved Phase 4.5 local implementation and functional acceptance on 2026-12-09, including visual acceptance with documented limitations. Zero Atlas operations, live business-data access or credential changes occurred. `.env`, `MONGODB_URI` and the Atlas password were not read or changed. The local Git checkpoint is not pushed or merged. The project remains not production-ready; all nine production security requirements remain open. Phase 4.6 has not started.
+
+## 2026-12-09 Phase 4.6 Product Management planning only
+
+Continued from accepted Phase 4.5 checkpoint `fcf564888b499e10b3847c6af14add616852e705`. Reviewed Product/Category/Brand/Asset/MetalRate/DiamondRate schemas, product/public/Admin APIs, migration policy and tests, Category relationship concurrency, permissions/CSRF/audit, Admin route placeholders/components, customer Product/Shop/Search/Category consumers, and the relevant planning/security/media/pricing docs. Visually rendered and reviewed original Admin reference PDF pages 6–14: Product List p. 6, Add New Product pp. 7–12 and 14, separate Bulk Product list p. 13. Page 14’s caption says bulk form, but its visible URL and heading identify Add New Product.
+
+Prepared [the Phase 4.6 implementation plan](PHASE_4_6_IMPLEMENTATION_PLAN.md) and [Product Field Matrix](PHASE_4_6_PRODUCT_FIELD_MATRIX.md); updated the API matrix, permission matrix, Phase 4 checklist and progress record. Key review findings: the existing Admin product pages are placeholders; current PUT accepts an unrestricted Product body; there is no Product media upload, Brand lookup, export or verification/publication API; the production public filter does not require product or price verification; field units and financial rules remain unresolved. The plan proposes safe allow-listed/versioned writes, a verification publication gate, targeted validated Product media, and no rate formulas or bulk import.
+
+No implementation source/tests changed and no tests were rerun; the accepted 254-test Phase 4.5 results are the baseline only. No Atlas connection, live data, `.env` access, credential changes, commit, push, merge or deployment occurred. Phase 4.6 implementation remains pending owner approval of the plan and business/security decisions. Production readiness is not claimed.
+
+## 2026-12-09 Accelerated Phase 4.6–4.10 and Phase 5 work
+
+The owner approved immediate implementation across Phases 4.6–4.10 and asked work to continue into essential Phase 5 modules. The six Phase 4.6 planning-document changes were preserved. Product work now includes strict allow-listed create/update APIs, generated unique SKU/slug handling, optimistic version checks, category relationship-version writes, safe rich-text handling, dynamic filtered Admin list, details/edit routes, media assignment, soft archive, lifecycle/verification controls, reviewed CSV export and a production publication gate requiring verification, positive price, active category and valid public media. Existing migrated records remain unmodified by migrations; no auto-publication or auto-verification was added. Dynamic pricing formulas remain unavailable where business rules are unresolved.
+
+Targeted media management supports asset listing and validated, checksum-deduplicated image uploads using shared GridFS infrastructure; shared assets are retained. Gold and diamond rate APIs are append-only and effective-dated; Admin screens display history and record new rates without invented live values or conversions. Product, media and rate workflows retain staff permissions, CSRF, validation and transactional audit behavior. Dedicated `product.verify`, `product.price_approve`, and `product.publish` grants remain explicit role permissions and are not implicitly granted by the broad Product Management module.
+
+Phase 5 work currently adds draft-only Banner and Announcement administration, read-only Customer and Order Admin projections, draft-only Blog/Blog Category and policy-page APIs, and inactive-only Coupon management. Routes are mounted under `/api/admin/content`, `/api/admin/commerce`, `/api/admin/editorial` and `/api/admin/coupons`; no order/payment mutation, Blog/Policy publishing, Coupon activation/calculation or checkout rule has been invented. Cart, checkout and customer-account work remains open. Do not claim the broader Phase 5 scope complete.
+
+The first Backend runs identified and corrected Product partial-update validation, test fixture and audit collection initialization issues. MongoDB cannot create the `audit_logs` collection inside a transaction, so the audit service ensures the collection and indexes before opening a transaction on each Mongo client. Final serial Backend regression passed 155/155 across 10 files. Focused Product API/route tests pass 5/5; content, rate, coupon and editorial tests pass 14/14. Admin ESLint/build pass and Playwright passes 25/25 with 44 unique routes; User-site passes 97/97 and builds with the existing large-chunk advisory. The last accepted Phase 4.5 baseline remains historical, not evidence for this implementation batch.
+
+No Atlas connection or live data access occurred. Current next task: final diff and credential-pattern review, stage only authorized files, and create a local module checkpoint. Do not push, merge or deploy.

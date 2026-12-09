@@ -13,5 +13,6 @@ const metalRateSchema = new mongoose.Schema(
 );
 
 metalRateSchema.index({ metal: 1, karat: 1, effectiveFrom: -1 });
+metalRateSchema.index({ metal: 1, karat: 1, effectiveFrom: 1 }, { unique: true });
 
 module.exports = mongoose.model('MetalRate', metalRateSchema);
