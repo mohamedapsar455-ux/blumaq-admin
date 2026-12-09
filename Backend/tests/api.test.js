@@ -54,7 +54,7 @@ async function req(path, options = {}) {
   const json = await res.json().catch(() => null);
   const cookies = res.headers.getSetCookie?.() || (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')] : []);
   const setCookie = cookies.join('; ');
-  return { status: res.status, json, setCookie, cookies };
+  return { status: res.status, json, setCookie, cookies, headers: Object.fromEntries(res.headers.entries()) };
 }
 
 beforeAll(async () => {
@@ -324,6 +324,83 @@ describe('Settings API', () => {
   });
 });
 
+// ==================== Admin Dashboard Analytics API ====================
+
+describe('Admin Dashboard Analytics API', () => {
+  it('requires an authenticated staff session and dashboard.view permission', async () => {
+    expect((await req('/api/admin/dashboard/analytics')).status).toBe(401);
+    const Role = mongoose.model('Role');
+    const Staff = mongoose.model('Staff');
+    const role = await Role.create({ name: 'Dashboard Denial Fixture', permissions: ['product.view'], status: 'active' });
+    const hash = await (await import('bcrypt')).hash('SyntheticStaff123!', 10);
+    await Staff.create({ name: 'Dashboard Denial Fixture', email: 'dashboard-denied@test.local', passwordHash: hash, role: role._id, status: 'active' });
+    const denied = await req('/api/admin/dashboard/analytics', { cookie: await loginAs('dashboard-denied@test.local', 'SyntheticStaff123!') });
+    expect(denied.status).toBe(403);
+  });
+
+  it('returns read-only product, active customer and exact order status counts', async () => {
+    const Product = mongoose.model('Product');
+    const User = mongoose.model('User');
+    const Order = mongoose.model('Order');
+    const category = await mongoose.model('Category').findOne();
+    const prefix = `DASH-${Date.now()}`;
+    const baselineProducts = await Product.countDocuments({ status: { $ne: 'archived' }, archivedAt: null });
+    const baselineCustomers = await User.countDocuments({ status: 'active' });
+    const beforeOrders = await Order.aggregate([{ $match: { status: { $in: ['pending', 'confirmed', 'processing', 'delivered'] } } }, { $group: { _id: '$status', value: { $sum: 1 } } }]);
+    const orderBaseline = Object.fromEntries(beforeOrders.map(({ _id, value }) => [_id, value]));
+    await Product.create([
+      { sku: `${prefix}-D`, slug: `${prefix}-draft`, name: 'Draft fixture', category: category._id, status: 'draft', isActive: false },
+      { sku: `${prefix}-P`, slug: `${prefix}-published`, name: 'Published fixture', category: category._id, status: 'published' },
+      { sku: `${prefix}-A`, slug: `${prefix}-archived`, name: 'Archived fixture', category: category._id, status: 'archived' },
+      { sku: `${prefix}-X`, slug: `${prefix}-archive-date`, name: 'Archived date fixture', category: category._id, status: 'draft', archivedAt: new Date() },
+    ]);
+    await User.create([
+      { name: 'Active customer fixture', email: `${prefix}-active@example.test`, status: 'active' },
+      { name: 'Blocked customer fixture', email: `${prefix}-blocked@example.test`, status: 'blocked' },
+      { name: 'Deleted customer fixture', email: `${prefix}-deleted@example.test`, status: 'deleted' },
+    ]);
+    await Order.create(['pending', 'confirmed', 'processing', 'delivered', 'out_for_delivery', 'cancelled', 'returned'].map((status, index) => ({ orderNo: `${prefix}-${index}`, status })));
+
+    const beforeCounts = await Promise.all([Product.countDocuments(), User.countDocuments(), Order.countDocuments()]);
+    const response = await req('/api/admin/dashboard/analytics', { cookie: await loginAsAdmin() });
+    expect(response.status).toBe(200);
+    expect(response.json.data.metrics.totalSale).toEqual({ availability: 'unavailable', value: null, reason: 'financial_rules_deferred' });
+    expect(response.json.data.metrics.totalProducts).toEqual({ availability: 'available', value: baselineProducts + 2 });
+    expect(response.json.data.metrics.totalCustomers).toEqual({ availability: 'available', value: baselineCustomers + 1 });
+    for (const status of ['pending', 'confirmed', 'processing', 'delivered']) {
+      expect(response.json.data.metrics.orders[status]).toEqual({ availability: 'available', value: (orderBaseline[status] || 0) + 1 });
+    }
+    expect(response.headers['cache-control']).toContain('no-store');
+    expect(await Promise.all([Product.countDocuments(), User.countDocuments(), Order.countDocuments()])).toEqual(beforeCounts);
+    await Promise.all([Product.deleteMany({ sku: new RegExp(`^${prefix}-`) }), User.deleteMany({ email: new RegExp(`^${prefix}-`) }), Order.deleteMany({ orderNo: new RegExp(`^${prefix}-`) })]);
+  });
+
+  it('represents available zero counts accurately and fails closed on database errors', async () => {
+    const role = await mongoose.model('Role').create({ name: 'Dashboard Read Fixture', permissions: ['dashboard.view'], status: 'active' });
+    const hash = await (await import('bcrypt')).hash('SyntheticStaff123!', 10);
+    await mongoose.model('Staff').create({ name: 'Dashboard Reader', email: 'dashboard-reader@test.local', passwordHash: hash, role: role._id, status: 'active' });
+    const cookie = await loginAs('dashboard-reader@test.local', 'SyntheticStaff123!');
+    const Product = mongoose.model('Product');
+    const User = mongoose.model('User');
+    const Order = mongoose.model('Order');
+    const productSpy = vi.spyOn(Product, 'countDocuments').mockImplementation(() => ({ maxTimeMS: () => Promise.resolve(0) }));
+    const userSpy = vi.spyOn(User, 'countDocuments').mockImplementation(() => ({ maxTimeMS: () => Promise.resolve(0) }));
+    const orderSpy = vi.spyOn(Order, 'aggregate').mockImplementation(() => ({ option: () => Promise.resolve([]) }));
+    const zeroed = await req('/api/admin/dashboard/analytics', { cookie });
+    expect(zeroed.status).toBe(200);
+    expect(zeroed.json.data.metrics.totalProducts).toEqual({ availability: 'available', value: 0 });
+    expect(zeroed.json.data.metrics.totalCustomers).toEqual({ availability: 'available', value: 0 });
+    expect(zeroed.json.data.metrics.orders.pending).toEqual({ availability: 'available', value: 0 });
+    productSpy.mockRestore(); userSpy.mockRestore(); orderSpy.mockRestore();
+
+    const failureSpy = vi.spyOn(Product, 'countDocuments').mockImplementationOnce(() => ({ maxTimeMS: () => Promise.reject(new Error('synthetic database failure')) }));
+    const failed = await req('/api/admin/dashboard/analytics', { cookie });
+    failureSpy.mockRestore();
+    expect(failed.status).toBe(503);
+    expect(failed.json.data).toBeUndefined();
+    expect(failed.json.error.code).toBe('ANALYTICS_UNAVAILABLE');
+  });
+});
 // ==================== Admin Auth API ====================
 
 describe('Admin Auth API', () => {

@@ -7,10 +7,10 @@ export function PageHeader({ title, subtitle, icon: Icon, children }) {
     {subtitle && <p>{subtitle}</p>}</div>{children}</header>;
 }
 
-export function StatsCard({ label, value, icon: Icon, color, compact = false }) {
+export function StatsCard({ label, value, icon: Icon, color, compact = false, unavailableReason = 'This metric is unavailable.' }) {
   return <div className={'stats-card' + (compact ? ' stats-card-small' : '')} style={{ '--stat-color': color }}>
     {Icon && <Icon className="stat-icon" aria-hidden="true" />}
-    <span>{label}</span><strong aria-label={value == null ? 'Unavailable' : undefined}>{value ?? '—'}</strong>
+    <span>{label}</span><strong aria-label={value == null ? `Unavailable: ${unavailableReason}` : undefined} title={value == null ? unavailableReason : undefined}>{value ?? '\u2014'}</strong>
   </div>;
 }
 

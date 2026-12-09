@@ -25,6 +25,12 @@
 - Final review (2026-12-09) reconfirmed live staff status, role status and permissions, session revocation, and token-version checks; backend denial tests assert no protected catalogue mutation. Client route/sidebar checks are convenience only and cannot grant API access.
 - Phase 4.3 was accepted for local implementation and functional scope on 2026-12-09. This does not imply production readiness: production must complete the credential, key, shared limiter, trusted proxy, same-site HTTPS/CORS, transactional database, durable audit/monitoring, and secured staging requirements in the acceptance report.
 
+## Phase 4.4 dashboard permission — accepted locally
+
+- The existing `dashboard.view` permission is the only permission for `GET /api/admin/dashboard/analytics`.
+- The route applies the active staff/session checks and live role permissions from Phase 4.3; SuperAdmin behavior remains unchanged. It is read-only and returns aggregate-only data.
+- The endpoint is implemented in `Backend/src/routes/dashboard.js`. Permission enforcement passed within the tested scope; see [the Phase 4.4 plan](PHASE_4_4_IMPLEMENTATION_PLAN.md) and [test report](PHASE_4_4_TEST_REPORT.md).
+
 ## Module → permissions
 
 | Module (role form) | Sidebar items | Permissions |

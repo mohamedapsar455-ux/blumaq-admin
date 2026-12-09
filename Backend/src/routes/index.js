@@ -4,6 +4,7 @@ const { createRouter: homepageRouter } = require('./homepage');
 const { createRouter: settingsRouter } = require('./settings');
 const { createRouter: assetsRouter } = require('./assets');
 const { createRouter: authRouter } = require('./auth');
+const { createRouter: dashboardRouter } = require('./dashboard');
 
 function mountRoutes(app, env) {
   app.use('/api/products', productsRouter(env));
@@ -12,6 +13,7 @@ function mountRoutes(app, env) {
   app.use('/api/settings', settingsRouter(env));
   app.use('/api/assets', assetsRouter(env));
   app.use('/api/admin/auth', authRouter(env));
+  app.use('/api/admin/dashboard', dashboardRouter(env));
 }
 
 module.exports = { mountRoutes };

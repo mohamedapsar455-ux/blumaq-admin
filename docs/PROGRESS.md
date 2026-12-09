@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-09 (Phase 4.3 final security review)_
+_Last updated: 2026-12-09 (Phase 4.4 local acceptance)_
 
 ## Current phase
 
-**Phase 4.3 — Staff authentication and role-based permissions accepted for local implementation and functional use (2026-12-09).** Not production-ready; Phase 4.4 has not been approved or started. Phase 4.2 remains accepted with documented visual limitations.
+**Phase 4.3 — Staff authentication and role-based permissions accepted locally (2026-12-09). Phase 4.4 — Dashboard and Analytics accepted locally for implementation and functional use (2026-12-09).** Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
 
 ## Phases (revised 7-phase plan)
 
@@ -13,7 +13,7 @@ _Last updated: 2026-12-09 (Phase 4.3 final security review)_
 | 1 Project Audit | ✅ Complete (approved) |
 | 2 Backend Foundation | ✅ Complete (2A–2G, approved) |
 | 3 Customer UI Conversion | ✅ Implementation complete (3A–3G), acceptance pending |
-| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3 local implementation and functional acceptance passed; Phase 4.4 not started |
+| 4 Admin Panel, Dashboard, Product Management and Jewellery Pricing Engine | Phase 4.2 accepted; Phase 4.3 and Phase 4.4 local acceptance passed; later Phase 4 work pending |
 | 5 Promotions, Content, Customers, Shopping and Orders | ⏳ Pending (blocked on screenshots) |
 | 6 Employees, Enquiries, Business Setup, Integrations and Settings | ⏳ Pending |
 | 7 Legacy Migration, Full Testing and Deployment | ⏳ Pending |
@@ -1132,3 +1132,17 @@ Backend tests use only the local MongoDB memory replica set; the fixture helper 
 ## 2026-12-09 Phase 4.3 final security review
 
 Reviewed account-based throttling, session refresh/replay behavior, permission/session enforcement, CSRF/cookie/origin controls, audit failure policy, and public catalogue regression. The user accepted Phase 4.3 locally on 2026-12-09. Local functional acceptance passed and local security verification passed within the tested scope. Final serial backend verification passed 120/120; Admin Playwright 15/15, Admin lint/build, User-site tests 93/93 and User-site build passed (228 tests total). An overlapping initial backend run timed out one GridFS setup hook (119 passed); the unmodified serial rerun passed. Route inventory remains 40 unique routes. No unauthorized business mutation, Atlas operation, credential change, User-site source change, or push occurred. Production requirements remain outstanding; Phase 4.4 is not approved or started. The user authorized the local Phase 4.3 checkpoint; see [final review results](PHASE_4_3_TEST_REPORT.md).
+
+## 2026-12-09 Phase 4.4 dashboard planning (before implementation approval)
+
+Drafted [the Phase 4.4 implementation plan](PHASE_4_4_IMPLEMENTATION_PLAN.md) only. The current dashboard remains a data-free placeholder with the seven reference cards. Product, User, Order and Payment schemas exist, but the static migration only seeds draft products and provides no customer/order/payment evidence. No database was queried. The plan proposes the protected read-only `GET /api/admin/dashboard/analytics` route with existing `dashboard.view`, aggregate availability indicators, and no date control because the reference page has none. Total Sale semantics and product/customer inclusion rules need owner approval. No source files changed; Phase 4.4 implementation awaits approval. Existing Phase 4.3 production security requirements remain outstanding.
+
+## 2026-12-09 Phase 4.4 dashboard implementation
+
+The owner approved local Phase 4.4 implementation. Added protected read-only `GET /api/admin/dashboard/analytics` using `requireStaff` and `dashboard.view`, aggregate-only Product/User/Order metrics, strict empty-query validation, `private, no-store` response headers, a bounded query budget, and a generic 503 on database failure. Wired the existing seven Dashboard cards to live API results with loading, unavailable, legitimate zero, error/retry, and permission-denied handling. Preserved the seven-card layout and all 40 unique routes; no User-site source changed.
+
+Approved definitions: Total Sale always unavailable (`financial_rules_deferred`); Products count non-archived/non-deleted records including drafts and inactive products; Customers count active registered `User` records only; order tiles count exact current statuses pending, confirmed, processing, and delivered. No date filter, charts, or new routes were added. Synthetic test fixtures use only the MongoDB memory server and are cleaned up. No Atlas operations, real business-data mutations, or credential changes occurred; the Atlas password and `MONGODB_URI` remain unchanged. No deployment, push, or merge occurred; the local Phase 4.4 checkpoint is authorized.
+
+Final local verification: backend 123/123, Admin Playwright 19/19, User-site 93/93 (235 total); Admin ESLint zero errors/warnings and Admin production build passed; User-site production build passed with the existing chunk-size advisory. Responsive screenshots at 1875×841, 390×844, and 768×1024 are local ignored artifacts. The previous Phase 4.3 GridFS setup timeout remains documented; its unchanged backend suite passed independently on rerun. See [Phase 4.4 implementation report](PHASE_4_4_IMPLEMENTATION_REPORT.md) and [test report](PHASE_4_4_TEST_REPORT.md).
+
+Phase 4.4 local functional acceptance passed. The project is not production-ready; all nine production security requirements remain outstanding. Phase 4.5 has not started and awaits further approval. The reference PDF could not be independently rendered during planning, so no fresh pixel-perfect equivalence is claimed.

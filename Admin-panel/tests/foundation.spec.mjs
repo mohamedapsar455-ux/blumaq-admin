@@ -16,9 +16,26 @@ const artifact = (name) =>
 
 // Prevent requests to the actual backend and external services
 test.beforeEach(async ({ page, baseURL }) => {
-  await page.context().route('**/*', (route) => {
+  await page.context().route('**/*', async (route) => {
     const url = new URL(route.request().url());
 
+    if (url.pathname === '/api/admin/dashboard/analytics') {
+      const dashboardPageUrl = route.request().frame().url();
+      if (dashboardPageUrl.includes('dashboardFail=1')) {
+        return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'ANALYTICS_UNAVAILABLE', message: 'Temporary failure' } }) });
+      }
+      if (dashboardPageUrl.includes('dashboardDenied=1')) {
+        return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'FORBIDDEN', message: 'Permission denied' } }) });
+      }
+      if (dashboardPageUrl.includes('dashboardDelay=1')) await new Promise((resolve) => setTimeout(resolve, 350));
+      const metrics = {
+        totalSale: { availability: 'unavailable', value: null, reason: 'financial_rules_deferred' },
+        totalProducts: { availability: 'available', value: 18 },
+        totalCustomers: { availability: 'available', value: 3 },
+        orders: { pending: { availability: 'available', value: 1 }, confirmed: { availability: 'available', value: 2 }, processing: { availability: 'available', value: 0 }, delivered: { availability: 'available', value: 4 } },
+      };
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { asOf: new Date().toISOString(), period: { kind: 'all_time_snapshot' }, metrics } }) });
+    }
     if (url.pathname.startsWith('/api/admin/auth/')) {
       const profile = { id: 'fixture-staff', name: 'Fixture Admin', email: 'admin@example.test', isSuperAdmin: true, permissions: [] };
       const data = url.pathname.endsWith('/me') ? profile
@@ -471,6 +488,37 @@ test('shared components handle search, date bounds, toggles, paging, dialog and 
 });
 
 // TEST 6 — Reference desktop layout
+test('loads dashboard analytics and shows only the deferred sale metric as unavailable', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByLabel(/Unavailable: Sales totals/)).toBeVisible();
+  await expect(page.locator('.headline-stats')).toContainText('18');
+  await expect(page.locator('.headline-stats')).toContainText('3');
+  await expect(page.locator('.status-stats')).toContainText('0');
+});
+
+test('shows the dashboard loading state while analytics are in flight', async ({ page }) => {
+  await page.goto('/admin?dashboardDelay=1');
+  await expect(page.getByRole('status')).toContainText('Loading dashboard analytics');
+  await expect(page.getByLabel(/Unavailable: Sales totals/)).toBeVisible();
+});
+
+test('shows an API permission denial without hiding unrelated dashboard context', async ({ page }) => {
+  await page.goto('/admin?dashboardDenied=1');
+  await expect(page.getByRole('alert')).toContainText('Access denied');
+  await expect(page.getByRole('heading', { name: 'Business Analytics' })).toBeVisible();
+});
+
+test('shows a retry action after analytics failure and recovers on retry', async ({ page }) => {
+  let attempts = 0;
+  page.on('request', (request) => { if (request.url().endsWith('/api/admin/dashboard/analytics')) attempts++; });
+  await page.goto('/admin?dashboardFail=1');
+  await expect(page.getByRole('alert')).toContainText('temporarily unavailable');
+  await page.evaluate(() => globalThis.history.replaceState({}, '', '/admin'));
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByLabel(/Unavailable: Sales totals/)).toBeVisible();
+  expect(attempts).toBeGreaterThanOrEqual(2);
+});
 test('captures desktop shell at reference raster dimensions', async ({ page }) => {
   await page.setViewportSize({
     width: 1875,
@@ -487,9 +535,10 @@ test('captures desktop shell at reference raster dimensions', async ({ page }) =
     page.locator('.topbar')
   ).toHaveCSS('height', '82px');
 
-  await expect(
-    page.getByLabel('Unavailable')
-  ).toHaveCount(7);
+  await expect(page.getByLabel(/Unavailable:/)).toHaveCount(1);
+  await expect(page.locator('.headline-stats')).toContainText('18');
+  await expect(page.locator('.headline-stats')).toContainText('3');
+  await expect(page.locator('.status-stats')).toContainText('0');
 
   expect(
     (await page.locator('.page-header').boundingBox()).x
