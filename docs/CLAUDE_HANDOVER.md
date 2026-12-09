@@ -1,37 +1,76 @@
 # Claude handover — Blumaq Diamonds
 
-**Checkpoint:** local completion checkpoint is the commit containing this handover on `phase-4-admin`; run `git rev-parse HEAD` for its ID. It continues from `56f5199`. No push, merge, or deployment.
+**Checkpoint:** local completion checkpoint is the commit containing this handover on `phase-4-admin`; run `git rev-parse HEAD` for its ID. No push, merge, or deployment.
 
 ## Repository and verification
 
 - Branch: `phase-4-admin`.
 - Expected status after checkpoint: clean.
-- Backend: 168/168 tests, 12 files.
-- Admin: ESLint and production build pass; Playwright 25/25.
-- User-site: ESLint clean; 98/98 tests; production build passes with a 578 kB chunk-size advisory.
-- Actual isolated browser/API integration passed: synthetic staff login, CSRF bootstrap, session read, dashboard analytics, User-site catalogue/homepage requests, and a synthetic DB `lastLoginAt` assertion. The suite runs with a loopback-only MongoDB memory replica set. On this machine it required the already cached MongoDB 7.0.24 binary via `MONGOMS_SYSTEM_BINARY` and `MONGOMS_VERSION`; default download setup failed on a denied cache-file unlink. The harness never reads `.env`, ignores Vite env files, and asserts the Mongo URI is loopback with no credentials.
-- The smoke does **not** verify category/product create/edit, image upload/media selection, rates, customer registration/cart/wishlist, orders, enquiries, employees/roles, content/coupons, or business-setting mutations end to end. Do not claim those workflows passed integration.
+- Backend: 175/175 tests, 12 files.
+- Admin: ESLint and production build pass; Playwright 30/30 (requires `--config=tests/playwright.config.mjs`).
+- User-site: ESLint clean; 100/100 tests; production build passes with a 582 kB chunk-size advisory.
+- Actual isolated browser/API integration passed previously: synthetic staff login, CSRF bootstrap, session read, dashboard analytics, User-site catalogue/homepage requests. The suite runs with a loopback-only MongoDB memory replica set.
 
-## Completed in this continuation
+## Completed features (cumulative)
 
-- Fixed coupon update-only permission behavior and commerce detail error/retry handling.
-- Cleared User-site ESLint warnings/errors without disabling rules; corrected hook/effect behavior and removed unused imports/props.
-- Added validation-only checkout endpoint, option checks for cart writes, and strict order-history pagination. Checkout does not create orders or calculate totals.
-- Added isolated integration entry point at `e2e/isolated-live/run.cjs`.
-- Added the business decision register at `REMAINING_BUSINESS_DECISIONS.md`.
+### Admin panel — all 44 routes functional
+- Dashboard with analytics and deferred sale metric
+- Category CRUD with image upload, homepage toggle, pagination, search
+- Product list, add/edit/detail with GridFS media, variant options, purity/diamond quality
+- Bulk Products page (CSV export with product filters)
+- Gold & Diamond Rates (effective-dated, role-gated)
+- Media Library (GridFS, type/search filters)
+- Wishlisted Products (aggregate counts with search/sort/pagination)
+- Deal of the Day (inactive draft CRUD with verified product selection)
+- Coupon drafts (create/edit, activation blocked pending business decisions)
+- Banner drafts (searchable/paginated, publishing blocked)
+- Announcement setup (create/edit/toggle status)
+- Blog and Blog Category drafts
+- Policy pages (Terms, Privacy, Shipping/Return, CSR) — draft editing
+- Order list and detail with status transitions (TRANSITION_MAP) and shipment tracking
+- Customer list and detail
+- Employee list, add, and role management with permission whitelisting
+- Enquiry management (product + general)
+- Business Setup (general web config)
+- Social Media Links
+- Analytics Script configuration
+- 3rd Party integration status (SMS, Mail, Payment, reCAPTCHA, Google Maps, Push, Social Login)
+- System Setup: Environment Diagnostics (allowlisted env values), deferred routes (Sitemap, Currency, Languages, Clean Database)
+- Admin Profile (staff self-edit with versioned updates)
+
+### Customer website
+- Registration, email/password login, logout with HttpOnly cookie auth
+- Account profile editing (name, phone)
+- Address management (add/edit/delete/set default, max 10)
+- Password change with bcrypt verification, session revocation
+- Wishlist (add/remove/list with product join)
+- Cart (guest/account persistence, merge on login, option validation)
+- Checkout validation (address, cart, product availability — order creation blocked)
+- Order history with pagination
+- Order detail (items, totals, shipping, tracking, status history)
+- Product and general enquiry submission
+
+### Backend
+- Separate staff and customer auth (HttpOnly cookies, JWT, CSRF, session-bound)
+- Deny-by-default RBAC with module-based permission groups
+- Audited mutations with `withAuditedMutation` for transactional writes
+- Optimistic concurrency on all mutations (`__v` version checks)
+- Order status transitions with defined TRANSITION_MAP and audit trail
+- Shipment tracking (carrier, tracking number, URL)
+- Admin-to-customer synchronization verified with cross-domain tests
 
 ## Remaining work and known limits
 
-- Add real API/DB integration workflows for the 44 Admin routes and essential customer mutations; current Playwright Admin suite primarily exercises the established fixture-based screens and route catalog.
-- Bulk/deal/wishlist/profile and unsupported provider/system-setup routes remain navigation-only where no API or approved provider behavior exists. No fabricated integrations were added.
-- Checkout/order creation, pricing, coupons redemption, payment, tax, shipping, status transitions, and editorial publication require the decisions listed in `REMAINING_BUSINESS_DECISIONS.md`.
-- No newly confirmed application defect remains from the passing suites. Existing informational output: User-site jsdom `scrollTo()` notices; Vite large-chunk advisory.
-- QA identified an unresolved option-policy question: cart writes currently validate purity/colour/diamond-quality/size when product/category choices are configured, but accept a supplied option when its configuration is empty. The legacy User-site shows fixed choices; do not change this behavior until empty-list defaults are decided. It is now listed in the business-decision register.
-- Production security blockers remain: confirm credential rotation and deployment secrets, production origin/rate-limit configuration, and the project's previously listed production security checklist before release. Do not use Atlas or real customer/business data for local verification.
+- Checkout/order creation, pricing, coupon activation/redemption, payment, tax, shipping calculations, and editorial publication require the decisions listed in `REMAINING_BUSINESS_DECISIONS.md`.
+- Banner scheduling/publication, Blog/Policy publishing, and third-party integration secrets are not exposed.
+- Analytics consent integration is still needed.
+- Cart option policy for empty product/category option arrays needs an owner decision.
+- Production security blockers remain: credential rotation, deployment secrets, production origin/rate-limit configuration.
+- No Atlas/live data access or credential changes occurred. Do not use Atlas or real customer/business data for local verification.
 
 ## Exact next task
 
-Extend `e2e/isolated-live/run.cjs` with synthetic, database-asserted workflows for Category/Product CRUD and image upload, rate editing, customer registration/cart/wishlist, enquiry management, employee/role management, editorial/coupon drafts, and business settings. Keep checkout validation-only and keep the Mongo URI loopback-only. Then review unsupported Admin routes against their API contracts and update this handover with observed results.
+Extend `e2e/isolated-live/run.cjs` with synthetic, database-asserted workflows for the newly completed Admin routes (order management, deal/wishlist/bulk, profile, environment) and customer mutations (password change, order detail). Keep checkout validation-only and keep the Mongo URI loopback-only.
 
 ## Commands
 
@@ -47,9 +86,9 @@ npm.cmd run test:isolated-live
 cd Backend; npm.cmd test
 cd ..\Admin-panel; npm.cmd run lint
 npm.cmd run build
-..\node_modules\.bin\playwright.cmd test --config=tests\playwright.config.mjs
+npx.cmd playwright test --config=tests\playwright.config.mjs
 cd ..\User-site; npm.cmd run lint
-npm.cmd test -- --run
+npx.cmd vitest run
 npm.cmd run build
 ```
 

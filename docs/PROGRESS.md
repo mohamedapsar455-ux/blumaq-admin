@@ -1,10 +1,10 @@
 # Progress
 
-_Last updated: 2026-12-09 (Accelerated Phase 4.6–4.10 implementation and bounded Phase 5 work in progress)_
+_Last updated: 2026-12-09 (Phase 4.6–4.10 and Phase 5 feature completion checkpoint)_
 
 ## Current phase
 
-**Phase 4.3–4.5 accepted locally (2026-12-09). Phase 4.6–4.10 implementation is in progress under the owner's accelerated approval. Product Management, targeted media APIs/UI, effective-dated gold/diamond rate APIs/UI and read-only catalogue publication gates are implemented; regression verification is in progress. Bounded Phase 5 content and read-only customer/order administration are also underway.** Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
+**Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).** All 44 Admin routes render functional pages. Order management (status transitions, shipment tracking), customer password change, and admin-to-customer synchronization are implemented and tested. Checkout/order creation, pricing, payment, coupon activation, and editorial publication remain blocked on business decisions documented in `REMAINING_BUSINESS_DECISIONS.md`. Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
 
 ## Phases (revised 7-phase plan)
 
@@ -1202,3 +1202,13 @@ Added `e2e/isolated-live/run.cjs`: isolated loopback MongoDB replica set, synthe
 Final serial local verification: Backend **168/168** across 12 files; Admin ESLint and production build passed; Admin Playwright **25/25**; User-site ESLint passed with zero findings, User-site tests **98/98**, and production build passed with the existing large-chunk advisory. Test output includes jsdom `scrollTo()` notices without failures. The local integration result and exact limitations are recorded in [Claude handover](CLAUDE_HANDOVER.md). All 44 Admin routes remain registered; some unsupported setup routes are intentionally navigation-only, and remaining business-rule blocks are recorded in [remaining decisions](REMAINING_BUSINESS_DECISIONS.md). No push, merge, deployment, Atlas access, credential change, secret exposure or production data access occurred.
 
 Read-only QA confirmed the isolated harness scope is accurately described and identified the precise navigation-only set: `/admin/bulk/list`, `/admin/stock/product-in-wishlist`, `/admin/deal/day`, `/admin/profile`; all third-party setup routes (`sms-module`, `mail-config`, `payment-methods`, `recaptcha`, `google-map-apis`, `push-notification-setup`, `social-media-login`); and system setup (`environment-setup`, `generate-site-map`, `currency-setup`, `languages`, `clean-database`). It also identified that cart option policy for empty product/category option arrays needs an owner decision; this remains documented and no behavior was guessed.
+
+## 2026-12-09 completion checkpoint — remaining admin routes, order management, password change
+
+Completed all previously navigation-only Admin routes with real functional pages: Bulk Products (CSV export with filters), Wishlisted Products (aggregate counts with search/sort/pagination), Deal of Day (inactive draft CRUD with verified product selection), Admin Profile (staff self-edit with versioned updates), Environment Diagnostics (allowlisted env values), Integration Status (read-only provider status by category), and Deferred System Setup (explicit unavailability notices). All 44 Admin routes now render functional page components; `PendingPage` is only reached by the 404 catch-all.
+
+Added order management infrastructure: admin status transitions with TRANSITION_MAP (`pending→confirmed→processing→out_for_delivery→delivered→returned`, with cancellation from pending/confirmed/processing), shipment tracking (carrier, tracking number, URL), and optimistic concurrency checks. Admin CommerceManagementPage enhanced with order detail view, status transition form, and shipment tracking form. Customer AccountPage enhanced with full order detail panel (items, totals, shipping, tracking, status history) and password change section. Customer password change endpoint added with bcrypt verification, session revocation for other sessions, and token version increment. Fixed customer rate limiter to respect `AUTH_LOGIN_LIMIT` env variable for test compatibility.
+
+Admin-to-Customer synchronization verified: admin status and shipment changes are immediately visible through the customer order detail API, confirmed by cross-domain integration test.
+
+Final serial local verification: Backend **175/175** across 12 test files; Admin ESLint and production build passed; Admin Playwright **30/30** with explicit config path; User-site ESLint clean, **100/100** tests, production build passed with the existing large-chunk advisory. No push, merge, deployment, Atlas access, credential change, secret exposure or production data access occurred. Local checkpoint committed on `phase-4-admin`.

@@ -1370,6 +1370,41 @@ describe('Admin order management', () => {
     const staleStatus = await req(`/api/admin/commerce/orders/${order._id}/status`, { method: 'PUT', cookie, body: { status: 'processing', __v: 0 } });
     expect(staleStatus.status).toBe(409);
   });
+
+  it('admin status changes are visible to the owning customer', async () => {
+    const adminCookie = await loginAsAdmin();
+    const suffix = Date.now();
+    const email = `sync-test-${suffix}@test.local`;
+    await req('/api/customer/register', { method: 'POST', skipCsrf: true, body: { name: 'Sync User', email, password: 'SyncUserPass10!' } });
+    const login = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email, password: 'SyncUserPass10!' } });
+    const customerCookie = login.cookies.find((c) => c.startsWith('customer_token=')).split(';', 1)[0];
+
+    const User = mongoose.model('User');
+    const user = await User.findOne({ email });
+    const Order = mongoose.model('Order');
+    const order = await Order.create({
+      orderNo: `SYNC-${suffix}`, user: user._id, customerSnapshot: { name: 'Sync User' },
+      shippingAddress: { name: 'Sync', line1: 'Sync Road', city: 'Mumbai' },
+      items: [{ sku: 'SNC-01', name: 'Sync Ring', qty: 1, unitPricePaise: 50000 }],
+      totals: { subtotal: 50000, grandTotal: 50000 }, status: 'pending', paymentStatus: 'pending', currency: 'INR',
+    });
+
+    const customerBefore = await req(`/api/customer/orders/${order._id}`, { cookie: customerCookie });
+    expect(customerBefore.status).toBe(200);
+    expect(customerBefore.json.data.status).toBe('pending');
+
+    const adminConfirm = await req(`/api/admin/commerce/orders/${order._id}/status`, { method: 'PUT', cookie: adminCookie, body: { status: 'confirmed', note: 'Admin confirmed', __v: 0 } });
+    expect(adminConfirm.status).toBe(200);
+    const customerAfter = await req(`/api/customer/orders/${order._id}`, { cookie: customerCookie });
+    expect(customerAfter.json.data.status).toBe('confirmed');
+    expect(customerAfter.json.data.statusHistory).toContainEqual(expect.objectContaining({ status: 'confirmed' }));
+
+    const shipResult = await req(`/api/admin/commerce/orders/${order._id}/shipment`, { method: 'PUT', cookie: adminCookie, body: { carrier: 'DTDC', trackingNo: 'DTDC999', __v: adminConfirm.json.data.__v } });
+    expect(shipResult.status).toBe(200);
+    const customerShipment = await req(`/api/customer/orders/${order._id}`, { cookie: customerCookie });
+    expect(customerShipment.json.data.shipment.carrier).toBe('DTDC');
+    expect(customerShipment.json.data.shipment.trackingNo).toBe('DTDC999');
+  });
 });
 
 describe('Business and social settings API', () => {

@@ -11,13 +11,14 @@ function OrderDetailPanel({ orderId, onClose }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const load = useCallback(() => {
     setLoading(true); setError('');
     api.get(`/customer/orders/${orderId}`)
       .then((r) => setOrder(r.data.data))
       .catch((e) => setError(e?.response?.data?.error?.message || 'Unable to load order.'))
       .finally(() => setLoading(false));
   }, [orderId]);
+  useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
 
   if (loading) return <section className="ccard" style={{ padding: 20, marginBottom: 20 }}><p>Loading order…</p></section>;
   if (error) return <section className="ccard" style={{ padding: 20, marginBottom: 20 }}><p role="alert">{error}</p><button className="btn line" onClick={onClose}>Back to orders</button></section>;
