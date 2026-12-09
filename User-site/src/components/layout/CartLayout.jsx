@@ -5,7 +5,7 @@ import Modal from '@/components/ui/Modal';
 import useScrollReveal from '@/hooks/useScrollReveal';
 
 export default function CartLayout() {
-  useScrollReveal([]);
+  useScrollReveal();
   useLayoutEffect(() => {
     document.body.classList.add('pg-cart');
     return () => document.body.classList.remove('pg-cart');

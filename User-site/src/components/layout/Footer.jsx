@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
 
-export default function Footer({ settings }) {
+export default function Footer() {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
 

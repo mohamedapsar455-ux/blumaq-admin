@@ -11,7 +11,8 @@ export default function RecommendedFeed({ categories = [] } = {}) {
   }))];
   const [cat, setCat] = useState('all');
   const [products, setProducts] = useState([]);
-  const [page, setPage] = useState(1);
+  const [pageState, setPageState] = useState({ category: 'all', page: 1 });
+  const page = pageState.category === cat ? pageState.page : 1;
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -33,13 +34,13 @@ export default function RecommendedFeed({ categories = [] } = {}) {
   }, [pageSize]);
 
   useEffect(() => {
-    setPage(1);
-    fetchProducts(cat, 1, false);
+    const timer = window.setTimeout(() => fetchProducts(cat, 1, false), 0);
+    return () => window.clearTimeout(timer);
   }, [cat, fetchProducts]);
 
   function handleLoadMore() {
     const next = page + 1;
-    setPage(next);
+    setPageState({ category: cat, page: next });
     fetchProducts(cat, next, true);
   }
 

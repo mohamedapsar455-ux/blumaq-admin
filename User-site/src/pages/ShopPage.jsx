@@ -5,7 +5,8 @@ import { assetUrl } from '@/utils/assets';
 import useSiteData from '@/hooks/useSiteData';
 import ProductCard from '@/components/ui/ProductCard';
 import LoadingState from '@/components/ui/LoadingState';
-import FilterSidebar, { PRICE_RANGES } from '@/components/shop/FilterSidebar';
+import FilterSidebar from '@/components/shop/FilterSidebar';
+import { PRICE_RANGES } from '@/components/shop/filterOptions';
 import CampaignBanner from '@/components/shop/CampaignBanner';
 import useUiStore from '@/stores/uiStore';
 
@@ -23,7 +24,6 @@ export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories, settings } = useSiteData();
   const openModal = useUiStore((s) => s.openModal);
-  const closeModal = useUiStore((s) => s.closeModal);
 
   const filters = {
     ...Object.fromEntries(FILTER_GROUPS.map((key) => [key, searchParams.getAll(key).filter(Boolean)])),
@@ -40,7 +40,8 @@ export default function ShopPage() {
 
   const [products, setProducts] = useState([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [pageState, setPageState] = useState({ queryKey: '', page: 1 });
+  const page = pageState.queryKey === queryKey ? pageState.page : 1;
   const [loading, setLoading] = useState(true);
   const [loadedKey, setLoadedKey] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -60,7 +61,7 @@ export default function ShopPage() {
     return () => controller.abort();
   }, []);
 
-  const fetchProducts = useCallback(async (p, append) => {
+  const fetchProducts = useCallback(async (requestKey, p, append) => {
     if (abortRef.current) abortRef.current.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -69,7 +70,7 @@ export default function ShopPage() {
     else setLoading(true);
 
     try {
-      const params = new URLSearchParams(queryKey);
+      const params = new URLSearchParams(requestKey);
       params.set('page', p);
       params.set('limit', PAGE_SIZE);
 
@@ -81,7 +82,7 @@ export default function ShopPage() {
       if (!ctrl.signal.aborted) {
         setProducts((prev) => append ? [...prev, ...docs] : docs);
         setTotal(t);
-        setPage(p);
+        setPageState({ queryKey: requestKey, page: p });
       }
     } catch (err) {
       if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
@@ -90,22 +91,24 @@ export default function ShopPage() {
       }
     } finally {
       if (!ctrl.signal.aborted) {
-        setLoadedKey(queryKey);
+        setLoadedKey(requestKey);
         setLoading(false);
         setLoadingMore(false);
       }
     }
-  }, [queryKey]);
+  }, []);
 
   useEffect(() => {
-    setPage(1);
-    fetchProducts(1, false);
-    return () => { if (abortRef.current) abortRef.current.abort(); };
-  }, [fetchProducts]);
+    const timer = window.setTimeout(() => fetchProducts(queryKey, 1, false), 0);
+    return () => {
+      window.clearTimeout(timer);
+      if (abortRef.current) abortRef.current.abort();
+    };
+  }, [fetchProducts, queryKey]);
 
   function handleLoadMore() {
     if (copySearchParams().toString() !== searchParams.toString()) return;
-    if (loadedKey === queryKey && !loading && !loadingMore) fetchProducts(page + 1, true);
+    if (loadedKey === queryKey && !loading && !loadingMore) fetchProducts(queryKey, page + 1, true);
   }
 
   function copySearchParams() {

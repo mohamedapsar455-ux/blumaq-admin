@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import MediaImage from '@/components/ui/MediaImage';
-import { formatPrice } from '@/utils/format';
 
 const TILE_CLASSES = {
   rings: 'bt big',

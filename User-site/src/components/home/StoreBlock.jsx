@@ -1,5 +1,4 @@
 import MediaImage from '@/components/ui/MediaImage';
-import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 
 export default function StoreBlock({ media } = {}) {

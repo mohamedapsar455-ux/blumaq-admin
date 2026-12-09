@@ -72,10 +72,11 @@ export default function SearchPage() {
 
   useEffect(() => {
     const initQ = searchParams.get('q');
-    if (initQ) doSearch(initQ, true);
+    let timer;
+    if (initQ) timer = window.setTimeout(() => doSearch(initQ, true), 0);
     else if (inputRef.current && window.innerWidth >= 900) inputRef.current.focus();
-    return () => { clearTimeout(timerRef.current); abortRef.current?.abort(); };
-  }, []);
+    return () => { clearTimeout(timer); clearTimeout(timerRef.current); abortRef.current?.abort(); };
+  }, [doSearch, searchParams]);
 
   useEffect(() => {
     Promise.all(['Bestseller', 'Signature'].map((tag) =>

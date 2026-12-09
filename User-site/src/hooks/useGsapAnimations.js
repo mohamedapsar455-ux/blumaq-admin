@@ -5,7 +5,7 @@ import { getLenis } from './useLenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function useGsapAnimations(deps = []) {
+export default function useGsapAnimations({ loading, settings, categories } = {}) {
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
@@ -99,5 +99,5 @@ export default function useGsapAnimations(deps = []) {
       ctx.revert();
       if (lenis) lenis.off('scroll', ScrollTrigger.update);
     };
-  }, deps);
+  }, [loading, settings, categories]);
 }

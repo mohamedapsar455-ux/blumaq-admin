@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { assetUrl } from '@/utils/assets';
-import { Icon } from '@/components/icons/Icons';
 
 const PRICE_RANGES = [
   { key: 'u25', label: 'Under ₹25,000' },
@@ -17,12 +16,6 @@ const COLLECTIONS = [
   { key: 'Signature', label: 'Signature' },
   { key: 'Gift', label: 'Gift' },
   { key: 'For Him', label: 'For Him' },
-];
-
-const METALS = [
-  '18K Rose Gold',
-  '18K Yellow Gold',
-  '22K Gold',
 ];
 
 function AllJewelleryMega({ categories, featured }) {

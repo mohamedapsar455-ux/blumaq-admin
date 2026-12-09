@@ -1157,6 +1157,45 @@ describe('Customer account and persistence API', () => {
     expect((await req('/api/customer/cart', { cookie: guestCookie })).json.data.items).toEqual([]);
     expect((await req('/api/customer/cart', { method: 'PUT', cookie: guestCookie, skipCsrf: true, body: { items: [{ product: new mongoose.Types.ObjectId().toString(), qty: 1 }] } })).status).toBe(400);
   });
+
+  it('validates owned addresses, product options, stock, and price verification before checkout without creating an order', async () => {
+    const Category = mongoose.model('Category');
+    const Product = mongoose.model('Product');
+    const Order = mongoose.model('Order');
+    const category = await Category.findOne({ status: 'active', archivedAt: null });
+    const sku = `CHK${Date.now()}`;
+    const product = await Product.create({
+      sku, slug: sku.toLowerCase(), name: 'Synthetic Checkout Validation Ring', category: category._id,
+      status: 'published', isActive: true, verification: 'verified', priceVerification: 'verified', pricePaise: 850000,
+      goldKarat: 18, purityOptions: [{ karat: 18, enabled: true }], metalColourOptions: ['yellow'], sizeOptions: ['7'],
+      stock: { mode: 'tracked', qty: 2 },
+    });
+    const email = `checkout-${Date.now()}@test.local`;
+    await req('/api/customer/register', { method: 'POST', skipCsrf: true, body: { name: 'Checkout Customer', email, password: 'SecurePass123!' } });
+    const login = await req('/api/customer/login', { method: 'POST', skipCsrf: true, body: { email, password: 'SecurePass123!' } });
+    const cookie = login.cookies.find((line) => line.startsWith('customer_token=')).split(';', 1)[0];
+    const address = await req('/api/customer/addresses', { method: 'POST', cookie, skipCsrf: true, body: { name: 'Checkout Customer', phone: '9876543210', line1: '1 Synthetic Road', city: 'Madurai', state: 'Tamil Nadu', pincode: '625001', isDefault: true } });
+    expect(address.status).toBe(201);
+
+    const wrongOption = await req('/api/customer/cart', { method: 'PUT', cookie, skipCsrf: true, body: { items: [{ product: product._id, purity: '22 KT', colour: 'Yellow', size: '7', qty: 1 }] } });
+    expect(wrongOption.status).toBe(400);
+    const saved = await req('/api/customer/cart', { method: 'PUT', cookie, skipCsrf: true, body: { items: [{ product: product._id, purity: '18 KT', colour: 'Yellow', size: '7', qty: 1 }] } });
+    expect(saved.status).toBe(200);
+
+    const foreignAddress = await req('/api/customer/checkout/validate', { method: 'POST', cookie, skipCsrf: true, body: { addressId: new mongoose.Types.ObjectId().toString() } });
+    expect(foreignAddress.status).toBe(400);
+    const validated = await req('/api/customer/checkout/validate', { method: 'POST', cookie, skipCsrf: true, body: { addressId: address.json.data._id } });
+    expect(validated.status).toBe(200);
+    expect(validated.json.data).toMatchObject({ validationStatus: 'ready_for_pricing_rules', orderCreationEnabled: false });
+    expect(validated.json.data.items).toEqual([expect.objectContaining({ sku, qty: 1 })]);
+    expect(JSON.stringify(validated.json.data)).not.toContain('unitPricePaise');
+    expect(await Order.countDocuments({ user: login.json.data.id })).toBe(0);
+
+    await Product.updateOne({ _id: product._id }, { $set: { priceVerification: 'pending' } });
+    const unverified = await req('/api/customer/checkout/validate', { method: 'POST', cookie, skipCsrf: true, body: { addressId: address.json.data._id } });
+    expect(unverified.status).toBe(409);
+    expect(unverified.json.error.code).toBe('PRODUCT_NOT_CHECKOUT_READY');
+  });
 });
 
 describe('Business and social settings API', () => {

@@ -39,3 +39,11 @@ This report records the local implementation and final verification following th
 | Full User-site ESLint | Fails on unrelated existing source/test files; changed files were checked separately |
 
 Backend tests use the local generated MongoDB memory replica set and synthetic data. Browser requests are intercepted in Playwright. No Atlas connection, live business-data access, deployment, push, merge, or credential change occurred. `.env` contents were not read. The staged credential-pattern review found no matches. Local implementation checkpoint `821f004` was created on `phase-4-admin`; it was not pushed, merged, or deployed.
+
+## 2026-12-09 final continuation
+
+The final continuation fixes coupon draft update permissions and commerce-detail retry/error handling, completes the User-site full ESLint cleanup without suppressions, and adds validation-only checkout safeguards. The checkout endpoint validates an owned complete address, cart, published/verified products, selected options, minimum quantities, and tracked stock; it does not calculate totals or create orders. Cart writes reject unsupported configured options; order-history query values are strict.
+
+Verification after these changes: Backend 168/168 tests in 12 files; Admin ESLint and build passed, Admin Playwright 25/25; User-site ESLint passed with zero findings, tests 98/98, and build passed with the existing large chunk advisory. An isolated Chromium/API smoke using only synthetic data and a loopback MongoDB replica set passed staff login, CSRF/session, dashboard analytics, User-site catalogue/homepage calls, and a synthetic DB assertion. This is partial integration evidence, not end-to-end verification of every listed workflow. The default memory-server binary bootstrap initially failed on a denied cache-file unlink; the rerun used the cached local MongoDB 7.0.24 executable. The harness asserts loopback/no-credentials and disables Vite environment-file loading.
+
+The 44 Admin routes remain registered, but the route catalog includes navigation-only placeholders for unsupported bulk/deal/wishlist/profile and provider/system-setup actions. These remain visible limitations, not completed workflows. See `REMAINING_BUSINESS_DECISIONS.md` and `CLAUDE_HANDOVER.md`. No production data, Atlas, credentials, push, merge, or deployment was used.

@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Icon } from '@/components/icons/Icons';
 import api from '@/api/client';
 import { assetUrl } from '@/utils/assets';
 import { formatPrice } from '@/utils/format';

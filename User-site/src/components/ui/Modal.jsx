@@ -156,7 +156,7 @@ function WishlistPanel() {
         })
         .catch(() => {});
     });
-  }, [items]);
+  }, [items, products]);
 
   if (items.length === 0) {
     return (

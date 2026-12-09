@@ -19,7 +19,7 @@ export default function DefaultLayout() {
   const { categories, rates, announcements, settings } = useSiteData();
   const location = useLocation();
   useLenis();
-  useScrollReveal([location.pathname, location.search]);
+  useScrollReveal({ pathname: location.pathname, search: location.search });
   const syncWishlist = useWishlistStore((state) => state.syncRemote);
 
   useEffect(() => { syncWishlist(); }, [syncWishlist]);

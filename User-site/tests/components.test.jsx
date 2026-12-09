@@ -6,7 +6,6 @@ import AnnouncementBar from '../src/components/layout/AnnouncementBar.jsx';
 import Footer from '../src/components/layout/Footer.jsx';
 import MobileBottomNav from '../src/components/layout/MobileBottomNav.jsx';
 import CheckoutHeader from '../src/components/layout/CheckoutHeader.jsx';
-import BackToTop from '../src/components/layout/BackToTop.jsx';
 import SeoSection from '../src/components/layout/SeoSection.jsx';
 import Breadcrumb from '../src/components/ui/Breadcrumb.jsx';
 import SortDropdown from '../src/components/ui/SortDropdown.jsx';

@@ -1,16 +1,5 @@
 import { useMemo } from 'react';
-
-const PRICE_RANGES = [
-  { key: 'u25', label: 'Under ₹25,000' },
-  { key: '25-50', label: '₹25,000 – ₹50,000' },
-  { key: '50-1l', label: '₹50,000 – ₹1 Lakh' },
-  { key: '1l-2l', label: '₹1 – 2 Lakh' },
-  { key: '2l', label: 'Above ₹2 Lakh' },
-];
-
-const METALS = ['18K Yellow Gold', '18K Rose Gold', '22K Gold'];
-
-const TAGS = ['Bestseller', 'New', 'Bridal', 'Signature', 'Gift', 'For Him'];
+import { METALS, PRICE_RANGES, TAGS } from './filterOptions.js';
 
 export default function FilterSidebar({ categories, filters, facets, onFilterChange }) {
   const catItems = useMemo(
@@ -52,7 +41,6 @@ export default function FilterSidebar({ categories, filters, facets, onFilterCha
     </>
   );
 }
-
 function FilterGroup({ title, items, activeValues, onToggle }) {
   return (
     <div className="fgrp">
@@ -71,5 +59,3 @@ function FilterGroup({ title, items, activeValues, onToggle }) {
     </div>
   );
 }
-
-export { PRICE_RANGES, METALS, TAGS };

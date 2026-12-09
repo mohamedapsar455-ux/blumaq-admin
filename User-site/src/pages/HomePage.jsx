@@ -21,7 +21,7 @@ export default function HomePage() {
   const homepageCategories = filterHomepageCategories(categories);
   const { trending, gifts, loading } = useHomepageData();
   const section = (key) => settings?.sections?.find((item) => item.key === key);
-  useGsapAnimations([loading, settings, categories]);
+  useGsapAnimations({ loading, settings, categories });
 
   return (
     <main>

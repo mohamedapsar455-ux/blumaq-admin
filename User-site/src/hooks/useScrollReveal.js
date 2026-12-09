@@ -2,7 +2,7 @@
 
 const SELECTOR = '[data-up],[data-zoom],.lgrid .pc';
 
-export default function useScrollReveal(deps = []) {
+export default function useScrollReveal({ pathname, search } = {}) {
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function useScrollReveal(deps = []) {
       mutations.disconnect();
       observer?.disconnect();
     };
-  }, deps);
+  }, [pathname, search]);
 
   return rootRef;
 }

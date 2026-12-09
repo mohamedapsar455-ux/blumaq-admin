@@ -49,5 +49,3 @@ export function Icon({ name, className = '' }) {
     />
   );
 }
-
-export { IC };

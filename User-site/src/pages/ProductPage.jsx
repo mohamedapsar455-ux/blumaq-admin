@@ -51,10 +51,11 @@ export default function ProductPage() {
   const productCode = code || searchParams.get('code') || '';
 
   const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedCode, setLoadedCode] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [recentProducts, setRecentProducts] = useState([]);
-  const [error, setError] = useState(null);
+  const [errorCode, setErrorCode] = useState(null);
+  const loading = loadedCode !== productCode && errorCode !== productCode;
 
   const { rates, settings } = useSiteData();
   const addItem = useCartStore((s) => s.addItem);
@@ -71,7 +72,14 @@ export default function ProductPage() {
   const [pincode, setPincode] = useState(() => {
     try { return localStorage.getItem('bq_pin') || ''; } catch { return ''; }
   });
-  const [pinResult, setPinResult] = useState('');
+  const [pinResult, setPinResult] = useState(() => {
+    try {
+      const stored = localStorage.getItem('bq_pin');
+      return stored ? pinMsg(stored) : '';
+    } catch {
+      return '';
+    }
+  });
   const [stickyShow, setStickyShow] = useState(false);
 
   const galleryRef = useRef(null);
@@ -81,16 +89,13 @@ export default function ProductPage() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
     async function load() {
       try {
         const res = await api.get(`/products/${encodeURIComponent(productCode)}`);
         const p = res.data?.data || res.data;
         if (!cancelled) {
           setProduct(p);
-          setLoading(false);
+          setLoadedCode(productCode);
           document.title = `${p.name} | Blumaq Diamonds`;
           addRecentlyViewed(p.sku || productCode);
           if (p.metalColour === 'rose') setSel((s) => ({ ...s, col: 'Rose' }));
@@ -102,27 +107,24 @@ export default function ProductPage() {
                 const docs = r.data?.data || [];
                 if (!cancelled) setSimilar(docs.filter((x) => x.sku !== p.sku).slice(0, 12));
               })
-              .catch(() => {});
+              .catch(() => { /* Similar designs are optional. */ });
           }
         }
       } catch {
         if (!cancelled) {
-          setError('Product not found');
-          setLoading(false);
+          setErrorCode(productCode);
         }
       }
     }
     load();
     return () => { cancelled = true; };
-  }, [productCode]);
+  }, [productCode, addRecentlyViewed]);
 
   const recentCode = product?.sku || productCode;
   useEffect(() => {
     const codes = recentlyViewed.filter((code) => code.toLowerCase() !== recentCode?.toLowerCase()).slice(0, 11);
     const controller = new AbortController();
-    if (codes.length === 0) {
-      setRecentProducts([]);
-    } else {
+    if (codes.length > 0) {
       Promise.all(codes.map((code) =>
         api.get(`/products/${encodeURIComponent(code)}`, { signal: controller.signal }).catch(() => null)))
         .then((all) => {
@@ -143,15 +145,11 @@ export default function ProductPage() {
   }, [product]);
 
   useEffect(() => {
-    if (pincode) setPinResult(pinMsg(pincode));
-  }, []);
-
-  useEffect(() => {
     const video = galleryVideoRef.current;
     if (!video) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-        video.play().catch(() => {});
+        video.play().catch(() => { /* The browser may block autoplay. */ });
       } else {
         video.pause();
       }
@@ -169,7 +167,7 @@ export default function ProductPage() {
     </div></main>
   );
 
-  if (error || !product) return (
+  if (errorCode === productCode || !product) return (
     <main><div className="wrap" style={{ padding: '4rem 0', textAlign: 'center' }}>
       <h2>Product not found</h2>
       <p className="mute">The product you're looking for doesn't exist or has been removed.</p>
@@ -218,7 +216,7 @@ export default function ProductPage() {
       setPinResult('<span style="color:var(--err)">Enter a valid 6-digit pincode</span>');
       return;
     }
-    try { localStorage.setItem('bq_pin', v); } catch {}
+    try { localStorage.setItem('bq_pin', v); } catch { /* Pincode remains available for this page. */ }
     setPincode(v);
     setPinResult(pinMsg(v));
   }

@@ -16,7 +16,33 @@ const { success, created, fail, paginated } = require('../utils/response');
 const publicProduct = { status: 'published', isActive: true, archivedAt: null, verification: 'verified', priceVerification: 'verified', pricePaise: { $gt: 0 } };
 const addressSchema = z.object({ label: z.string().trim().max(40).optional(), name: z.string().trim().min(1).max(120), phone: z.string().trim().min(7).max(30), line1: z.string().trim().min(1).max(200), line2: z.string().trim().max(200).optional(), city: z.string().trim().min(1).max(100), state: z.string().trim().min(1).max(100), pincode: z.string().trim().min(3).max(20), country: z.string().trim().min(1).max(80).default('India'), isDefault: z.boolean().optional() }).strict();
 const cartItemSchema = z.object({ product: z.string().regex(/^[a-f\d]{24}$/i), purity: z.string().max(30).optional(), colour: z.string().max(30).optional(), diamondQuality: z.string().max(30).optional(), size: z.string().max(30).optional(), qty: z.number().int().min(1).max(5) }).strict();
+const orderListQuery = z.object({ page: z.coerce.number().int().min(1).max(100_000).default(1), limit: z.coerce.number().int().min(1).max(50).default(10) }).strict();
 const keyOf = (item) => [item.product, item.purity || '', item.colour || '', item.diamondQuality || '', item.size || ''].join('|');
+
+const karatOf = (value) => {
+  const match = String(value || '').match(/(?:^|\D)(14|18|22|24)\s*(?:k|kt)?(?:\D|$)/i);
+  return match ? Number(match[1]) : null;
+};
+const colourOf = (value) => ({ yellow: 'yellow', gold: 'yellow', rose: 'rose', 'rose gold': 'rose', white: 'white', 'white gold': 'white' }[String(value || '').trim().toLowerCase()] || String(value || '').trim().toLowerCase());
+const sameText = (left, right) => String(left || '').trim().toLowerCase() === String(right || '').trim().toLowerCase();
+
+function cartOptionError(item, product) {
+  if (item.purity) {
+    const configured = product.purityOptions || [];
+    if (configured.length) {
+      const karat = karatOf(item.purity);
+      if (!karat || !configured.some((option) => option.enabled !== false && option.karat === karat)) return 'Cart contains an unsupported purity';
+    } else if (product.goldKarat && karatOf(item.purity) !== product.goldKarat) return 'Cart contains an unsupported purity';
+  }
+  if (item.colour) {
+    const configured = (product.metalColourOptions?.length ? product.metalColourOptions : product.metalColour ? [product.metalColour] : []).map(colourOf);
+    if (configured.length && !configured.includes(colourOf(item.colour))) return 'Cart contains an unsupported metal colour';
+  }
+  if (item.diamondQuality && product.diamondQualityOptions?.length && !product.diamondQualityOptions.some((quality) => sameText(quality, item.diamondQuality))) return 'Cart contains an unsupported diamond quality';
+  const sizes = [...(product.sizeOptions || []), ...(product.category?.sizeOptions || [])];
+  if (item.size && sizes.length && !sizes.some((size) => sameText(size, item.size))) return 'Cart contains an unsupported size';
+  return null;
+}
 
 function createRouter(env) {
   const router = express.Router();
@@ -163,8 +189,13 @@ function createRouter(env) {
       if (!owner) { const guestId = req.cookies?.cart_guest; if (!guestId || !/^[a-f\d]{64}$/i.test(guestId)) return fail(res, 'Load the cart before saving changes', 400, 'CART_SESSION_REQUIRED'); owner = { guestId }; }
       const unique = new Map(); for (const item of items) { const key = keyOf(item); const prior = unique.get(key); unique.set(key, { ...item, qty: Math.min(5, (prior?.qty || 0) + item.qty) }); }
       const values = [...unique.values()]; const ids = [...new Set(values.map((item) => item.product))];
-      const products = await Product.find({ _id: { $in: ids }, ...publicProduct }).select('_id purityOptions diamondQualityOptions metalColourOptions sizeOptions minOrderQty').lean();
+      const products = await Product.find({ _id: { $in: ids }, ...publicProduct })
+        .select('_id goldKarat metalColour purityOptions diamondQualityOptions metalColourOptions sizeOptions category')
+        .populate('category', 'sizeOptions').lean();
       if (products.length !== ids.length) return fail(res, 'Cart contains an unavailable product', 400, 'INVALID_PRODUCT');
+      const productsById = new Map(products.map((product) => [String(product._id), product]));
+      const optionError = values.map((item) => cartOptionError(item, productsById.get(item.product))).find(Boolean);
+      if (optionError) return fail(res, optionError, 400, 'INVALID_PRODUCT_OPTION');
       const saved = await Cart.findOneAndUpdate(owner, { $set: { items: values, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) } }, { upsert: true, returnDocument: 'after', runValidators: true }).populate({ path: 'items.product', select: 'sku slug name pricePaise compareAtPaise thumbnail images' });
       return success(res, saved);
     } catch (error) { if (error instanceof z.ZodError) return fail(res, 'Invalid cart', 400, 'VALIDATION_ERROR'); next(error); }
@@ -182,12 +213,52 @@ function createRouter(env) {
       return success(res, { merged: true });
     } catch (error) { next(error); }
   });
+  router.post('/checkout/validate', customerAuth, async (req, res, next) => {
+    try {
+      const { addressId } = z.object({ addressId: z.string().regex(/^[a-f\d]{24}$/i) }).strict().parse(req.body);
+      const address = req.customer.addresses?.find((entry) => String(entry._id) === addressId);
+      if (!address || !address.name || !address.phone || !address.line1 || !address.city || !address.state || !address.pincode || !address.country) return fail(res, 'Select a complete saved delivery address', 400, 'INVALID_ADDRESS');
+
+      const cart = await Cart.findOne({ user: req.customer._id }).select('items').lean();
+      if (!cart?.items?.length) return fail(res, 'Your cart is empty', 400, 'EMPTY_CART');
+      const quantities = new Map();
+      for (const item of cart.items) quantities.set(String(item.product), (quantities.get(String(item.product)) || 0) + item.qty);
+      const productIds = [...quantities.keys()];
+      const products = await Product.find({ _id: { $in: productIds }, ...publicProduct })
+        .select('sku name goldKarat metalColour purityOptions diamondQualityOptions metalColourOptions sizeOptions minOrderQty stock category')
+        .populate('category', 'sizeOptions').lean();
+      if (products.length !== productIds.length) return fail(res, 'The cart contains a product that is unavailable or has an unverified price', 409, 'PRODUCT_NOT_CHECKOUT_READY');
+      const productsById = new Map(products.map((product) => [String(product._id), product]));
+      for (const item of cart.items) {
+        const product = productsById.get(String(item.product));
+        const optionError = cartOptionError(item, product);
+        if (optionError) return fail(res, optionError, 400, 'INVALID_PRODUCT_OPTION');
+      }
+      for (const product of products) {
+        const quantity = quantities.get(String(product._id));
+        if (quantity < (product.minOrderQty || 1)) return fail(res, `Minimum quantity for ${product.sku} is ${product.minOrderQty || 1}`, 400, 'MINIMUM_QUANTITY');
+        if (product.stock?.mode === 'tracked' && quantity > (product.stock.qty || 0)) return fail(res, `${product.sku} is not available in the requested quantity`, 409, 'INSUFFICIENT_STOCK');
+      }
+      return success(res, {
+        validationStatus: 'ready_for_pricing_rules',
+        orderCreationEnabled: false,
+        addressId,
+        items: cart.items.map((item) => {
+          const product = productsById.get(String(item.product));
+          return { product: product._id, sku: product.sku, name: product.name, qty: item.qty };
+        }),
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid checkout validation request', 400, 'VALIDATION_ERROR');
+      next(error);
+    }
+  });
   router.get('/orders', customerAuth, async (req, res, next) => {
     try {
-      const page = Math.max(1, Number(req.query.page) || 1); const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
+      const { page, limit } = orderListQuery.parse(req.query);
       const [docs, total] = await Promise.all([Order.find({ user: req.customer._id }).select('orderNo status paymentStatus totals.grandTotal currency items.sku items.name items.image items.qty items.size items.purity items.lineTotalPaise createdAt updatedAt').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(), Order.countDocuments({ user: req.customer._id })]);
       return paginated(res, { docs, total, page, limit });
-    } catch (error) { next(error); }
+    } catch (error) { if (error instanceof z.ZodError) return fail(res, 'Invalid order history query', 400, 'VALIDATION_ERROR'); next(error); }
   });
 
   return router;
