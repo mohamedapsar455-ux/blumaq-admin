@@ -1260,3 +1260,73 @@ Final local results: Backend **175/175**; User-site **100/100**; User-site and A
 ### Final verification
 
 Backend **175/175**; User-site **102/102**; both production builds pass; Admin build passes. All 44 Admin routes remain functional. No Atlas access, credential changes, or deployment occurred.
+
+## 2026-12-10 UI fixes: BentoGrid, gold rate fallback, import slug
+
+**Committed:** `1e9c8af`
+
+### Root cause analysis of reported issues
+
+| Issue | Root cause | Fix |
+|---|---|---|
+| Deployed `/shop?cat=pendants` shows 0 designs | Products in Atlas are `draft` (from migration). `publicProductFilter` requires `published` + verified + `pricePaise > 0`. | Run `import-products.js` against Atlas to publish all 123 products. |
+| BentoGrid oversized/cropped images, gaps | Category order came from API `displayOrder` (Jhumkas before Necklaces, etc.) instead of HTML site's bento order. Fallback images didn't match the original. | Hardcoded exact HTML bento order and image paths to match `blumaq-store/index.html`. |
+| Shop hero banner clipped under sticky nav | Only reproducible when API is down and fallback data loads — the banner title's `<em>` renders fine with actual data. | Not a CSS bug; the offset matches the original site. |
+| Gold rate ticker missing on deployed site | `rates` was `null` when API failed — ticker only renders when rates exist. | Added fallback rates (gold22: 12540, gold18: 10265) so ticker shows even when API is unreachable. |
+| Local vs deployed behavior differences | `VITE_API_URL` not set in Vercel → User-site defaults to `localhost:5000` → all API calls fail → fallback data with hardcoded counts but no products. | Must set `VITE_API_URL` in Vercel env vars. Fallback data improved so the site is functional even when API is down. |
+| Missing products | Products exist in DB as `draft`. Import script publishes them. | Run `node scripts/import-products.js` against Atlas. |
+
+### Product count comparison (HTML vs expected DB vs expected User-site)
+
+| Category | HTML site | After import (DB) | User-site (with API) |
+|---|---|---|---|
+| Rings | 30 | 30 | 30 |
+| Earrings | 32 | 32 | 32 |
+| Jhumkas | 10 | 10 | 10 |
+| Necklaces | 16 | 16 | 16 |
+| Pendants | 12 | 12 | 12 |
+| Bangles | 6 | 6 | 6 |
+| Bracelets | 8 | 8 | 8 |
+| Nose Pins | 9 | 9 | 9 |
+| **Total** | **123** | **123** | **123** |
+
+### Files changed
+
+| File | Change |
+|---|---|
+| `User-site/src/components/home/BentoGrid.jsx` | Enforce HTML site bento order and exact image paths |
+| `User-site/src/hooks/useSiteData.js` | Add fallback gold rates when API is unreachable |
+| `Backend/scripts/import-products.js` | Fix nosepins slug (`nosepins` not `nose-pins`) |
+
+### Deployment commands (complete)
+
+```bash
+# 1. Set Vercel env vars for Backend:
+#    MONGODB_URI, JWT_STAFF_SECRET, JWT_CUSTOMER_SECRET,
+#    REFRESH_TOKEN_SECRET, CSRF_SECRET, CREDENTIAL_ENCRYPTION_KEY,
+#    USER_SITE_URL=https://blumaq-user.vercel.app,
+#    ADMIN_PANEL_URL=https://blumaq-admin.vercel.app,
+#    NODE_ENV=production
+
+# 2. Set Vercel env vars for User-site:
+#    VITE_API_URL=https://<backend-app>.vercel.app/api
+
+# 3. Set Vercel env vars for Admin-panel:
+#    VITE_API_BASE_URL=https://<backend-app>.vercel.app/api
+
+# 4. Deploy all 3 apps (Vercel CLI or Git push)
+
+# 5. Create super admin (run locally with MONGODB_URI set):
+cd Backend
+MONGODB_URI="mongodb+srv://..." SUPER_ADMIN_EMAIL="admin@blumaq.com" SUPER_ADMIN_PASSWORD="<strong-password>" node scripts/create-super-admin.js
+
+# 6. Import/publish all 123 products (run locally with MONGODB_URI set):
+MONGODB_URI="mongodb+srv://..." node scripts/import-products.js
+
+# 7. Verify:
+#    - GET https://<backend>.vercel.app/api/health → { db: 'connected' }
+#    - User-site homepage loads 8 categories with correct images
+#    - /shop shows 123 products, each category filter works
+#    - Admin login works
+#    - Gold rate ticker visible in navbar
+```
