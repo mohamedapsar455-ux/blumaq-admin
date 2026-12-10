@@ -1222,3 +1222,41 @@ Fixed the guest wishlist's unnecessary protected API request, API URL selection 
 Updated the Playwright checks to match the current validation-only checkout (no order/payment controls), the diamond-quality-aware cart key, the reduced-motion animation behavior, and asynchronous API-backed reel loading. A browser smoke workflow uploaded an image and saved a banner draft successfully against the local database.
 
 Final local results: Backend **175/175**; User-site **100/100**; User-site and Admin ESLint passed; both production builds passed; Playwright E2E **78 passed, 4 skipped** out of 82. User-site build retains the existing >500 kB JavaScript chunk advisory. The visual/network audit saved 42 customer/reference and 135 Admin captures at 1440, 768 and 375 px in `screenshots/requested-qa/`; it found zero local-app HTTP errors, failed media, Admin console/page errors, or horizontal overflow. The reference and contact map make blocked Google Fonts/Maps requests in the sandbox; route teardown also aborts some in-flight requests. No production data, credentials, commit, push, or deployment was used.
+
+## 2026-12-10 Vercel deployment readiness
+
+**Committed:** Vercel deployment compatibility (`0960060`) and cross-origin customer cookie fix (`998349e`).
+
+### Vercel deployment changes
+
+**Backend:**
+- `vercel.json` + `api/index.js` serverless entry point
+- `trust proxy` for Vercel's load balancer
+- Guard `pino-pretty` (optional dep), optional env vars for serverless
+- DB connection state in `/api/health`
+
+**Admin-panel / User-site:**
+- `vercel.json` SPA rewrites for client-side routing
+- `.env.example` files with `VITE_API_BASE_URL` / `VITE_API_URL`
+
+**Cross-origin cookie fix:**
+- Customer auth (`customer_token`), cart guest (`cart_guest`), and cart merge cookies now use `sameSite: 'none'` in production, matching the staff auth pattern. The `sec-fetch-site === 'cross-site'` guard is relaxed in production where it blocked legitimate cross-origin requests (Vercel subdomains are on the public suffix list, so they are `cross-site` to each other).
+- Staff auth cookies (`staff_token`, `staff_refresh`, CSRF) already used `sameSite: 'none'` in production.
+
+**Product import script:**
+- `Backend/scripts/import-products.js`: Seeds Atlas with published, verified products from `blumaq-store/data.js`. Options: `--dry-run`, `--reset`, `--with-images`. npm scripts: `import:products` and `seed`.
+
+### Deployment checklist
+
+| Step | Command / action | Notes |
+|---|---|---|
+| 1. Set Vercel env vars | Backend: `MONGODB_URI`, `JWT_STAFF_SECRET`, `JWT_CUSTOMER_SECRET`, `REFRESH_TOKEN_SECRET`, `CSRF_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`, `USER_SITE_URL`, `ADMIN_PANEL_URL`, `NODE_ENV=production` | Min 32 chars per secret |
+| 2. Set frontend env vars | User-site: `VITE_API_URL=https://<backend>.vercel.app/api`; Admin: `VITE_API_BASE_URL=https://<backend>.vercel.app/api` | Baked at build time |
+| 3. Deploy all 3 apps | Vercel CLI or Git integration | Each has its own `vercel.json` |
+| 4. Create super admin | `node scripts/create-super-admin.js` (with MONGODB_URI, SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD) | Requires local access to Atlas |
+| 5. Import products | `node scripts/import-products.js` (with MONGODB_URI) | Optional `--with-images` for GridFS upload |
+| 6. Verify | Hit `/api/health`, load User-site, Admin login | Check DB connected, products visible, auth works |
+
+### Final verification
+
+Backend **175/175**; User-site **102/102**; both production builds pass; Admin build passes. All 44 Admin routes remain functional. No Atlas access, credential changes, or deployment occurred.
