@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
 import { formatPrice } from '@/utils/format';
 import { animateCartAdd } from '@/utils/animateCartAdd';
-import { assetUrl } from '@/utils/assets';
+import { assetUrl, staticProductImage } from '@/utils/assets';
 import { Icon } from '@/components/icons/Icons';
 import ProductCard from '@/components/ui/ProductCard';
 import MediaImage from '@/components/ui/MediaImage';
@@ -182,6 +182,10 @@ export default function ProductPage() {
     url: im.asset ? assetUrl(im.asset._id || im.asset, 'l') : '',
     thumbUrl: im.asset ? assetUrl(im.asset._id || im.asset, 's') : '',
   })).filter((im) => im.url);
+  const localProductImage = staticProductImage(p.sku, 'l');
+  if (!images.length && localProductImage) {
+    images.push({ url: localProductImage, thumbUrl: staticProductImage(p.sku, 's') || localProductImage });
+  }
   const lifestyle = p.category?.lifestyleImage;
   if (lifestyle) images.push({ url: assetUrl(lifestyle, 'l'), thumbUrl: assetUrl(lifestyle, 's') });
   const reel = settings?.sections?.find((section) => section.key === 'reels')?.videos
@@ -256,7 +260,7 @@ export default function ProductPage() {
                   const lens = slide.querySelector('.lens');
                   lens.style.backgroundPosition = `${(event.clientX - left) / width * 100}% ${(event.clientY - top) / height * 100}%`;
                 }}>
-                  <img src={im.url} alt={`${p.name} view ${i + 1}`} loading={i ? 'lazy' : undefined} />
+                  <MediaImage asset={im.url} fallback={localProductImage} alt={`${p.name} view ${i + 1}`} loading={i ? 'lazy' : undefined} />
                   <div className="lens" style={{ backgroundImage: `url(${im.url})` }} />
                 </div>
               ))}
@@ -284,7 +288,7 @@ export default function ProductPage() {
             <div className="gthumbs">
               {images.map((im, i) => (
                 <button key={i} className={i === galleryIdx ? 'on' : ''} onClick={() => scrollGallery(i)}>
-                  <img src={im.thumbUrl} alt="" />
+                  <MediaImage asset={im.thumbUrl} fallback={staticProductImage(p.sku, 's') || localProductImage} alt="" />
                 </button>
               ))}
               {reel && (
@@ -507,7 +511,7 @@ export default function ProductPage() {
       {/* Sticky top bar (desktop scroll) */}
       <div className={`pstick${stickyShow ? ' show' : ''}`}>
         <div className="nm">
-          {images[0] && <img src={images[0].thumbUrl} alt="" />}
+          {images[0] && <MediaImage asset={images[0].thumbUrl} fallback={staticProductImage(p.sku, 's') || localProductImage} alt="" />}
           {p.name}
         </div>
         <div className="pu">

@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import api from '../api/client.js';
-import { AuthContext, useAuth } from './auth-context.js';
+import { AuthContext, localAdminBypass, useAuth } from './auth-context.js';
+
+const localAdmin = { name: 'Local Admin', email: '', isSuperAdmin: true, permissions: [], mustChangePassword: false };
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(localAdminBypass ? localAdmin : null);
+  const [loading, setLoading] = useState(!localAdminBypass);
   useEffect(() => {
+    if (localAdminBypass) return undefined;
     let active = true;
     const onExpired = () => { if (active) setUser(null); };
     window.addEventListener('admin:session-expired', onExpired);
@@ -18,20 +21,23 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user, loading,
     async login(credentials) {
+      if (localAdminBypass) { setUser(localAdmin); return localAdmin; }
       const profile = await api.auth.login(credentials);
       const restored = await api.auth.me();
       setUser(restored || profile);
       return restored || profile;
     },
     async refreshProfile() {
+      if (localAdminBypass) return localAdmin;
       const profile = await api.auth.me();
       setUser(profile);
       return profile;
     },
     async logout() {
+      if (localAdminBypass) return;
       try { await api.auth.logout(); } finally { api.auth.clearCsrf(); setUser(null); }
     },
-    hasPermission(permission) { return Boolean(user?.isSuperAdmin || user?.permissions?.includes(permission)); },
+    hasPermission(permission) { return Boolean(localAdminBypass || user?.isSuperAdmin || user?.permissions?.includes(permission)); },
   }), [user, loading]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -39,6 +45,7 @@ export function AuthProvider({ children }) {
 export function ProtectedRoute({ permission, children }) {
   const auth = useAuth();
   const location = useLocation();
+  if (localAdminBypass) return children;
   if (auth.loading) return <main className="auth-loading" aria-label="Checking Admin session"><span /></main>;
   if (!auth.user) return <Navigate to="/admin/auth/login" replace state={{ from: location.pathname }} />;
   if (auth.user.mustChangePassword && location.pathname !== '/admin/change-password') return <Navigate to="/admin/change-password" replace state={{ from: location.pathname }} />;

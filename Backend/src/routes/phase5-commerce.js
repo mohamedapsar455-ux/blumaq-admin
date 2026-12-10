@@ -31,7 +31,7 @@ const dealUpdate = z.object({
 
 function createRouter(env) {
   const router = express.Router();
-  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const customerRead = [staffAuth, requirePermission('customer.view')];
   const orderRead = [staffAuth, requirePermission('order.view')];
   const wishlistRead = [staffAuth, requirePermission('wishlist.view')];

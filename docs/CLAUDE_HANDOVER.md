@@ -93,3 +93,7 @@ npm.cmd run build
 ```
 
 Ordinary application development commands are `npm.cmd run dev:backend`, `npm.cmd run dev:admin`, and `npm.cmd run dev:user` from the repository root; these use the normal local app configuration and must not be pointed at Atlas for this handover's testing.
+
+## 2026-12-10 local QA note
+
+The local development-only Admin auth bypass is enabled in the ignored local configuration for this workspace. `.env.example` keeps it disabled; production authentication remains unchanged. For the no-login local Admin, run the local API with `node scripts/dev-server.js` from `Backend` and Vite on 5174 from `Admin-panel`. The dev server seeds an in-memory MongoDB replica set and discards edits when stopped. Latest verification: Backend 175/175, User-site 100/100, E2E 78 passed/4 skipped, Admin/User builds and lints passed. Screenshots and the network audit are under `screenshots/requested-qa/`.

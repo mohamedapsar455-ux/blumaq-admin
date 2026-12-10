@@ -17,8 +17,8 @@ const { success, fail } = require('../utils/response');
 function createRouter(env) {
   const router = express.Router();
   const csrf = createCsrf(env);
-  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
-  const passwordChangeAuth = requireStaff(env.JWT_STAFF_SECRET, { allowMustChange: true });
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
+  const passwordChangeAuth = requireStaff(env.JWT_STAFF_SECRET, { allowMustChange: true, localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const accessCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api', maxAge: 10 * 60 * 1000 };
   const refreshCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api/admin/auth', maxAge: 7 * 24 * 60 * 60 * 1000 };
   const csrfContextCookie = { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'strict', path: '/api/admin', maxAge: 7 * 24 * 60 * 60 * 1000 };
@@ -221,14 +221,20 @@ function createRouter(env) {
     }
   });
 
-  router.get('/me', passwordChangeAuth, async (req, res) => success(res, {
+  router.get('/me', passwordChangeAuth, async (req, res) => {
+    if (env.LOCAL_ADMIN_AUTH_BYPASS === 'true') return success(res, {
+      id: req.staffRecord._id, name: req.staffRecord.name, email: '', phone: null,
+      image: null, isSuperAdmin: true, __v: 0, mustChangePassword: false, role: null, permissions: [],
+    });
+    return success(res, {
     id: req.staffRecord._id, name: req.staffRecord.name, email: req.staffRecord.email, phone: req.staffRecord.phone,
     image: req.staffRecord.image, isSuperAdmin: req.staff.isSuperAdmin,
     __v: req.staffRecord.__v,
     mustChangePassword: Boolean(req.staffRecord.mustChangePassword),
     role: req.staffRole ? { name: req.staffRole.name } : null,
     permissions: req.staff.isSuperAdmin ? [] : effectivePermissions(req.staffRole),
-  }));
+    });
+  });
 
   router.put('/profile', passwordChangeAuth, csrf.session, async (req, res, next) => {
     try {

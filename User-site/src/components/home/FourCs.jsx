@@ -1,8 +1,10 @@
-import MediaImage from '@/components/ui/MediaImage';
+import { assetUrl } from '@/utils/assets';
+import { FALLBACK_FOUR_CS } from '@/utils/fallbackData';
 import useUiStore from '@/stores/uiStore';
 
 export default function FourCs({ cards = [] } = {}) {
   const openModal = useUiStore((s) => s.openModal);
+  const items = cards.length > 0 ? cards : FALLBACK_FOUR_CS;
 
   function handleClick(e) {
     e.preventDefault();
@@ -18,11 +20,16 @@ export default function FourCs({ cards = [] } = {}) {
         </div>
       </div>
       <div className="know">
-        {cards.map((c) => (
-          <a key={c.label} href="#" onClick={handleClick}>
-            <MediaImage asset={c.image} variant="m" alt={c.label} loading="lazy" />
-          </a>
-        ))}
+        {items.map((c) => {
+          const src = (typeof c.image === 'string' && c.image.startsWith('/'))
+            ? c.image
+            : (assetUrl(c.image, 'm') || '');
+          return (
+            <a key={c.label} href="#" onClick={handleClick}>
+              <img src={src} alt={c.label} loading="lazy" />
+            </a>
+          );
+        })}
       </div>
     </section>
   );

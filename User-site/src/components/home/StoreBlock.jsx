@@ -1,15 +1,17 @@
-import MediaImage from '@/components/ui/MediaImage';
+import { assetUrl } from '@/utils/assets';
+import { FALLBACK_STORE_IMAGE } from '@/utils/fallbackData';
 import useUiStore from '@/stores/uiStore';
 
 export default function StoreBlock({ media } = {}) {
   const openModal = useUiStore((s) => s.openModal);
+  const storeSrc = assetUrl(media?.store, 'l') || FALLBACK_STORE_IMAGE;
 
   return (
     <section className="sec">
       <div className="wrap">
         <div className="store" data-up>
           <div className="im" data-zoom>
-            <MediaImage asset={media?.store} variant="l" alt="Blumaq Diamonds store" loading="lazy" style={{ objectPosition: '50% 25%' }} />
+            <img src={storeSrc} alt="Blumaq Diamonds store" loading="lazy" style={{ objectPosition: '50% 25%' }} />
           </div>
           <div className="bd">
             <span className="k" style={{ fontSize: '10.5px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold3)' }}>

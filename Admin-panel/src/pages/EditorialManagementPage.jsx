@@ -58,7 +58,20 @@ function BlogManager({ hasPermission }) {
 function PolicyEditor({ path, hasPermission }) {
   const type = useMemo(() => Object.keys(POLICY_TITLES).find((key) => path.endsWith(`/${key}`)), [path]);
   const [page, setPage] = useState(null); const [content, setContent] = useState(''); const [state, setState] = useState('loading'); const [error, setError] = useState(''); const [feedback, setFeedback] = useState(''); const [saving, setSaving] = useState(false);
-  const load = useCallback(async () => { setState('loading'); setError(''); try { const r = await api.get(`/admin/editorial/pages/${type}`); setPage(r.data.data); setContent((r.data.data.contentHtml || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")); setState('ready'); } catch (e) { if (e.status === 404) { setPage(null); setContent(''); setState('ready'); } else { setError(messageOf(e)); setState('error'); } } }, [type]);
+  const load = useCallback(async () => {
+    setState('loading'); setError('');
+    try {
+      const index = await api.get('/admin/editorial/pages');
+      const exists = (index.data.data || []).some((row) => row.type === type);
+      if (!exists) { setPage(null); setContent(''); setState('ready'); return; }
+      const response = await api.get(`/admin/editorial/pages/${type}`);
+      setPage(response.data.data);
+      setContent((response.data.data.contentHtml || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+      setState('ready');
+    } catch (err) {
+      setError(messageOf(err)); setState('error');
+    }
+  }, [type]);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
   const save = async (event) => { event.preventDefault(); setSaving(true); setFeedback(''); try { const response = page ? await api.put(`/admin/editorial/pages/${type}`, { contentHtml: content, version: page.__v }) : await api.post('/admin/editorial/pages', { type, contentHtml: content }); setPage(response.data.data); setFeedback('Policy draft saved. Publishing and approval are unavailable.'); } catch (e) { setFeedback(messageOf(e)); } finally { setSaving(false); } };
   const readOnly = page && (page.status !== 'draft' || page.approved);

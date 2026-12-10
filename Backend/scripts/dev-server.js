@@ -36,9 +36,11 @@ async function start() {
   );
 
   const app = createApp(env);
-  app.listen(port, () => {
+  const onListen = () => {
     logger.info(`Blumaq Diamonds API (dev) listening on port ${port} [memory-server]`);
-  });
+  };
+  if (env.LOCAL_ADMIN_AUTH_BYPASS === 'true') app.listen(port, '127.0.0.1', onListen);
+  else app.listen(port, onListen);
 
   process.on('SIGINT', async () => {
     await mongoose.disconnect();

@@ -6,6 +6,10 @@ import { ErrorState, PageHeader, SearchBar } from '../components/AdminComponents
 const PAGE_SIZE = 24;
 const MAX_BYTES = 10 * 1024 * 1024;
 const imageSrc = (id, variant = 'm') => `${api.defaults.baseURL}/assets/${id}/${variant}`;
+const videoSrc = (id) => `${api.defaults.baseURL}/assets/${id}`;
+const isVideo = (asset) => (asset.mimeType || asset.contentType || '').startsWith('video/')
+  || asset.assetType === 'video'
+  || /\.(mp4|webm|mov)$/i.test(asset.originalFilename || asset.filename || '');
 
 export function MediaManagementPage() {
   const { hasPermission } = useAuth();
@@ -20,6 +24,16 @@ export function MediaManagementPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const posterFor = (asset) => {
+    if (!isVideo(asset)) return undefined;
+    const filename = asset.originalFilename || asset.filename || '';
+    const basename = filename.replace(/\.[^.]+$/, '').toLowerCase();
+    const poster = items.find((candidate) => {
+      const candidateName = (candidate.originalFilename || candidate.filename || '').toLowerCase();
+      return ['.jpg', '.jpeg', '.png', '.webp'].some((extension) => candidateName === `${basename}${extension}`);
+    });
+    return poster ? imageSrc(poster._id, 's') : undefined;
+  };
 
   const load = useCallback(async () => {
     setState('loading'); setError('');
@@ -50,7 +64,7 @@ export function MediaManagementPage() {
   }
 
   return <main className="category-management-page media-management-page">
-    <PageHeader title="Media Library" subtitle="Browse and upload shared image assets." />
+    <PageHeader title="Media Library" subtitle="Browse shared image and video assets." />
     <div className="media-toolbar">
       <SearchBar value={search} onChange={setSearch} onSearch={(value) => { setPage(1); setQ(value.trim()); }} label="Search media" />
       <button type="button" className="button secondary" onClick={() => { setSearch(''); setQ(''); setPage(1); }}>Reset</button>
@@ -65,7 +79,9 @@ export function MediaManagementPage() {
     {state === 'ready' && !items.length && <p>No media found.</p>}
     {state === 'ready' && items.length > 0 && <div className="media-grid">
       {items.map((asset) => <article className="media-card" key={asset._id}>
-        <img src={imageSrc(asset._id, 's')} alt={asset.alt || asset.originalFilename || 'Media preview'} loading="lazy" />
+        {isVideo(asset)
+          ? <video src={videoSrc(asset._id)} poster={posterFor(asset)} aria-label={asset.originalFilename || 'Video preview'} controls preload="metadata" playsInline />
+          : <img src={imageSrc(asset._id, 's')} alt={asset.alt || asset.originalFilename || 'Media preview'} loading="lazy" />}
         <strong>{asset.originalFilename || asset.filename}</strong>
         <span>{asset.assetType} · {asset.width || '?'} × {asset.height || '?'} · {Math.ceil(asset.size / 1024)} KB</span>
         <span>{asset.usage?.length ? `${asset.usage.length} linked use${asset.usage.length === 1 ? '' : 's'}` : 'Not linked'}</span>

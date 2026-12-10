@@ -3,6 +3,7 @@ import { apiOrigin, routeFixture } from './phase3-fixture';
 test.beforeEach(async ({ context }) => { await routeFixture(context); });
 
 test('5, 10, 29 and 30 product actions and share handoff', async ({page,isMobile}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (url) => { window.copiedLink = url; } } });
@@ -200,12 +201,12 @@ test('75 store pickup persists into the local checkout preview', async ({page}) 
     { k:'BD-R01|18 KT|12|Yellow', c:'BD-R01', pur:'18 KT', size:'12', col:'Yellow', q:1 },
   ])));
   await page.goto('/cart');
-  await page.getByRole('button',{name:'Place order',exact:true}).filter({visible:true}).click();
+  await page.getByRole('button',{name:'Add delivery details',exact:true}).filter({visible:true}).click();
   for (const [name,value] of Object.entries({name:'Preview Test',mobile:'9876543210',email:'preview@example.test',addr:'Fixture address',pin:'625001',city:'Madurai'})) {
     await page.locator('#adf [name="'+name+'"]').fill(value);
   }
   await page.locator('#adf [name="store"]').check();
-  await page.getByRole('button',{name:'Continue to payment',exact:true}).filter({visible:true}).click();
+  await page.getByRole('button',{name:'Continue',exact:true}).filter({visible:true}).click();
   await expect(page).toHaveURL(/#payment$/);
   await expect(page.getByText(/Store pickup.*Anna Nagar/)).toBeVisible();
 });

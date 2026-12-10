@@ -4,6 +4,7 @@ import { assetUrl } from '@/utils/assets';
 import MediaImage from '@/components/ui/MediaImage';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
+import { STATIC_HERO } from '@/utils/fallbackData';
 
 const SLIDES = [
   {
@@ -84,21 +85,25 @@ export default function HeroSlider({ banners = [] } = {}) {
           const banner = banners.find((item) => item.displayOrder === i);
           const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
           const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
+          const fb = STATIC_HERO[i] || {};
+          const scatterSrc = scatter || fb.scatter;
           return (
             <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
               <div className="bg">
                 {s.bgStyle ? (
-                  <MediaImage asset={banner?.image} variant="l" style={s.bgStyle} />
+                  <MediaImage asset={banner?.image} variant="l" fallback={fb.bg} style={s.bgStyle} />
                 ) : (
                   <>
                     <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
-                    {scatter && (
-                      <div className="scat" style={{ backgroundImage: `url(${scatter})` }} />
+                    {scatterSrc && (
+                      <div className="scat" style={{ backgroundImage: `url(${scatterSrc})` }} />
                     )}
                   </>
                 )}
               </div>
-              {s.gemClass && <MediaImage className={s.gemClass} asset={gem} variant="l" />}
+              {s.gemClass && (
+                <MediaImage className={s.gemClass} asset={gem} variant="l" fallback={fb.gem} />
+              )}
               <div className="tx">
                 <span className="kick">{s.kick}</span>
                 {s.headingTag === 'h1' ? (

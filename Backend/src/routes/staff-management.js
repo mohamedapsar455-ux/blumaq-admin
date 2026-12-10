@@ -35,7 +35,7 @@ function actorCanGrant(req, modules, permissions) {
   return [...grantsFor(modules, permissions)].every((permission) => allowed.has(permission));
 }
 function createRouter(env) {
-  const router = express.Router(); const auth = requireStaff(env.JWT_STAFF_SECRET); const csrf = createCsrf(env);
+  const router = express.Router(); const auth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' }); const csrf = createCsrf(env);
   const listQuery = z.object({ body: z.any().optional(), query: pageSchema, params: z.object({}).strict() }).strict();
   const emptyQuery = z.object({ body: z.any().optional(), query: z.object({}).strict(), params: z.object({}).strict() }).strict();
 

@@ -1,7 +1,14 @@
 import { assetUrl } from '@/utils/assets';
+import { FALLBACK_REELS } from '@/utils/fallbackData';
 import { useRef, useEffect } from 'react';
 import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
+
+function reelSrc(val) {
+  if (!val) return undefined;
+  if (typeof val === 'string') return val;
+  return assetUrl(val) || undefined;
+}
 
 function Reel({ reel }) {
   const videoRef = useRef(null);
@@ -30,8 +37,8 @@ function Reel({ reel }) {
       }}>
       <video
         ref={videoRef}
-        src={assetUrl(reel.video) || undefined}
-        poster={assetUrl(reel.poster) || undefined}
+        src={reelSrc(reel.video)}
+        poster={reelSrc(reel.poster)}
         muted
         loop
         playsInline
@@ -47,6 +54,8 @@ function Reel({ reel }) {
 }
 
 export default function ReelsStrip({ videos = [] } = {}) {
+  const items = videos.length > 0 ? videos : FALLBACK_REELS;
+
   return (
     <section className="sec">
       <div className="wrap shr" data-up>
@@ -59,7 +68,7 @@ export default function ReelsStrip({ videos = [] } = {}) {
         </a>
       </div>
       <div className="reels">
-        {videos.map((r) => (
+        {items.map((r) => (
           <Reel key={r._id} reel={r} />
         ))}
       </div>

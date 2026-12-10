@@ -6,8 +6,16 @@ const Role = require('../models/Role');
 const Session = require('../models/Session');
 const { writeAuditEvent } = require('../services/audit.service');
 
-function requireStaff(secret, { allowMustChange = false } = {}) {
+function requireStaff(secret, { allowMustChange = false, localAdminAuthBypass = false } = {}) {
   return async (req, res, next) => {
+    if (localAdminAuthBypass) {
+      const localAdminId = '000000000000000000000001';
+      req.staff = { sub: localAdminId, role: null, ver: 0, type: 'staff', isSuperAdmin: true, mustChangePassword: false };
+      req.staffRecord = { _id: localAdminId, name: 'Local Admin', email: '', phone: null, isSuperAdmin: true, mustChangePassword: false, __v: 0 };
+      req.staffRole = null;
+      req.authSession = { _id: localAdminId };
+      return next();
+    }
     const token = req.cookies?.staff_token;
     if (!token) return fail(res, 'Authentication required', 401, 'UNAUTHORIZED');
     try {

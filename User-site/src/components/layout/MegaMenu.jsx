@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { assetUrl } from '@/utils/assets';
+import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
 
 const PRICE_RANGES = [
   { key: 'u25', label: 'Under ₹25,000' },
@@ -126,8 +127,8 @@ const PLACEHOLDER_SRC = 'data:image/svg+xml,' + encodeURIComponent(
 
 export default function MegaMenu({ categories = [], rates, media }) {
   const allFeatured = [
-    { href: '/shop?tag=Bridal', img: assetUrl(media?.bridal, 'm') || PLACEHOLDER_SRC, label: 'Bridal edit' },
-    { href: '/shop?cat=jhumkas', img: assetUrl(media?.jhumkas, 'm') || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
+    { href: '/shop?tag=Bridal', img: assetUrl(media?.bridal, 'm') || FALLBACK_MEGA_FEATURED.bridal || PLACEHOLDER_SRC, label: 'Bridal edit' },
+    { href: '/shop?cat=jhumkas', img: assetUrl(media?.jhumkas, 'm') || FALLBACK_MEGA_FEATURED.jhumkas || PLACEHOLDER_SRC, label: 'Diamond jhumkas' },
   ];
 
   const rateText = rates

@@ -1,4 +1,5 @@
-import MediaImage from '@/components/ui/MediaImage';
+import { assetUrl } from '@/utils/assets';
+import { FALLBACK_POSTERS } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 
@@ -23,7 +24,7 @@ export default function PosterStrip({ media } = {}) {
       <div className="posters">
         {POSTERS.map((p) => (
           <Link key={p.kick} className="poster" to={p.href}>
-            <MediaImage asset={media?.[p.slot]} variant="l" alt="" loading="lazy" />
+            <img src={assetUrl(media?.[p.slot], 'l') || FALLBACK_POSTERS[p.slot] || ''} alt="" loading="lazy" />
             <div className="tx">
               <span className="k">{p.kick}</span>
               <h3>{p.title}</h3>

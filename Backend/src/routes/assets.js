@@ -14,7 +14,7 @@ const safeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function createRouter(env) {
   const router = express.Router();
-  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const csrf = createCsrf(env);
   const adminRead = [staffAuth, requirePermission('asset.view')];
   const uploadRaw = express.raw({ type: 'application/octet-stream', limit: MAX_MEDIA_BYTES });

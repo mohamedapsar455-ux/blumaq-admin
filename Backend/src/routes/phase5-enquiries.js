@@ -33,7 +33,7 @@ const productFields = `${fields} mobile whatsappOptIn product productSnapshot`;
 
 function createRouter(env) {
   const router = express.Router();
-  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const read = [staffAuth, requirePermission('enquiry.view')];
   const write = [staffAuth, requirePermission('enquiry.resolve')];
   const csrf = createCsrf(env);

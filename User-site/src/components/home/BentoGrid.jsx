@@ -1,16 +1,24 @@
 import { Link } from 'react-router-dom';
-import MediaImage from '@/components/ui/MediaImage';
+import { assetUrl } from '@/utils/assets';
+import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 const TILE_CLASSES = {
   rings: 'bt big',
   earrings: 'bt tall',
 };
 
+function homeImgSrc(cat) {
+  const url = assetUrl(cat.homeImage, 'l');
+  if (url) return url;
+  const fb = FALLBACK_CATEGORIES.find((f) => f.slug === (cat.slug || cat.name?.toLowerCase()));
+  return fb?.home || '';
+}
+
 export default function BentoGrid({ categories, items }) {
-  if (!categories?.length) return null;
+  const cats = categories?.length ? categories : FALLBACK_CATEGORIES;
   const ordered = items?.length
-    ? items.map(({ slug }) => categories.find((category) => category.slug === slug)).filter(Boolean)
-    : categories;
+    ? items.map(({ slug }) => cats.find((category) => category.slug === slug)).filter(Boolean)
+    : cats;
 
   return (
     <section className="sec">
@@ -23,10 +31,10 @@ export default function BentoGrid({ categories, items }) {
         <div className="bento">
           {ordered.map((cat) => {
             const slug = cat.slug || cat.name?.toLowerCase();
-            const cls = TILE_CLASSES[slug] || 'bt';
+            const cls = cat.homeTileSize === 'big' ? 'bt big' : cat.homeTileSize === 'tall' ? 'bt tall' : (TILE_CLASSES[slug] || 'bt');
             return (
               <Link key={cat._id || slug} className={cls} to={`/shop?cat=${slug}`}>
-                <MediaImage asset={cat.homeImage} variant="l" alt={cat.name} loading="lazy" data-par="6" />
+                <img src={homeImgSrc(cat)} alt={cat.name} loading="lazy" data-par="6" />
                 <b>{cat.name}</b>
                 <small>{cat.productCount || 0} designs →</small>
               </Link>

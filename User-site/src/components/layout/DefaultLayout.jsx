@@ -11,18 +11,14 @@ import Modal from '@/components/ui/Modal';
 import useSiteData from '@/hooks/useSiteData';
 import useLenis from '@/hooks/useLenis';
 import useScrollReveal from '@/hooks/useScrollReveal';
-import { useEffect } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import useWishlistStore from '@/stores/wishlistStore';
+import { useEffect } from 'react';
 
 export default function DefaultLayout() {
   const { categories, rates, announcements, settings } = useSiteData();
   const location = useLocation();
   useLenis();
   useScrollReveal({ pathname: location.pathname, search: location.search });
-  const syncWishlist = useWishlistStore((state) => state.syncRemote);
-
-  useEffect(() => { syncWishlist(); }, [syncWishlist]);
 
   useEffect(() => {
     ScrollTrigger.refresh();

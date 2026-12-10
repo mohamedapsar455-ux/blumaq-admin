@@ -2,6 +2,7 @@ const { z } = require('zod');
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  LOCAL_ADMIN_AUTH_BYPASS: z.enum(['true', 'false']).default('false'),
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().min(1),
   MONGODB_DB_NAME: z.string().trim().min(1).optional(),
@@ -15,6 +16,10 @@ const envSchema = z.object({
   DEV_PREVIEW_DRAFTS: z.enum(['true', 'false']).default('false'),
   UPLOAD_MAX_IMAGE_MB: z.coerce.number().positive().default(5),
   UPLOAD_MAX_VIDEO_MB: z.coerce.number().positive().default(50),
+}).superRefine((values, ctx) => {
+  if (values.LOCAL_ADMIN_AUTH_BYPASS === 'true' && values.NODE_ENV !== 'development') {
+    ctx.addIssue({ code: 'custom', path: ['LOCAL_ADMIN_AUTH_BYPASS'], message: 'Local admin auth bypass is only available in development' });
+  }
 });
 
 let env;

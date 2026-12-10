@@ -24,7 +24,7 @@ test('1, 2, 6, 8 and 9 cart keys, repeated quantities, badges and toast', async 
   const items = await page.evaluate(() => JSON.parse(localStorage.getItem('bq_cart')));
   expect(items).toHaveLength(1);
   expect(items[0]).toMatchObject({ c: 'BD-R01', q: 2 });
-  expect(items[0].k).toBe([items[0].c, items[0].pur, items[0].size, items[0].col].join('|'));
+  expect(items[0].k).toBe([items[0].c, items[0].pur, items[0].size, items[0].col, items[0].diamondQuality].join('|'));
   await page.reload();
   await expect(page.locator('header [aria-label="Cart"] .bd')).toHaveText('2');
 });
@@ -134,8 +134,8 @@ test('16 and 27 GridFS reel opens a video dialog and restores scrolling when clo
   await page.goto('/');
   const reel = page.locator('.reels .reel').first();
   const preview = reel.locator('video');
+  await expect.poll(() => preview.getAttribute('src')).toMatch(/\/api\/assets\//);
   const source = await preview.getAttribute('src');
-  expect(source).toMatch(/\/api\/assets\//);
   await expect(preview).toHaveAttribute('poster', /\/api\/assets\//);
   await reel.evaluate(element => element.scrollIntoView({ block: 'center' }));
   await expect.poll(() => preview.evaluate(video => !video.paused && video.currentTime > 0), { timeout: 12000 }).toBe(true);

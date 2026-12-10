@@ -22,7 +22,7 @@ const listSchema = z.object({
 
 function createRouter(env) {
   const router = express.Router();
-  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const csrf = createCsrf(env);
   const read = [staffAuth, requirePermission('pricing.view')];
   const write = [staffAuth, requirePermission('pricing.update'), csrf.session];

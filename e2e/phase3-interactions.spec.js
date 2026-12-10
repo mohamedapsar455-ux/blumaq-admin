@@ -213,12 +213,12 @@ test('70, 71, 75, 78 and 79 cart quantity and validated delivery preview', async
   await page.locator('.ci select').selectOption('2');
   await expect(page.locator('.ci select')).toHaveValue('2');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bq_cart'))[0].q)).toBe(2);
-  const placeOrder = page.getByRole('button', { name: 'Place order', exact: true }).filter({ visible: true });
+  const continueToDelivery = page.getByRole('button', { name: 'Add delivery details', exact: true }).filter({ visible: true });
   if (isMobile) await expect(page.locator('.ckbar')).toHaveCSS('position', 'fixed');
-  await placeOrder.click();
+  await continueToDelivery.click();
   await expect(page).toHaveURL(/#delivery$/);
   await expect(page.locator('.steps .st.on').last()).toContainText('Delivery');
-  const next = page.getByRole('button', { name: 'Continue to payment', exact: true }).filter({ visible: true });
+  const next = page.getByRole('button', { name: 'Continue', exact: true }).filter({ visible: true });
   await next.click();
   await expect(page.locator('#adf .fld.err')).toHaveCount(6);
   for (const [name, value] of Object.entries({
@@ -228,7 +228,9 @@ test('70, 71, 75, 78 and 79 cart quantity and validated delivery preview', async
   await next.click();
   await expect(page).toHaveURL(/#payment$/);
   await expect(page.locator('.steps .st.on').last()).toContainText('Payment');
-  await expect(page.locator('.payopt input')).toHaveCount(4);
+  await expect(page.getByRole('heading', { name: 'Checkout unavailable' })).toBeVisible();
+  await expect(page.getByText(/does not create an order/)).toBeVisible();
+  await expect(page.locator('.payopt input')).toHaveCount(0);
   await page.evaluate(() => { location.hash = 'cart'; });
   await page.getByRole('button', { name: 'Move to wishlist' }).click();
   await expect(page.getByText('Your cart is empty')).toBeVisible();
@@ -253,22 +255,12 @@ test('11, 12, 52, 53, 55 and 63 catalogue media, campaign position and gallery c
   await expect(page.locator('.pin .res')).toContainText(/valid 6-digit pincode/i);
 });
 
-test('24, 25 and 74 local voucher and gift previews update the cart summary', async ({ page }) => {
+test('24, 25 and 74 unavailable voucher and gift previews update the cart summary', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('bq_cart', JSON.stringify([
     { k: 'BD-R01|18 KT|12|Yellow', c: 'BD-R01', pur: '18 KT', size: '12', col: 'Yellow', q: 1 },
   ])));
   await page.goto('/cart');
-  await page.getByRole('button', { name: 'Apply voucher' }).click();
-  const voucher = page.getByRole('dialog', { name: 'Apply voucher' });
-  await voucher.getByLabel('Voucher code').fill('invalid');
-  await voucher.locator('form').getByRole('button', { name: 'Apply' }).click();
-  await expect(voucher).toContainText('This voucher code is not valid');
-  await voucher.getByLabel('Voucher code').fill('blumaq5');
-  await voucher.locator('form').getByRole('button', { name: 'Apply' }).click();
-  await expect(voucher).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Change voucher' })).toBeVisible();
-  await page.getByRole('button', { name: 'remove', exact: true }).filter({ visible: true }).last().click();
-  await expect(page.getByRole('button', { name: 'Apply voucher' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Voucher redemption unavailable' })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Add gift message' }).click();
   const gift = page.getByRole('dialog', { name: 'Gift message' });

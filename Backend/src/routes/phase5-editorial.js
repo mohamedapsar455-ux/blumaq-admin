@@ -82,7 +82,7 @@ async function syncBlogAssets(previous, next, blogId, session) {
 
 function createRouter(env) {
   const router = express.Router();
-  const staffAuth = requireStaff(env.JWT_STAFF_SECRET);
+  const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const csrf = createCsrf(env);
 
   router.get('/blog-categories', staffAuth, requirePermission('blog.view'), async (req, res, next) => {

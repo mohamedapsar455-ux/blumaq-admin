@@ -185,7 +185,7 @@ dialog::backdrop { background: #112b4966; }
 .media-toolbar .search-bar { flex: 1; min-width: min(100%, 320px); }
 .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
 .media-card { min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); }
-.media-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #f5f7f9; border-radius: 5px; }
+.media-card img, .media-card video { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #f5f7f9; border-radius: 5px; }
 .media-card strong, .media-card span { overflow-wrap: anywhere; }
 .media-card span { color: #64748b; font-size: 13px; }
 .media-pagination { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px; }

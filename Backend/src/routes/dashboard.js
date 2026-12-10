@@ -23,7 +23,7 @@ function createRouter(env) {
     next();
   });
 
-  router.get('/analytics', requireStaff(env.JWT_STAFF_SECRET), requirePermission('dashboard.view'), validate(dashboardQuerySchema), async (_req, res) => {
+  router.get('/analytics', requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' }), requirePermission('dashboard.view'), validate(dashboardQuerySchema), async (_req, res) => {
     try {
       const [totalProducts, totalCustomers, orderGroups] = await Promise.all([
         Product.countDocuments({ status: { $ne: 'archived' }, archivedAt: null }).maxTimeMS(MAX_ANALYTICS_QUERY_MS),

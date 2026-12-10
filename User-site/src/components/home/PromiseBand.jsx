@@ -1,13 +1,16 @@
-import MediaImage from '@/components/ui/MediaImage';
+import { assetUrl } from '@/utils/assets';
+import { FALLBACK_PROMISE_GEM } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 
 export default function PromiseBand({ media } = {}) {
+  const gemSrc = assetUrl(media?.gem, 'l') || FALLBACK_PROMISE_GEM;
+
   return (
     <section className="band" style={{ marginTop: 44 }}>
       <div className="rays" />
       <div className="wrap">
-        <MediaImage className="gem" asset={media?.gem} variant="l" alt="" data-spin />
+        <img className="gem" src={gemSrc} alt="" data-spin />
         <div className="tx">
           <span className="kick" style={{ fontSize: '11px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold2)' }}>
             The Blumaq promise

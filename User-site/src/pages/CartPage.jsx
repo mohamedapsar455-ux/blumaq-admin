@@ -314,11 +314,10 @@ function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
   }
 
   const slug = x.p.slug || x.p.sku || x.p.code;
-  const imgSrc = x.p.thumbnail?.asset?._id
-    ? assetUrl(x.p.thumbnail.asset._id, 's')
-    : x.p.images?.[0]?.asset?._id
-      ? assetUrl(x.p.images[0].asset._id, 's')
-      : '';
+  const imgSrc = assetUrl(
+    x.p.thumbnail?.asset || x.p.thumbnail || x.p.images?.[0]?.asset || x.p.images?.[0],
+    's',
+  );
 
   return (
     <div className={removing ? 'ci rm' : 'ci'}>

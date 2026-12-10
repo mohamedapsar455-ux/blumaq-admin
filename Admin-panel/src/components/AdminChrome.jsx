@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { menu, menuPath } from '../routes/catalog.js';
 import logo from '../assets/admin-logo.png';
 import { useAuth } from '../auth/auth-context.js';
+import { localAdminBypass } from '../auth/auth-context.js';
 import { requiredPermission } from '../routes/catalog.js';
 
 export function AdminProfileDropdown() {
@@ -23,13 +24,13 @@ export function AdminProfileDropdown() {
     }
   }}>
     <summary><ChevronDown size={14} aria-hidden="true" />
-      <span><strong>{auth.user?.name || 'Admin'}</strong><small>{auth.user?.email || 'Staff account'}</small></span>
+      <span><strong>{auth.user?.name || 'Admin'}</strong><small>{auth.user?.email || (localAdminBypass ? 'Login disabled' : 'Staff account')}</small></span>
       <span className="profile-avatar"><Image size={17} aria-hidden="true" /></span>
     </summary>
-    <div className="profile-menu">
+    {!localAdminBypass && <div className="profile-menu">
       <Link to="/admin/profile" onClick={() => { details.current.open = false; }}>Profile</Link>
       <button type="button" onClick={async () => { details.current.open = false; await auth.logout(); }}>Sign out</button>
-    </div>
+    </div>}
   </details>;
 }
 

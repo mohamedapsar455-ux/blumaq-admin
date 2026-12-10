@@ -175,7 +175,7 @@ function WishlistPanel() {
       {items.map((code) => {
         const p = products[code];
         if (!p) return <div key={code} className="mute" style={{ padding: '8px 0', fontSize: 13 }}>{code} — loading…</div>;
-        const imgSrc = p.thumbnail?.asset?._id ? assetUrl(p.thumbnail.asset._id, 's') : p.images?.[0]?.asset?._id ? assetUrl(p.images[0].asset._id, 's') : '';
+        const imgSrc = assetUrl(p.thumbnail?.asset || p.thumbnail || p.images?.[0]?.asset || p.images?.[0], 's');
         return (
           <div key={code} style={{ display: 'flex', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line, #eee)', alignItems: 'center' }}>
             <Link to={`/product/${p.slug || p.sku}`} onClick={() => useUiStore.getState().closeModal()} style={{ flex: '0 0 60px' }}>
@@ -506,11 +506,7 @@ function QuickViewPanel({ data }) {
   if (loading) return <p className="mute" style={{ padding: 16 }}>Loading…</p>;
   if (!product) return <p className="mute" style={{ padding: 16 }}>Product not found.</p>;
 
-  const imgSrc = product.images?.[0]?.asset?._id
-    ? assetUrl(product.images[0].asset._id, 'm')
-    : product.thumbnail?.asset?._id
-      ? assetUrl(product.thumbnail.asset._id, 'm')
-      : '';
+  const imgSrc = assetUrl(product.images?.[0]?.asset || product.images?.[0] || product.thumbnail?.asset || product.thumbnail, 'm');
   const pricePaise = product.pricePaise || 0;
   const mrpPaise = product.compareAtPaise;
 

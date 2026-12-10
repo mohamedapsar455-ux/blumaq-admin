@@ -3,6 +3,7 @@ import useUiStore from '@/stores/uiStore';
 
 export default function CampaignBanner({ image } = {}) {
   const openModal = useUiStore((s) => s.openModal);
+  const imageSrc = assetUrl(image, 'l');
 
   return (
     <a
@@ -10,7 +11,7 @@ export default function CampaignBanner({ image } = {}) {
       href="#"
       onClick={(e) => { e.preventDefault(); openModal('enquiry'); }}
     >
-      <img loading="lazy" src={assetUrl(image, 'l') || undefined} alt="" />
+      {imageSrc && <img loading="lazy" src={imageSrc} alt="" />}
       <div className="tx">
         <small style={{ letterSpacing: '.2em', textTransform: 'uppercase', fontSize: '10px', color: 'var(--gold2)' }}>
           Made for you

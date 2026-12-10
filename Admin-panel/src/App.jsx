@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { AuthProvider, ProtectedRoute } from './auth/AuthContext.jsx';
+import { localAdminBypass } from './auth/auth-context.js';
 import { AdminLogin } from './pages/AdminLogin.jsx';
 import { CategoryManagementPage } from './pages/CategoryManagementPage.jsx';
 import { MediaManagementPage } from './pages/MediaManagementPage.jsx';
@@ -43,11 +44,11 @@ export default function App() {
       <Route
         path="/login"
         element={
-          <Navigate to="/admin/auth/login" replace />
+          <Navigate to={localAdminBypass ? '/admin' : '/admin/auth/login'} replace />
         }
       />
 
-      <Route path="/admin/auth/login" element={<AdminLogin />} />
+      <Route path="/admin/auth/login" element={localAdminBypass ? <Navigate to="/admin" replace /> : <AdminLogin />} />
 
       <Route element={<AdminLayout />}>
         <Route path="/admin/change-password" element={<ProtectedRoute><AdminPasswordChangePage /></ProtectedRoute>} />

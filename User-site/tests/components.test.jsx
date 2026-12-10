@@ -12,6 +12,25 @@ import SortDropdown from '../src/components/ui/SortDropdown.jsx';
 import EmptyState from '../src/components/ui/EmptyState.jsx';
 import ErrorState from '../src/components/ui/ErrorState.jsx';
 import LoadingState from '../src/components/ui/LoadingState.jsx';
+import MediaImage from '../src/components/ui/MediaImage.jsx';
+import { staticProductImage } from '../src/utils/assets.js';
+
+describe('MediaImage', () => {
+  it('uses its local fallback when a remote asset fails', () => {
+    const { container } = render(<MediaImage asset="missing-asset-id" fallback="/assets/c/dia-1.webp" />);
+    const image = container.querySelector('img');
+    expect(image.src).toContain('/api/assets/missing-asset-id');
+
+    fireEvent.error(image);
+
+    expect(image.src).toContain('/assets/c/dia-1.webp');
+  });
+
+  it('builds a safe bundled product image path from a SKU', () => {
+    expect(staticProductImage('BD-R07', 's')).toBe('/assets/p/BD-R07-1-s.webp');
+    expect(staticProductImage('../secrets', 's')).toBe('');
+  });
+});
 
 describe('Icon component', () => {
   it('renders an SVG with the correct icon path', () => {

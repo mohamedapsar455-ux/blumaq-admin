@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '@/api/client';
+import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
 let cache = null;
 
@@ -83,7 +84,27 @@ export default function useSiteData() {
           setLoading(false);
         }
       } catch {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          const fallback = {
+            categories: FALLBACK_CATEGORIES.map((c) => ({
+              _id: c.slug,
+              name: c.name,
+              slug: c.slug,
+              productCount: c.productCount,
+              showOnHome: true,
+              homeTileSize: c.homeTileSize,
+            })),
+            rates: null,
+            announcements: [
+              '100% <b>IGI certified</b> · Dosham-free natural diamonds',
+              'Free <b>try-at-home</b> in Madurai · Free insured shipping across India',
+            ],
+            settings: null,
+          };
+          cache = fallback;
+          setData(fallback);
+          setLoading(false);
+        }
       }
     }
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import MediaImage from '@/components/ui/MediaImage';
+import { assetUrl } from '@/utils/assets';
+import { FALLBACK_CATEGORIES, FALLBACK_BRIDAL_STORY } from '@/utils/fallbackData';
 
 const BRIDAL_STORY = {
   slug: 'bridal',
@@ -7,22 +8,33 @@ const BRIDAL_STORY = {
   href: '/shop?tag=Bridal',
 };
 
+function thumbSrc(cat) {
+  const url = assetUrl(cat.thumbImage, 's');
+  if (url) return url;
+  const fb = FALLBACK_CATEGORIES.find((f) => f.slug === (cat.slug || cat.name?.toLowerCase()));
+  return fb?.thumb || '';
+}
+
 export default function StoriesStrip({ categories, bridalImage }) {
-  if (!categories?.length) return null;
+  if (Array.isArray(categories) && categories.length === 0) return null;
+  const cats = categories?.length ? categories : FALLBACK_CATEGORIES;
 
   return (
     <div className="stories">
-      {categories.map((cat) => (
-        <Link key={cat._id || cat.slug} className="story" to={`/shop?cat=${cat.slug || cat.name?.toLowerCase()}`}>
-          <div className="rg">
-            <span><MediaImage asset={cat.thumbImage} variant="s" alt="" /></span>
-          </div>
-          {cat.name}
-        </Link>
-      ))}
+      {cats.map((cat) => {
+        const slug = cat.slug || cat.name?.toLowerCase();
+        return (
+          <Link key={cat._id || slug} className="story" to={`/shop?cat=${slug}`}>
+            <div className="rg">
+              <span><img src={thumbSrc(cat)} alt="" /></span>
+            </div>
+            {cat.name}
+          </Link>
+        );
+      })}
       <Link className="story" to={BRIDAL_STORY.href}>
         <div className="rg">
-          <span><MediaImage asset={bridalImage} variant="s" alt="" /></span>
+          <span><img src={assetUrl(bridalImage, 's') || FALLBACK_BRIDAL_STORY} alt="" /></span>
         </div>
         {BRIDAL_STORY.name}
       </Link>
