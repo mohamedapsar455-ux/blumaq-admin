@@ -36,7 +36,7 @@ const CAT_SLUG_MAP = {
   pendants: 'pendants',
   bangles: 'bangles',
   bracelets: 'bracelets',
-  nosepins: 'nose-pins',
+  nosepins: 'nosepins',
 };
 
 const CAT_DISPLAY = [
@@ -47,7 +47,7 @@ const CAT_DISPLAY = [
   { slug: 'pendants', name: 'Pendants', order: 4 },
   { slug: 'bangles', name: 'Bangles', order: 5 },
   { slug: 'bracelets', name: 'Bracelets', order: 6 },
-  { slug: 'nose-pins', name: 'Nose Pins', order: 7 },
+  { slug: 'nosepins', name: 'Nose Pins', order: 7 },
 ];
 
 function parseDataJs() {

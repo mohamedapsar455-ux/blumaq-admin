@@ -94,7 +94,7 @@ export default function useSiteData() {
               showOnHome: true,
               homeTileSize: c.homeTileSize,
             })),
-            rates: null,
+            rates: { gold24: 13680, gold22: 12540, gold18: 10265, silver: 172, date: '03 Dec' },
             announcements: [
               '100% <b>IGI certified</b> · Dosham-free natural diamonds',
               'Free <b>try-at-home</b> in Madurai · Free insured shipping across India',

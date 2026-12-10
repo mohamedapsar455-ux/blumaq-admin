@@ -2,23 +2,31 @@ import { Link } from 'react-router-dom';
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_CATEGORIES } from '@/utils/fallbackData';
 
-const TILE_CLASSES = {
-  rings: 'bt big',
-  earrings: 'bt tall',
+const BENTO_ORDER = ['rings', 'earrings', 'necklaces', 'jhumkas', 'bangles', 'bracelets', 'pendants', 'nosepins'];
+const TILE_CLASSES = { rings: 'bt big', earrings: 'bt tall' };
+const BENTO_IMAGES = {
+  rings: '/assets/b/ring-teal.webp',
+  earrings: '/assets/b/earrings-black.webp',
+  necklaces: '/assets/b/bridal-necklace.webp',
+  jhumkas: '/assets/b/jhumka-hero.webp',
+  bangles: '/assets/b/hands-teal.webp',
+  bracelets: '/assets/b/bracelet-teal.webp',
+  pendants: '/assets/p/BD-P06-1-l.webp',
+  nosepins: '/assets/p/BD-NP02-1-l.webp',
 };
 
 function homeImgSrc(cat) {
+  const slug = cat.slug || cat.name?.toLowerCase();
   const url = assetUrl(cat.homeImage, 'l');
   if (url) return url;
-  const fb = FALLBACK_CATEGORIES.find((f) => f.slug === (cat.slug || cat.name?.toLowerCase()));
-  return fb?.home || '';
+  return BENTO_IMAGES[slug] || '';
 }
 
 export default function BentoGrid({ categories, items }) {
   const cats = categories?.length ? categories : FALLBACK_CATEGORIES;
   const ordered = items?.length
     ? items.map(({ slug }) => cats.find((category) => category.slug === slug)).filter(Boolean)
-    : cats;
+    : BENTO_ORDER.map((slug) => cats.find((c) => c.slug === slug)).filter(Boolean);
 
   return (
     <section className="sec">
@@ -36,7 +44,7 @@ export default function BentoGrid({ categories, items }) {
               <Link key={cat._id || slug} className={cls} to={`/shop?cat=${slug}`}>
                 <img src={homeImgSrc(cat)} alt={cat.name} loading="lazy" data-par="6" />
                 <b>{cat.name}</b>
-                <small>{cat.productCount || 0} designs →</small>
+                <small>{cat.productCount || cat.stats?.productCount || 0} designs →</small>
               </Link>
             );
           })}
