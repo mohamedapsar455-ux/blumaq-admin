@@ -45,6 +45,7 @@ export default function ShopPage() {
   const [loading, setLoading] = useState(true);
   const [loadedKey, setLoadedKey] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [fetchError, setFetchError] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [storeMode, setStoreMode] = useState(false);
   const [facets, setFacets] = useState({});
@@ -82,12 +83,15 @@ export default function ShopPage() {
       if (!ctrl.signal.aborted) {
         setProducts((prev) => append ? [...prev, ...docs] : docs);
         setTotal(t);
+        setFetchError(null);
         setPageState({ queryKey: requestKey, page: p });
       }
     } catch (err) {
       if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+        console.error('[ShopPage] Product fetch failed:', err.message, err.status);
         setProducts((prev) => append ? prev : []);
         setTotal(0);
+        if (!append) setFetchError(err.message || 'Unable to reach the server.');
       }
     } finally {
       if (!ctrl.signal.aborted) {
@@ -260,6 +264,14 @@ export default function ShopPage() {
           <div className="lgrid">
             {loading || loadedKey !== queryKey ? (
               <LoadingState count={PAGE_SIZE} type="card" />
+            ) : fetchError ? (
+              <div className="empty">
+                <h3>Something went wrong</h3>
+                <p>{fetchError}</p>
+                <button className="btn gold" onClick={() => fetchProducts(queryKey, 1, false)}>
+                  Try again
+                </button>
+              </div>
             ) : products.length === 0 ? (
               <div className="empty">
                 <h3>No designs match</h3>
