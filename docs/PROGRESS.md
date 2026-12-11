@@ -1,10 +1,22 @@
 # Progress
 
-_Last updated: 2026-12-09 (Phase 4.6–4.10 and Phase 5 feature completion checkpoint)_
+_Last updated: 2026-12-11 (catalogue visibility fix and Vercel deployment diagnostics)_
 
 ## Current phase
 
-**Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).** All 44 Admin routes render functional pages. Order management (status transitions, shipment tracking), customer password change, and admin-to-customer synchronization are implemented and tested. Checkout/order creation, pricing, payment, coupon activation, and editorial publication remain blocked on business decisions documented in `REMAINING_BUSINESS_DECISIONS.md`. Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
+**Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).**
+
+### 2026-12-11 — Catalogue visibility fix
+
+**Root causes found and fixed:**
+1. **Import script used wrong database** (`test` instead of `blumaq_dev`) — `import-products.js` did not pass `MONGODB_DB_NAME` to `mongoose.connect()`. All 123 products went to the wrong DB, leaving the app database with 123 `draft` products from an earlier Phase 3 migration.
+2. **Import script version conflict on update** — `Object.assign` + `existing.save()` with manual `__v` increment failed Mongoose optimistic locking. Switched to `Product.updateOne($set)`.
+3. **Origin check blocked Vercel preview URLs** — `app.js` custom middleware hard-matched origins against `USER_SITE_URL`/`ADMIN_PANEL_URL` only. Vercel preview deploys use unique hash-based subdomains that never match. Added subdomain matching and `CORS_ORIGINS` env var support.
+4. **`LOCAL_ADMIN_AUTH_BYPASS=true` crashed in production** — `environment.js` Zod `.superRefine` added a validation error (halting the serverless function) instead of silently ignoring the value. Changed to warn-and-disable.
+
+**Files changed:** `Backend/src/app.js` (origin/CORS matching), `Backend/src/config/environment.js` (CORS_ORIGINS, bypass tolerance), `Backend/scripts/import-products.js` (dbName, updateOne), `Backend/scripts/check-catalogue.js` (new diagnostic), `Backend/package.json` (check:catalogue script).
+
+**Verification:** All 175 backend tests pass. `check-catalogue.js` confirms 123/123 products publicly visible across 8 categories. Local API `GET /api/products?cat=pendants` returns 12 items. All 44 Admin routes render functional pages. Order management (status transitions, shipment tracking), customer password change, and admin-to-customer synchronization are implemented and tested. Checkout/order creation, pricing, payment, coupon activation, and editorial publication remain blocked on business decisions documented in `REMAINING_BUSINESS_DECISIONS.md`. Not production-ready. Phase 4.2 remains accepted with documented visual limitations.
 
 ## Phases (revised 7-phase plan)
 
