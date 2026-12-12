@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
+import CustomerSectionsEditor from '../components/CustomerSectionsEditor.jsx';
 import { DataTable, EmptyState, ErrorState, FormCard, LoadingState, PageHeader, Pagination, SearchBar } from '../components/AdminComponents.jsx';
 
 const LIMIT = 20;
@@ -128,6 +129,7 @@ function BannerSetup() {
 
   return <main className="admin-page"><PageHeader title="Banner" subtitle="Review and edit draft banners. Publishing and scheduling controls are unavailable."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
     <BrandVideoSetup />
+    <CustomerSectionsEditor />
     {message && <p role="status">{message}</p>}
     {formOpen && <FormCard title={editing ? 'Edit Banner Draft' : 'Create Banner Draft'}><form className="content-form" onSubmit={save}>
       <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
