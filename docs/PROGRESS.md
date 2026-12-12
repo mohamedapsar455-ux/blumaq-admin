@@ -6,6 +6,10 @@ _Last updated: 2026-12-11 (catalogue visibility fix and Vercel deployment diagno
 
 **Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).**
 
+### 2026-12-11 — Production Vercel CORS 403
+
+Requests from both `https://blumaquser.vercel.app` and `https://blumaq-admin.vercel.app` were rejected by the deployed backend with HTTP 403 and no CORS allow-origin header. Added these exact production origins to the backend allowlist. Vercel origins are now matched exactly; custom domains and previews must be explicitly configured through `USER_SITE_URL`, `ADMIN_PANEL_URL`, or `CORS_ORIGINS`. This avoids trusting unrelated Vercel projects. The focused CORS tests pass locally, but the backend must be redeployed for this fix to affect the live API.
+
 ### 2026-12-11 — Catalogue visibility fix
 
 **Root causes found and fixed:**
@@ -1262,7 +1266,7 @@ Final local results: Backend **175/175**; User-site **100/100**; User-site and A
 
 | Step | Command / action | Notes |
 |---|---|---|
-| 1. Set Vercel env vars | Backend: `MONGODB_URI`, `JWT_STAFF_SECRET`, `JWT_CUSTOMER_SECRET`, `REFRESH_TOKEN_SECRET`, `CSRF_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`, `USER_SITE_URL`, `ADMIN_PANEL_URL`, `NODE_ENV=production` | Min 32 chars per secret |
+| 1. Set Vercel env vars | Backend: `MONGODB_URI`, `JWT_STAFF_SECRET`, `JWT_CUSTOMER_SECRET`, `REFRESH_TOKEN_SECRET`, `CSRF_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`, `USER_SITE_URL`, `ADMIN_PANEL_URL`, `CORS_ORIGINS` (only for additional exact origins), `NODE_ENV=production` | Min 32 chars per secret; never use a wildcard Vercel origin |
 | 2. Set frontend env vars | User-site: `VITE_API_URL=https://<backend>.vercel.app/api`; Admin: `VITE_API_BASE_URL=https://<backend>.vercel.app/api` | Baked at build time |
 | 3. Deploy all 3 apps | Vercel CLI or Git integration | Each has its own `vercel.json` |
 | 4. Create super admin | `node scripts/create-super-admin.js` (with MONGODB_URI, SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD) | Requires local access to Atlas |
@@ -1316,7 +1320,7 @@ Backend **175/175**; User-site **102/102**; both production builds pass; Admin b
 # 1. Set Vercel env vars for Backend:
 #    MONGODB_URI, JWT_STAFF_SECRET, JWT_CUSTOMER_SECRET,
 #    REFRESH_TOKEN_SECRET, CSRF_SECRET, CREDENTIAL_ENCRYPTION_KEY,
-#    USER_SITE_URL=https://blumaq-user.vercel.app,
+#    USER_SITE_URL=https://blumaquser.vercel.app,
 #    ADMIN_PANEL_URL=https://blumaq-admin.vercel.app,
 #    NODE_ENV=production
 

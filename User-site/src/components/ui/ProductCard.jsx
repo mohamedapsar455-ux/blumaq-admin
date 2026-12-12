@@ -9,13 +9,15 @@ import useCartStore from '@/stores/cartStore';
 import useWishlistStore from '@/stores/wishlistStore';
 import useUiStore from '@/stores/uiStore';
 
-export default function ProductCard({ product, index = 0 }) {
+export default function ProductCard({ product, index = 0, eagerImage = false }) {
   const addItem = useCartStore((s) => s.addItem);
   const toggleWish = useWishlistStore((s) => s.toggle);
   const hasWish = useWishlistStore((s) => s.has(product.sku || product.code));
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
   const [wishAnimating, setWishAnimating] = useState(false);
+  const [hoverImageRequested, setHoverImageRequested] = useState(false);
+  const [loadedHoverImage, setLoadedHoverImage] = useState(null);
 
   const p = product;
   const slug = p.slug || p.sku || p.code;
@@ -69,11 +71,17 @@ export default function ProductCard({ product, index = 0 }) {
   }
 
   return (
-    <article className="pc" style={{ '--d': `${(index % 4) * 80}ms` }}>
-      <Link className="im" to={`/product/${slug}`}>
-        <img className="a" loading="lazy" src={thumbUrl || staticSkuImage || categoryFallback} alt={p.name}
+    <article className="pc" style={{ '--d': `${(index % 4) * 80}ms` }}
+      onPointerEnter={altImg && !hoverImageRequested ? (event) => {
+        if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 900px)').matches) setHoverImageRequested(true);
+      } : undefined}>
+      <Link className={`im${altImg && loadedHoverImage === altImg ? ' has-hover-image' : ''}`} to={`/product/${slug}`}>
+        <img className="a" loading={eagerImage ? 'eager' : 'lazy'} fetchPriority={eagerImage && index === 0 ? 'high' : undefined}
+          decoding="async" src={thumbUrl || staticSkuImage || categoryFallback} alt={p.name}
           onError={handlePrimaryImageError} />
-        {altImg && <img className="b" loading="lazy" src={altImg} alt="" />}
+        {altImg && hoverImageRequested && (
+          <img className="b" decoding="async" fetchPriority="low" src={altImg} alt="" onLoad={() => setLoadedHoverImage(altImg)} />
+        )}
         {tag && <span className={`tag${isNew ? ' new' : ''}`}>{tag}</span>}
       </Link>
       <button className={`wl${hasWish ? ' on' : ''}${wishAnimating ? ' pop' : ''}`}
@@ -83,9 +91,6 @@ export default function ProductCard({ product, index = 0 }) {
       <button className="pv" onClick={() => openModal('quickview', { code: slug })} aria-label="Quick view">
         <Icon name="eye" />
       </button>
-      <button className="vc" onClick={handleVideoCall}>
-        <Icon name="video" />Video call
-      </button>
       <div className="bd">
         <h3><Link to={`/product/${slug}`}>{p.name}</Link></h3>
         <div className="pr">
@@ -94,6 +99,9 @@ export default function ProductCard({ product, index = 0 }) {
         </div>
         <div className="ac">
           <button className="ad" onClick={handleAdd}>Add to cart</button>
+          <button className="video-call" onClick={handleVideoCall} aria-label="Video call" title="Video call">
+            <Icon name="video" />
+          </button>
           <button className="en" onClick={handleEnquiry} aria-label="Enquire">
             <Icon name="wa" />
           </button>

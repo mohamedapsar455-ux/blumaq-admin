@@ -44,7 +44,7 @@ Deny by default, with per-route permission declarations (see PERMISSION_MATRIX.m
 
 ## 5. HTTP hardening
 
-`helmet` with a strict CSP (self + fonts.googleapis/gstatic + maps embed + wa.me navigation + Razorpay checkout domains when enabled). CORS uses an allow-list from env (`USER_SITE_URL`, `ADMIN_PANEL_URL`) with credentials. `express-rate-limit` runs globally plus stricter limits on auth, enquiry and OTP endpoints. JSON body limit is 1 MB. `trust proxy` is configured for the hosting platform. The `x-powered-by` header is off. CSRF uses a double-submit token on cookie-authenticated state-changing routes.
+`helmet` with a strict CSP (self + fonts.googleapis/gstatic + maps embed + wa.me navigation + Razorpay checkout domains when enabled). CORS uses an exact origin allow-list with credentials: the first-party Vercel production sites are built in, `USER_SITE_URL` and `ADMIN_PANEL_URL` add configured sites, and `CORS_ORIGINS` adds comma-separated custom or preview origins. Do not allow arbitrary `*.vercel.app` origins. `express-rate-limit` runs globally plus stricter limits on auth, enquiry and OTP endpoints. JSON body limit is 1 MB. `trust proxy` is configured for the hosting platform. The `x-powered-by` header is off. CSRF uses a double-submit token on cookie-authenticated state-changing routes.
 
 ## 6. Uploads
 

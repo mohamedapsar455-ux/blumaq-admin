@@ -2,6 +2,66 @@
   box-sizing: border-box;
 }
 
+.pc .ac {
+  grid-template-columns: minmax(0, 1fr) repeat(2, 38px);
+}
+
+.pc .ac .video-call {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--vid);
+  color: var(--vid);
+}
+
+.pc .ac .video-call svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 480px) {
+  .pc .ac {
+    grid-template-columns: minmax(0, 1fr) repeat(2, 32px);
+    gap: 4px;
+  }
+}
+
+@media (min-width: 900px) {
+  .pc:hover .im:not(.has-hover-image) .a {
+    opacity: 1;
+  }
+
+  .pc:hover .im:not(.has-hover-image) .b {
+    opacity: 0;
+  }
+
+  .bento .bt.big {
+    aspect-ratio: auto;
+  }
+}
+
+.usp .ic {
+  padding: 0;
+}
+
+.price-section .sh {
+  margin-bottom: clamp(18px, 2vw, 26px);
+}
+
+.prices a {
+  justify-content: center;
+  gap: 10px;
+  min-height: clamp(92px, 10vw, 108px);
+  padding: 14px clamp(12px, 2vw, 22px);
+}
+
+.prices b {
+  line-height: 1.15;
+}
+
+.prices a.dk::after {
+  opacity: 0.22;
+}
+
 .account-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
