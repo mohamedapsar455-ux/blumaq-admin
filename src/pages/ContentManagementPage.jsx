@@ -10,6 +10,61 @@ const assetId = (asset) => typeof asset === 'string' ? asset : asset?._id || '';
 const errorText = (error) => error?.response?.data?.error?.message || error?.message || 'The request could not be completed.';
 const assetUrl = (asset) => asset?._id ? `${api.defaults.baseURL}/assets/${asset._id}/s` : '';
 
+function BrandVideoSetup() {
+  const { hasPermission } = useAuth();
+  const [config, setConfig] = useState(null);
+  const [video, setVideo] = useState('');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    setError('');
+    try {
+      const { data } = await api.get('/admin/content/brand-video');
+      setConfig(data.data);
+      setVideo(data.data.video || '');
+    } catch (err) { setError(errorText(err)); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
+    setMessage('');
+    try {
+      const { data } = await api.put('/admin/content/brand-video', { video, version: config.version });
+      setConfig((current) => ({ ...current, ...data.data }));
+      setMessage('Homepage video updated.');
+    } catch (err) { setError(errorText(err)); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <FormCard title="Homepage video banner">
+      {error && <ErrorState message={error} onRetry={load} />}
+      {message && <p role="status">{message}</p>}
+      {!config && !error && <LoadingState />}
+      {config && (
+        <form className="content-form" onSubmit={save}>
+          <label>Background video
+            <select value={video} onChange={(event) => setVideo(event.target.value)} disabled={saving || !hasPermission('banner.update')}>
+              <option value="" disabled>Choose a video from the Media Library</option>
+              {config.videos.map((asset) => <option key={asset._id} value={asset._id}>{asset.originalFilename || asset.filename}</option>)}
+            </select>
+          </label>
+          {video && <video key={video} src={`${api.defaults.baseURL}/assets/${video}`} controls preload="metadata" width="320" aria-label="Selected background video" />}
+          <button className="button" disabled={!video || video === config.video || saving || !hasPermission('banner.update')}>
+            {saving ? 'Saving…' : 'Save homepage video'}
+          </button>
+        </form>
+      )}
+    </FormCard>
+  );
+}
+
 function BannerSetup() {
   const { hasPermission } = useAuth();
   const [rows, setRows] = useState([]);
@@ -72,6 +127,7 @@ function BannerSetup() {
   ];
 
   return <main className="admin-page"><PageHeader title="Banner" subtitle="Review and edit draft banners. Publishing and scheduling controls are unavailable."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
+    <BrandVideoSetup />
     {message && <p role="status">{message}</p>}
     {formOpen && <FormCard title={editing ? 'Edit Banner Draft' : 'Create Banner Draft'}><form className="content-form" onSubmit={save}>
       <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
