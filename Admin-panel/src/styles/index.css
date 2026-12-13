@@ -260,7 +260,10 @@ a { color: inherit; text-decoration: none; }
 }
 .admin-table tbody tr { background: white; }
 .admin-table td[data-column="action"] { background: inherit; }
+.product-management .admin-table th { white-space: normal; line-height: 1.35; }
 .product-management .admin-table td { white-space: nowrap; }
+.product-management .admin-table :is(th, td) { padding-inline: 8px; }
+.product-actions .button { padding-inline: 10px; }
 .product-management .admin-table td[data-column="name"] { white-space: normal; }
 .admin-table tbody tr:nth-child(even) { background: #fcfcfd; }
 .admin-table tbody tr:hover { background: #f1f5f9; }
@@ -279,6 +282,10 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Status badges ─────────────────────────────────────── */
 .status-badges { display: flex; gap: 4px; }
+@media (max-width: 1500px) {
+  .status-badges { display: grid; grid-template-columns: max-content max-content; justify-items: start; }
+  .status-badges > :nth-child(3) { grid-column: 1 / -1; }
+}
 .status-badge {
   display: inline-block; padding: 2px 7px; border-radius: 10px;
   font-size: 11px; font-weight: 500; white-space: nowrap; line-height: 1.5;
@@ -398,8 +405,11 @@ dialog p { line-height: 1.5; font-size: 13px; }
 .product-management, .product-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .product-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .product-filters .search-bar { flex: 1 1 260px; }
-.product-filters select { height: 38px; max-width: 100%; }
-.product-filters select, .product-form input, .product-form select, .product-form textarea {
+.product-filters > label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+form.product-filters { align-items: flex-end; }
+form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-size: 13px; }
+.product-filters > label input, .product-filters select { height: 38px; max-width: 100%; min-width: 0; }
+.product-filters > label input, .product-filters select, .product-form input, .product-form select, .product-form textarea {
   min-height: 36px; padding: 6px 10px; border: 1px solid var(--border);
   border-radius: var(--radius-sm); background: #fff; color: inherit; font-size: 13px;
 }
@@ -407,9 +417,10 @@ dialog p { line-height: 1.5; font-size: 13px; }
 .product-form-grid label, .product-form > form > section label {
   display: grid; gap: 4px; font-size: 12px; font-weight: 600;
 }
+.product-input-row input { flex: 1; min-width: 0; }
 .product-form textarea { min-height: 80px; resize: vertical; }
 .product-input-row, .product-name-cell, .product-actions { display: flex; align-items: center; gap: 6px; }
-.product-name-cell { min-width: 192px; overflow-wrap: anywhere; }
+.product-name-cell { min-width: 176px; overflow-wrap: anywhere; }
 .product-name-cell img { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
 .product-name-cell span { display: grid; gap: 1px; min-width: 0; }
 .product-name-cell small { color: var(--text-muted); font-size: 11px; }
@@ -518,6 +529,7 @@ dialog p { line-height: 1.5; font-size: 13px; }
   .product-form-grid, .product-details { grid-template-columns: minmax(0, 1fr); }
   .product-filters .search-bar { flex-basis: 100%; }
   .product-filters select { flex: 1 1 140px; }
+  form.product-filters > label { flex: 1 1 180px; }
 }
 
 /* ── Responsive: small mobile (< 540px) ────────────────── */
@@ -531,6 +543,7 @@ dialog p { line-height: 1.5; font-size: 13px; }
   .product-actions { flex-direction: column; align-items: stretch; }
   .product-actions .button { padding-inline: 8px; height: 36px; }
   .admin-table th, .admin-table td { padding-inline: 8px; }
+  .product-name-cell { min-width: 138px; }
 }
 
 /* ── Login ──────────────────────────────────────────────── */
