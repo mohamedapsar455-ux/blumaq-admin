@@ -22,12 +22,12 @@ function ProductList() {
   const columns=[
     {key:'sl',label:'SL.',render:r=>Math.max(1,total-(page-1)*LIMIT-rows.indexOf(r))},
     {key:'name',label:'Product Name',render:r=><span className="product-name-cell">{r.thumbnail&&<img src={src(r.thumbnail)} alt="" width="42" height="42"/>}<span><Link to={`/admin/product/detail/${r._id}`}>{r.name}</Link><small>{r.sku}</small></span></span>},
-    {key:'karat',label:'Gold Karat',render:r=>r.verification==='verified'?(r.goldKarat||'—'):'Unverified'},
-    {key:'weight',label:'Gold Weight',render:r=>r.verification==='verified'?(r.goldWeightG?`${decimalValue(r.goldWeightG)} g`:'—'):'Unverified'},
-    {key:'goldPrice',label:'Gold Price',render:r=>r.priceVerification==='verified'&&Number.isInteger(r.goldPricePaise)?`₹${money(r.goldPricePaise)}`:'Unavailable'},
-    {key:'diamondWeight',label:'Diamond Weight',render:r=>r.verification==='verified'?(r.diamondWeightCt?`${decimalValue(r.diamondWeightCt)} ct`:'—'):'Unverified'},
-    {key:'diamondPrice',label:'Diamond Price',render:r=>r.priceVerification==='verified'&&Number.isInteger(r.diamondPricePaise)?`₹${money(r.diamondPricePaise)}`:'Unavailable'},
-    {key:'status',label:'Status',render:r=><span>{r.status} / {r.verification} / price {r.priceVerification}</span>},
+    {key:'karat',label:'Gold Karat',render:r=>r.goldKarat||<span className="text-muted">—</span>},
+    {key:'weight',label:'Gold Weight',render:r=>r.goldWeightG?`${decimalValue(r.goldWeightG)} g`:<span className="text-muted">—</span>},
+    {key:'goldPrice',label:'Gold Price',render:r=>r.priceVerification==='verified'&&Number.isInteger(r.goldPricePaise)?`₹${money(r.goldPricePaise)}`:<span className="text-muted">—</span>},
+    {key:'diamondWeight',label:'Diamond Weight',render:r=>r.diamondWeightCt?`${decimalValue(r.diamondWeightCt)} ct`:<span className="text-muted">—</span>},
+    {key:'diamondPrice',label:'Diamond Price',render:r=>r.priceVerification==='verified'&&Number.isInteger(r.diamondPricePaise)?`₹${money(r.diamondPricePaise)}`:<span className="text-muted">—</span>},
+    {key:'status',label:'Status',render:r=><span className="status-badges"><span className={`status-badge ${r.status}`}>{r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span><span className={`status-badge ${r.verification}`}>{r.verification==='verified'?'Verified':'Pending'}</span>{r.priceVerification==='verified'&&<span className="status-badge verified">Price ✓</span>}</span>},
     {key:'active',label:'Active Status',render:r=><StatusToggle checked={r.isActive} disabled={!hasPermission('product.update')||r.status==='archived'} label={`Active: ${r.name}`} onChange={v=>toggle(r,v)}/>},
     {key:'action',label:'Action',render:r=><span className="product-actions">{r.status!=='archived'&&hasPermission('product.update')&&<Link className="button secondary" to={`/admin/product/edit/${r._id}`}>Edit</Link>}{hasPermission('product.archive')&&<button className="button secondary" onClick={()=>setArchive(r)} disabled={r.status==='archived'}>Archive</button>}</span>},
   ];
