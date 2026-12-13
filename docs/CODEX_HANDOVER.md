@@ -68,3 +68,9 @@ Interactions 38, 42 and 49 now pass on desktop and mobile. Home registers animat
 ## Post-rotation checkpoint
 
 The direct read-only Atlas replay and local API identity comparison passed. Counts and reference metadata were stable across a database reconnect. The owner reported rotating the application authentication and encryption secrets and restarting the backend. Further Atlas password rotation must be confirmed by the owner because the earlier replacement appeared in a screenshot. [Post-rotation evidence](PHASE_3_HANDOVER.md#post-rotation-acceptance)
+
+## 2026-12-13 Phase 3 closure
+
+The owner confirmed all remaining Atlas rotation steps. See [Phase 3 acceptance](PHASE_3_HANDOVER.md). Phase 4 requires explicit user approval.
+
+Local regression checks passed on the working tree. Run npm.cmd test -- tests/cors.test.js in Backend (4 passed) and npm.cmd test in User-site (108 passed). jsdom warned about missing window.scrollTo support.

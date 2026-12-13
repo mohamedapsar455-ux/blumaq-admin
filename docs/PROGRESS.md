@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-13 Phase 3 acceptance
+
+The owner confirmed Atlas credential rotation, revocation and backend verification. This closes the [Phase 3 security requirement](PHASE_3_HANDOVER.md). Later feature work described below was outside this review. Phase 4 requires explicit approval.
+
 _Last updated: 2026-12-11 (catalogue visibility fix and Vercel deployment diagnostics)_
 
 ## Current phase
