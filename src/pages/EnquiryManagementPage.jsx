@@ -23,7 +23,22 @@ export function EnquiryManagementPage() {
     { key: 'createdAt', label: 'Received', render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString() : '—' },
     { key: 'customer', label: 'Customer', render: (row) => <><strong>{row.name}</strong><br />{row.email || row.phone || row.mobile || '—'}</> },
     ...(productMode ? [{ key: 'product', label: 'Product', render: (row) => row.productSnapshot?.sku || row.productSnapshot?.name || 'Product unavailable' }] : []),
-    { key: 'message', label: 'Message', render: (row) => <span className="enquiry-message">{row.message || '—'}</span> },
+    {
+      key: 'message', label: 'Message',
+      render: (row) => (
+        <div>
+          {row.sampleFile && (
+            <div>
+              <a href={api.getUri({ url: '/admin/enquiries/product/' + row._id + '/sample' })}
+                target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>
+                View sample
+              </a>
+            </div>
+          )}
+          <span className="enquiry-message">{row.message || '—'}</span>
+        </div>
+      ),
+    },
     { key: 'status', label: 'Status', render: (row) => label(row.status) },
     { key: 'action', label: 'Update status', render: (row) => <select aria-label={`Status for ${row.name}`} value={row.status} disabled={!hasPermission('enquiry.resolve')} onChange={(event) => updateStatus(row, event.target.value)}><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select> },
   ];
