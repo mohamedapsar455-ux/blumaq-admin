@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 
 export function PageHeader({ title, subtitle, icon: Icon, children }) {
   return <header className="page-header"><div><h1>{Icon && <Icon aria-hidden="true" />}{title}</h1>
-    {subtitle && <p>{subtitle}</p>}</div>{children}</header>;
+    {subtitle && <p>{subtitle}</p>}</div>{children && <div className="page-actions">{children}</div>}</header>;
 }
 
 export function StatsCard({ label, value, icon: Icon, color, compact = false, unavailableReason = 'This metric is unavailable.' }) {
@@ -25,9 +25,9 @@ export function FormCard({ title, icon: Icon, children, actions, className = '' 
 export function DataTable({ label, columns, rows, rowKey, empty = <EmptyState /> }) {
   return <div className="table-scroll" tabIndex={0} role="region" aria-label={label}>
     <table className="admin-table" aria-label={label}>
-      <thead><tr>{columns.map(({ key, label: column }) => <th scope="col" key={key}>{column}</th>)}</tr></thead>
+      <thead><tr>{columns.map(({ key, label: column }) => <th scope="col" data-column={key} key={key}>{column}</th>)}</tr></thead>
       <tbody>{rows.length ? rows.map((row) => <tr key={rowKey(row)}>
-        {columns.map(({ key, render }) => <td key={key}>{render ? render(row) : row[key]}</td>)}
+        {columns.map(({ key, render }) => <td data-column={key} key={key}>{render ? render(row) : row[key]}</td>)}
       </tr>) : <tr><td colSpan={columns.length}>{empty}</td></tr>}</tbody>
     </table>
   </div>;
