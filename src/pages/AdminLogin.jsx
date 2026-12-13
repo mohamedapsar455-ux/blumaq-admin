@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context.js';
-import logo from '../assets/admin-logo.png';
+import logo from '../assets/bmd-logo.webp';
 
 export function AdminLogin() {
   const auth = useAuth();
