@@ -9,7 +9,20 @@ const LIMIT = 20;
 const BANNER_TYPES = ['hero', 'promo_duo', 'poster', 'education', 'listing', 'campaign'];
 const assetId = (asset) => typeof asset === 'string' ? asset : asset?._id || '';
 const errorText = (error) => error?.response?.data?.error?.message || error?.message || 'The request could not be completed.';
-const assetUrl = (asset) => asset?._id ? `${api.defaults.baseURL}/assets/${asset._id}/s` : '';
+const assetBase = api.defaults.baseURL.replace(/\/+$/, '') + '/assets/';
+const assetUrl = asset => assetId(asset) ? assetBase + assetId(asset) + '/s' : '';
+
+function BannerPreview({ row }) {
+  const background = assetUrl(row.layout?.scatterImage);
+  const foreground = assetUrl(row.layout?.gemImage) || assetUrl(row.image) || assetUrl(row.mobileImage);
+  if (!foreground && !background) return 'No image';
+  return (
+    <div className="banner-preview">
+      {background && <img src={background} alt="" />}
+      {foreground && <img src={foreground} alt={row.bigTitle || row.smallTitle || 'Banner'} />}
+    </div>
+  );
+}
 
 function BrandVideoSetup() {
   const { hasPermission } = useAuth();
@@ -22,7 +35,18 @@ function BrandVideoSetup() {
   const load = useCallback(async () => {
     setError('');
     try {
-      const { data } = await api.get('/admin/content/brand-video');
+      const { data } = await api.get('/admin/content/brand-video').catch(async err => {
+        if (err.status !== 404) throw err;
+        // Older servers expose the storefront video only through the public homepage.
+        const response = await api.get('/homepage');
+        const sections = response.data.data?.sections || [];
+        const videos = key => sections.find(section => section.key === key)?.videos || [];
+        const selected = videos('brand_video')[0] ||
+          videos('reels').find(item => item.video?.filename === 'reel-bridal.mp4');
+        return { data: { data: {
+          readOnly: true, video: assetId(selected?.video), poster: assetUrl(selected?.poster),
+        } } };
+      });
       setConfig(data.data);
       setVideo(data.data.video || '');
     } catch (err) { setError(errorText(err)); }
@@ -48,7 +72,12 @@ function BrandVideoSetup() {
       {error && <ErrorState message={error} onRetry={load} />}
       {message && <p role="status">{message}</p>}
       {!config && !error && <LoadingState />}
-      {config && (
+      {config?.readOnly && <>
+        <p>Homepage video editing is unavailable on this server.</p>
+        {video && <video src={assetBase + video} poster={config.poster || undefined}
+          controls preload="none" width="320" aria-label="Current homepage video" />}
+      </>}
+      {config && !config.readOnly && (
         <form className="content-form" onSubmit={save}>
           <label>Background video
             <select value={video} onChange={(event) => setVideo(event.target.value)} disabled={saving || !hasPermission('banner.update')}>
@@ -56,7 +85,7 @@ function BrandVideoSetup() {
               {config.videos.map((asset) => <option key={asset._id} value={asset._id}>{asset.originalFilename || asset.filename}</option>)}
             </select>
           </label>
-          {video && <video key={video} src={`${api.defaults.baseURL}/assets/${video}`} controls preload="metadata" width="320" aria-label="Selected background video" />}
+          {video && <video key={video} src={assetBase + video} controls preload="metadata" width="320" aria-label="Selected background video" />}
           <button className="button" disabled={!video || video === config.video || saving || !hasPermission('banner.update')}>
             {saving ? 'Saving…' : 'Save homepage video'}
           </button>
@@ -87,15 +116,23 @@ function BannerSetup() {
   const load = useCallback(async () => {
     setState('loading'); setError('');
     try {
-      const [list, media] = await Promise.all([
-        api.get('/admin/content/banners', { params: { page, limit: LIMIT, q: query || undefined, type: typeFilter || undefined } }),
-        api.get('/assets/admin/list', { params: { assetType: 'banner', limit: 100 } }),
-      ]);
+      const list = await api.get('/admin/content/banners', {
+        params: { page, limit: LIMIT, q: query || undefined, type: typeFilter || undefined },
+      });
       setRows(list.data.data || []); setTotal(list.data.pagination?.total || 0); setPages(list.data.pagination?.pages || 0);
-      setAssets(media.data.data || []); setState('ready');
+      setState('ready');
     } catch (err) { setError(errorText(err)); setState('error'); }
   }, [page, query, typeFilter]);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
+
+  useEffect(() => {
+    if (!formOpen) return;
+    let active = true;
+    api.get('/assets/admin/list', { params: { assetType: 'banner', limit: 100 } })
+      .then(media => { if (active) setAssets(media.data.data || []); })
+      .catch(err => { if (active) setMessage(errorText(err)); });
+    return () => { active = false; };
+  }, [formOpen]);
 
   const startCreate = () => { setEditing(null); setFormOpen(true); setForm({ type: 'hero', image: '', mobileImage: '', smallTitle: '', bigTitle: '', description: '', button1Name: '', button1Link: '', button2Name: '', button2Link: '', displayOrder: total, theme: 'navy' }); setMessage(''); };
   const startEdit = (row) => { setEditing(row); setFormOpen(true); setForm({ type: row.type, image: assetId(row.image), mobileImage: assetId(row.mobileImage), smallTitle: row.smallTitle || '', bigTitle: row.bigTitle || '', description: row.description || '', button1Name: row.button1?.name || '', button1Link: row.button1?.link || '', button2Name: row.button2?.name || '', button2Link: row.button2?.link || '', displayOrder: row.displayOrder || 0, theme: row.layout?.theme || 'navy' }); setMessage(''); };
@@ -120,7 +157,7 @@ function BannerSetup() {
   };
 
   const columns = [
-    { key: 'image', label: 'Image', render: (row) => row.image?._id ? <img src={assetUrl(row.image)} alt="" width="56" height="56" /> : 'No image' },
+    { key: 'image', label: 'Image', render: row => <BannerPreview row={row} /> },
     { key: 'type', label: 'Type' }, { key: 'title', label: 'Title', render: (row) => row.bigTitle || row.smallTitle || '—' },
     { key: 'order', label: 'Display order', render: (row) => row.displayOrder ?? 0 },
     { key: 'publication', label: 'State', render: (row) => row.published ? 'Published (read-only)' : 'Draft' },
@@ -128,8 +165,6 @@ function BannerSetup() {
   ];
 
   return <main className="admin-page"><PageHeader title="Banner" subtitle="Review and edit draft banners. Publishing and scheduling controls are unavailable."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
-    <BrandVideoSetup />
-    <CustomerSectionsEditor />
     {message && <p role="status">{message}</p>}
     {formOpen && <FormCard title={editing ? 'Edit Banner Draft' : 'Create Banner Draft'}><form className="content-form" onSubmit={save}>
       <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
@@ -150,6 +185,8 @@ function BannerSetup() {
     <FormCard title={`Banners (${total})`}><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={(value) => { setQuery(value.trim()); setPage(1); }} label="Search banner text"/><select aria-label="Banner type filter" value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}><option value="">All types</option>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}</select></div>
       {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <><DataTable label="Banner management" columns={columns} rows={rows} rowKey={(row) => row._id} empty={<EmptyState message="No banners match this search." />} /><Pagination page={page} pages={pages} onPage={setPage} /></>}
     </FormCard>
+    <BrandVideoSetup />
+    <CustomerSectionsEditor />
   </main>;
 }
 

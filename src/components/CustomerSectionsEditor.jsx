@@ -24,7 +24,10 @@ export default function CustomerSectionsEditor() {
     try {
       const { data } = await api.get(endpoint);
       setContent(data.data);
-    } catch (err) { setError(err.message); }
+    } catch (err) {
+      if (err.status === 404) setContent({ readOnly: true });
+      else setError(err.message);
+    }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
@@ -55,7 +58,8 @@ export default function CustomerSectionsEditor() {
       {error && <ErrorState message={error} onRetry={load} />}
       {message && <p role="status">{message}</p>}
       {!content && !error && <LoadingState />}
-      {content && (
+      {content?.readOnly && <p>Review, reel and FAQ editing is unavailable on this server.</p>}
+      {content && !content.readOnly && (
         <form className="content-form" onSubmit={save}>
           <fieldset className="customer-content-fields" disabled={!canEdit || saving}>
             <legend>Review and social links</legend>
