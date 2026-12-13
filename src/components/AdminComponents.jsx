@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 
 export function PageHeader({ title, subtitle, icon: Icon, children }) {
   return <header className="page-header"><div><h1>{Icon && <Icon aria-hidden="true" />}{title}</h1>
-    {subtitle && <p>{subtitle}</p>}</div>{children}</header>;
+    {subtitle && <p>{subtitle}</p>}</div>{children && <div className="page-actions">{children}</div>}</header>;
 }
 
 export function StatsCard({ label, value, icon: Icon, color, compact = false, unavailableReason = 'This metric is unavailable.' }) {

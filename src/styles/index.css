@@ -157,6 +157,7 @@ a { color: inherit; text-decoration: none; }
   display: flex; justify-content: space-between; align-items: center;
   gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
 }
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .page-header h1 {
   display: flex; align-items: center; gap: 8px;
   margin: 0; font-size: 20px; line-height: 1.3; font-weight: 700;
@@ -214,7 +215,7 @@ a { color: inherit; text-decoration: none; }
 /* ── Button system ─────────────────────────────────────── */
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 36px; padding: 6px 16px; border: 1px solid transparent;
+  height: 38px; padding: 0 14px; border: 1px solid transparent;
   border-radius: var(--radius-sm); font-size: 13px; font-weight: 500;
   line-height: 1.2; white-space: nowrap; background: var(--primary); color: white;
   transition: background-color 0.15s;
@@ -224,19 +225,19 @@ a { color: inherit; text-decoration: none; }
 .button.secondary:hover:not(:disabled) { background: #f8fafc; }
 .button.danger { background: var(--color-danger); }
 .button.danger:hover:not(:disabled) { background: #b91c1c; }
-.button.sm { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.button.sm { height: 36px; padding: 0 10px; font-size: 12px; }
 
 /* ── Search & filter controls ──────────────────────────── */
 .search-bar input, .date-range input { min-height: 36px; border-radius: var(--radius-sm); font-size: 13px; }
 .search-bar, .date-range, .dialog-actions { display: flex; align-items: center; flex-wrap: wrap; }
-.search-bar { gap: 0; }
+.search-bar { flex-wrap: nowrap; min-width: 0; max-width: 100%; }
 .search-bar label {
-  display: flex; align-items: center; gap: 8px;
+  flex: 1; height: 38px; display: flex; align-items: center; gap: 8px;
   border: 1px solid var(--border); border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   padding-inline: 10px; min-width: 0; background: white;
 }
 .search-bar label svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--text-muted); }
-.search-bar input { width: 100%; border: 0; background: transparent; }
+.search-bar input { min-width: 0; width: 100%; border: 0; background: transparent; }
 .search-bar .button { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .date-range { gap: 8px; }
 .date-range label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }
@@ -385,7 +386,8 @@ dialog p { line-height: 1.5; font-size: 13px; }
 /* ── Product management ────────────────────────────────── */
 .product-management, .product-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .product-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.product-filters .search-bar { flex: 1; min-width: 200px; }
+.product-filters .search-bar { flex: 1 1 260px; }
+.product-filters select { height: 38px; max-width: 100%; }
 .product-filters select, .product-form input, .product-form select, .product-form textarea {
   min-height: 36px; padding: 6px 10px; border: 1px solid var(--border);
   border-radius: var(--radius-sm); background: #fff; color: inherit; font-size: 13px;
@@ -507,8 +509,8 @@ dialog p { line-height: 1.5; font-size: 13px; }
   .category-form-actions { justify-content: stretch; }
   .category-form-actions .button { flex: 1; }
   .product-form-grid, .product-details { grid-template-columns: minmax(0, 1fr); }
-  .product-filters { align-items: stretch; }
-  .product-filters select { flex: 1; }
+  .product-filters .search-bar { flex-basis: 100%; }
+  .product-filters select { flex: 1 1 140px; }
 }
 
 /* ── Responsive: small mobile (< 540px) ────────────────── */
@@ -517,6 +519,7 @@ dialog p { line-height: 1.5; font-size: 13px; }
   .stats-card-small { padding-inline: 8px; font-size: 12px; }
   .stats-card-small .stat-icon { width: 16px; height: 16px; }
   .page-header { flex-direction: column; align-items: flex-start; }
+  .page-actions .button { padding-inline: 10px; }
   .page-header h1 { font-size: 18px; }
 }
 
