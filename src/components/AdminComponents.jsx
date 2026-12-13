@@ -25,9 +25,9 @@ export function FormCard({ title, icon: Icon, children, actions, className = '' 
 export function DataTable({ label, columns, rows, rowKey, empty = <EmptyState /> }) {
   return <div className="table-scroll" tabIndex={0} role="region" aria-label={label}>
     <table className="admin-table" aria-label={label}>
-      <thead><tr>{columns.map(({ key, label: column }) => <th scope="col" key={key}>{column}</th>)}</tr></thead>
+      <thead><tr>{columns.map(({ key, label: column }) => <th scope="col" data-column={key} key={key}>{column}</th>)}</tr></thead>
       <tbody>{rows.length ? rows.map((row) => <tr key={rowKey(row)}>
-        {columns.map(({ key, render }) => <td key={key}>{render ? render(row) : row[key]}</td>)}
+        {columns.map(({ key, render }) => <td data-column={key} key={key}>{render ? render(row) : row[key]}</td>)}
       </tr>) : <tr><td colSpan={columns.length}>{empty}</td></tr>}</tbody>
     </table>
   </div>;
