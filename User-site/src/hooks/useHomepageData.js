@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import api from '@/api/client';
+import { getHomepage } from '@/api/siteRequests';
 
 let cache = null;
 
 export default function useHomepageData() {
-  const [data, setData] = useState(cache || { trending: [], gifts: [], banners: [], sections: [] });
+  const [data, setData] = useState(cache || { trending: [] });
   const [loading, setLoading] = useState(!cache);
 
   useEffect(() => {
@@ -13,23 +14,20 @@ export default function useHomepageData() {
 
     async function load() {
       try {
-        const [homeRes, giftsRes] = await Promise.all([
-          api.get('/homepage'),
-          api.get('/products', { params: { price: 'u40', sort: 'price_asc', limit: 12 } }),
-        ]);
-
-        const home = homeRes.data?.data || homeRes.data || {};
-        const giftDocs = giftsRes.data?.data || [];
-
-        const result = {
-          trending: home.trending || [],
-          gifts: Array.isArray(giftDocs) ? giftDocs : [],
-          banners: home.banners || [],
-          sections: home.sections || [],
-        };
+        const homeRes = await getHomepage().catch(() => null);
+        const home = homeRes?.data?.data || homeRes?.data;
+        let trending = Array.isArray(home?.trending) ? home.trending : [];
+        if (!trending.length && !cancelled) {
+          const params = new URLSearchParams({ sort: 'featured', limit: '14' });
+          params.append('tag', 'Bestseller');
+          params.append('tag', 'New');
+          const response = await api.get('/products', { params });
+          trending = Array.isArray(response.data?.data) ? response.data.data : [];
+        }
+        const result = { trending };
 
         if (!cancelled) {
-          cache = result;
+          if (trending.length) cache = result;
           setData(result);
           setLoading(false);
         }

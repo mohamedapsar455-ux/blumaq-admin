@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const { z } = require('zod');
 const Banner = require('../models/Banner');
 const Announcement = require('../models/Announcement');
+const HomepageSection = require('../models/HomepageSection');
+const customerContentDefaults = require('../config/customer-content-defaults');
 const Asset = require('../models/Asset');
 const { requireStaff, requirePermission } = require('../middleware/auth');
 const { createCsrf } = require('../middleware/csrf');
@@ -13,6 +15,18 @@ const { AppError } = require('../utils/AppError');
 const bannerTypes = ['hero', 'promo_duo', 'poster', 'education', 'listing', 'campaign'];
 const colors = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const objectId = z.string().refine((value) => mongoose.Types.ObjectId.isValid(value), 'Invalid asset ID');
+const brandVideoUpdate = z.object({ video: objectId, version: z.number().int().min(0).nullable() }).strict();
+const brandVideoFilter = { assetType: 'video', status: 'active', visibility: 'public', mimeType: { $in: ['video/mp4', 'video/webm'] } };
+const reelPosterFilter = { assetType: 'video_thumbnail', status: 'active', visibility: 'public', mimeType: /^image\// };
+const httpsLink = z.url({ protocol: /^https$/ }).max(500);
+const customerContentUpdate = z.object({
+  reviewsUrl: httpsLink,
+  writeReviewUrl: httpsLink,
+  instagramUrl: httpsLink,
+  faq: z.array(z.object({ question: z.string().trim().min(1).max(180), answer: z.string().trim().min(1).max(2000) }).strict()).min(1).max(30),
+  videos: z.array(z.object({ video: objectId, poster: objectId.optional(), caption: z.string().trim().min(1).max(160) }).strict()).min(1).max(12),
+  version: z.number().int().min(0).nullable(),
+}).strict();
 const optionalText = (max) => z.string().trim().max(max).transform(escapeHtml).optional();
 const buttonSchema = z.object({ name: z.string().trim().max(80), link: z.string().trim().max(500) }).strict();
 const layoutSchema = z.object({
@@ -73,6 +87,105 @@ function createRouter(env) {
   const router = express.Router();
   const staffAuth = requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' });
   const csrf = createCsrf(env);
+
+  router.get('/customer-sections', staffAuth, requirePermission('banner.view'), async (_req, res, next) => {
+    try {
+      const [section, reels, videoAssets, posterAssets] = await Promise.all([
+        HomepageSection.findOne({ key: 'customer_content' }).lean(),
+        HomepageSection.findOne({ key: 'reels' }).select('videos').lean(),
+        Asset.find(brandVideoFilter).select('filename originalFilename').sort({ filename: 1 }).lean(),
+        Asset.find(reelPosterFilter).select('filename originalFilename').sort({ filename: 1 }).lean(),
+      ]);
+      const videoIds = new Set(videoAssets.map(({ _id }) => String(_id)));
+      const posterIds = new Set(posterAssets.map(({ _id }) => String(_id)));
+      const videos = (section?.videos || reels?.videos || []).filter(({ video }) => videoIds.has(String(video)))
+        .map(({ video, poster, caption }) => ({ video, poster: posterIds.has(String(poster)) ? poster : undefined, caption }));
+      const { faq, ...links } = customerContentDefaults;
+      return success(res, { ...links, ...section?.rule, faq: section?.items ?? faq, videos, version: section?.__v ?? null, videoAssets, posterAssets });
+    } catch (error) { next(error); }
+  });
+
+  router.put('/customer-sections', staffAuth, requirePermission('banner.update'), csrf.session, async (req, res, next) => {
+    try {
+      const { version, faq, videos, ...rule } = customerContentUpdate.parse(req.body);
+      const section = await withAuditedMutation(req, { action: 'banner.update', entity: 'homepage_section', diff: { fields: ['rule', 'items', 'videos'] } }, async (session) => {
+        const current = await HomepageSection.findOne({ key: 'customer_content' }).session(session);
+        if ((current?.__v ?? null) !== version) throw new AppError('Homepage content changed; reload before saving', 409, 'VERSION_CONFLICT');
+
+        const fields = [
+          ['video', brandVideoFilter],
+          ['poster', reelPosterFilter],
+        ];
+        const refs = (entries, field) => new Set(entries.map((entry) => entry[field]).filter(Boolean).map(String));
+        for (const [field, filter] of fields) {
+          const ids = refs(videos, field);
+          const count = await Asset.countDocuments({ _id: { $in: [...ids] }, ...filter }).session(session);
+          if (count !== ids.size) throw new AppError('Select active public reel videos and thumbnails', 400, 'INVALID_ASSET');
+        }
+
+        const content = { rule, items: faq, videos };
+        const updated = current
+          ? await HomepageSection.findOneAndUpdate({ _id: current._id, __v: version }, { $set: content, $inc: { __v: 1 } },
+            { session, returnDocument: 'after', runValidators: true })
+          : (await HomepageSection.create([{ key: 'customer_content', ...content }], { session }))[0];
+        if (!updated) throw new AppError('Homepage content changed; reload before saving', 409, 'VERSION_CONFLICT');
+
+        for (const [field] of fields) {
+          const before = refs(current?.videos || [], field);
+          const after = refs(videos, field);
+          const usage = { model: 'HomepageSection', docId: updated._id, field: `videos.${field}` };
+          await Asset.updateMany({ _id: { $in: [...before].filter((id) => !after.has(id)) } }, { $pull: { usage } }, { session });
+          await Asset.updateMany({ _id: { $in: [...after] } }, { $addToSet: { usage } }, { session });
+        }
+        return updated;
+      });
+      return success(res, { version: section.__v });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Enter valid HTTPS links, FAQ text, and reel selections', 400, 'VALIDATION_ERROR');
+      if (error.code === 11000) return fail(res, 'Homepage content changed; reload before saving', 409, 'VERSION_CONFLICT');
+      next(error);
+    }
+  });
+
+  router.get('/brand-video', staffAuth, requirePermission('banner.view'), async (_req, res, next) => {
+    try {
+      const [section, videos] = await Promise.all([
+        HomepageSection.findOne({ key: 'brand_video' }).select('videos __v').lean(),
+        Asset.find(brandVideoFilter).select('filename originalFilename').sort({ filename: 1, _id: 1 }).lean(),
+      ]);
+      return success(res, { video: section?.videos?.[0]?.video || null, version: section?.__v ?? null, videos });
+    } catch (error) { next(error); }
+  });
+
+  router.put('/brand-video', staffAuth, requirePermission('banner.update'), csrf.session, async (req, res, next) => {
+    try {
+      const { video, version } = brandVideoUpdate.parse(req.body);
+      const section = await withAuditedMutation(req, { action: 'banner.update', entity: 'homepage_section', diff: { fields: ['videos'] } }, async (session) => {
+        const asset = await Asset.findOne({ _id: video, ...brandVideoFilter }).select('_id').session(session);
+        if (!asset) throw new AppError('Select an active public MP4 or WebM video', 400, 'INVALID_ASSET');
+        const current = await HomepageSection.findOne({ key: 'brand_video' }).session(session);
+        if ((current?.__v ?? null) !== version) throw new AppError('Video banner changed; reload before saving', 409, 'VERSION_CONFLICT');
+        const previousVideo = current?.videos[0]?.video;
+        const videos = [{ video: asset._id }];
+        const updated = current
+          ? await HomepageSection.findOneAndUpdate({ _id: current._id, __v: version },
+            { $set: { videos }, $inc: { __v: 1 } }, { session, new: true, runValidators: true })
+          : (await HomepageSection.create([{ key: 'brand_video', videos }], { session }))[0];
+        if (!updated) throw new AppError('Video banner changed; reload before saving', 409, 'VERSION_CONFLICT');
+        const usage = { model: 'HomepageSection', docId: updated._id, field: 'videos.video' };
+        if (previousVideo && !previousVideo.equals(asset._id)) {
+          await Asset.updateOne({ _id: previousVideo }, { $pull: { usage } }, { session });
+        }
+        await Asset.updateOne({ _id: asset._id }, { $addToSet: { usage } }, { session });
+        return updated;
+      });
+      return success(res, { video: section.videos[0].video, version: section.__v });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid video banner data', 400, 'VALIDATION_ERROR');
+      if (error.code === 11000) return fail(res, 'Video banner changed; reload before saving', 409, 'VERSION_CONFLICT');
+      next(error);
+    }
+  });
 
   router.get('/banners', staffAuth, requirePermission('banner.view'), async (req, res, next) => {
     try {

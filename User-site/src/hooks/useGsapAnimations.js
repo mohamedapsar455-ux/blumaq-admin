@@ -48,22 +48,13 @@ export default function useGsapAnimations({ loading, settings, categories } = {}
         });
       }
 
-      // posters: 3D tilt into view
+      // Let the carousel CSS position its cards while they fade in.
       document.querySelectorAll('.posters').forEach((r) => {
         gsap.from(r.querySelectorAll('.poster'), {
-          rotateY: -25, x: 80, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1,
+          opacity: 0, duration: 0.65, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity',
           scrollTrigger: { trigger: r, start: 'top 85%' },
         });
       });
-
-      // Fade the price tiles in without moving them out of alignment.
-      const pr = document.querySelector('.prices');
-      if (pr) {
-        gsap.from(pr.querySelectorAll('a'), {
-          opacity: 0.7, duration: 0.45, ease: 'power2.out', stagger: 0.05,
-          scrollTrigger: { trigger: pr, start: 'top 88%' },
-        });
-      }
 
       // band text slide
       const band = document.querySelector('.band');

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
+import { loadProductDetails } from '@/api/productDetails';
 import { formatPrice } from '@/utils/format';
 import { animateCartAdd } from '@/utils/animateCartAdd';
 import { assetUrl, staticProductImage } from '@/utils/assets';
@@ -53,9 +54,12 @@ export default function ProductPage() {
   const [product, setProduct] = useState(null);
   const [loadedCode, setLoadedCode] = useState(null);
   const [similar, setSimilar] = useState([]);
-  const [recentProducts, setRecentProducts] = useState([]);
-  const [errorCode, setErrorCode] = useState(null);
-  const loading = loadedCode !== productCode && errorCode !== productCode;
+  const [recent, setRecent] = useState(null);
+  const [recentVisibleCode, setRecentVisibleCode] = useState(null);
+  const [failure, setFailure] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const error = failure?.code === productCode ? failure : null;
+  const loading = loadedCode !== productCode && !error;
 
   const { rates, settings } = useSiteData();
   const addItem = useCartStore((s) => s.addItem);
@@ -86,16 +90,17 @@ export default function ProductPage() {
   const galleryVideoRef = useRef(null);
   const buyRef = useRef(null);
   const sizeRef = useRef(null);
+  const recentRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const res = await api.get(`/products/${encodeURIComponent(productCode)}`);
-        const p = res.data?.data || res.data;
+        const p = await loadProductDetails(productCode);
         if (!cancelled) {
           setProduct(p);
           setLoadedCode(productCode);
+          setFailure(null);
           document.title = `${p.name} | Blumaq Diamonds`;
           addRecentlyViewed(p.sku || productCode);
           if (p.metalColour === 'rose') setSel((s) => ({ ...s, col: 'Rose' }));
@@ -110,29 +115,44 @@ export default function ProductPage() {
               .catch(() => { /* Similar designs are optional. */ });
           }
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setErrorCode(productCode);
+          setFailure({ code: productCode, notFound: err.response?.status === 404 });
         }
       }
     }
     load();
     return () => { cancelled = true; };
-  }, [productCode, addRecentlyViewed]);
+  }, [productCode, addRecentlyViewed, attempt]);
 
   const recentCode = product?.sku || productCode;
   useEffect(() => {
+    const anchor = recentRef.current;
+    if (!anchor || loadedCode !== productCode) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setRecentVisibleCode(productCode);
+      observer.disconnect();
+    }, { rootMargin: '250px' });
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, [loadedCode, productCode]);
+
+  useEffect(() => {
+    if (recentVisibleCode !== productCode || loadedCode !== productCode) return;
     const codes = recentlyViewed.filter((code) => code.toLowerCase() !== recentCode?.toLowerCase()).slice(0, 11);
     const controller = new AbortController();
     if (codes.length > 0) {
       Promise.all(codes.map((code) =>
         api.get(`/products/${encodeURIComponent(code)}`, { signal: controller.signal }).catch(() => null)))
         .then((all) => {
-          if (!controller.signal.aborted) setRecentProducts(all.map((response) => response?.data?.data).filter(Boolean));
+          if (!controller.signal.aborted) {
+            setRecent({ code: productCode, products: all.map((response) => response?.data?.data).filter(Boolean) });
+          }
         });
     }
     return () => controller.abort();
-  }, [recentCode, recentlyViewed]);
+  }, [loadedCode, productCode, recentCode, recentlyViewed, recentVisibleCode]);
 
   useEffect(() => {
     if (!buyRef.current) return;
@@ -167,11 +187,14 @@ export default function ProductPage() {
     </div></main>
   );
 
-  if (errorCode === productCode || !product) return (
+  if (error || !product) return (
     <main><div className="wrap" style={{ padding: '4rem 0', textAlign: 'center' }}>
-      <h2>Product not found</h2>
-      <p className="mute">The product you're looking for doesn't exist or has been removed.</p>
-      <Link className="btn gold" to="/shop">Browse all designs</Link>
+      <h2>{error?.notFound ? 'Product not found' : 'Couldn’t load this product'}</h2>
+      {error?.notFound ? (
+        <Link className="btn gold" to="/shop">Browse all designs</Link>
+      ) : (
+        <button className="btn gold" type="button" onClick={() => { setFailure(null); setAttempt((current) => current + 1); }}>Try again</button>
+      )}
     </div></main>
   );
 
@@ -343,8 +366,8 @@ export default function ProductPage() {
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>
               Want a closer look?{' '}
-              <button className="lk" onClick={() => openModal('vcall', { code: p.sku, name: p.name })}>
-                Book a video call
+              <button className="lk" onClick={() => openModal('vcall', { code: p.sku, name: p.name, pricePaise: p.pricePaise, image: images[0]?.thumbUrl })}>
+                Book an appointment
               </button>
             </div>
 
@@ -418,6 +441,14 @@ export default function ProductPage() {
                 <Icon name="bag" className="s" />Add to cart
               </button>
               <button className="btn gold" onClick={handleBuyNow}>Buy now</button>
+              <button className="btn line custom-trigger" onClick={() => openModal('custom', {
+                name: p.name, code: p.sku, image: images[0]?.thumbUrl, selection: sel,
+                purities: PUR.map(item => item.k), sizes: showSize ? sizes : [],
+                solitaire: Boolean(p.isSolitaire || /solitaire/i.test([p.name, catSlug, p.slug, ...(p.tags || [])].join(' '))),
+              })}>
+                <svg viewBox="0 0 24 24" className="i" aria-hidden="true"><path d="M3 7h7m4 0h7M3 17h3m4 0h11"/><circle cx="12" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                Customization
+              </button>
             </div>
 
             {/* Secondary actions */}
@@ -493,8 +524,9 @@ export default function ProductPage() {
       )}
 
       {/* Recently viewed rail */}
-      {recentProducts.length > 0 && (
-        <SimilarRail title="Recently <em>viewed</em>" kick="Your history" products={recentProducts} />
+      <div ref={recentRef} />
+      {recent?.code === productCode && recent.products.length > 0 && (
+        <SimilarRail title="Recently <em>viewed</em>" kick="Your history" products={recent.products} />
       )}
 
       {/* Sticky bottom bar (mobile) */}
