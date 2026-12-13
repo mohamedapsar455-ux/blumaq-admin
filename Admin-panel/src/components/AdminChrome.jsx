@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronsLeft, House, Image, Menu, Search, Settings, UserRound, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { menu, menuPath } from '../routes/catalog.js';
-import logo from '../assets/admin-logo.png';
+import logo from '../assets/bmd-logo.webp';
 import { useAuth } from '../auth/auth-context.js';
 import { localAdminBypass } from '../auth/auth-context.js';
 import { requiredPermission } from '../routes/catalog.js';
