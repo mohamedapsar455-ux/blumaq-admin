@@ -23,9 +23,10 @@ export function AdminProfileDropdown() {
       details.current.querySelector('summary').focus();
     }
   }}>
-    <summary><ChevronDown size={14} aria-hidden="true" />
-      <span><strong>{auth.user?.name || 'Admin'}</strong><small>{auth.user?.email || (localAdminBypass ? 'Login disabled' : 'Staff account')}</small></span>
-      <span className="profile-avatar"><Image size={17} aria-hidden="true" /></span>
+    <summary>
+      <span><strong>{auth.user?.name || (localAdminBypass ? 'Local Admin' : 'Admin')}</strong><small>{auth.user?.email || (localAdminBypass ? 'Login disabled' : 'Staff account')}</small></span>
+      <ChevronDown size={12} aria-hidden="true" />
+      <span className="profile-avatar"><Image size={14} aria-hidden="true" /></span>
     </summary>
     {!localAdminBypass && <div className="profile-menu">
       <Link to="/admin/profile" onClick={() => { details.current.open = false; }}>Profile</Link>
