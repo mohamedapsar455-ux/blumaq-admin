@@ -14,14 +14,59 @@ function normalizeProduct(product){const value={...product};for(const key of ['g
 function ProductList() {
   const { hasPermission } = useAuth();
   const [rows,setRows]=useState([]),[page,setPage]=useState(1),[pages,setPages]=useState(0),[total,setTotal]=useState(0),[state,setState]=useState('loading'),[error,setError]=useState('');
-  const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[verification,setVerification]=useState(''),[category,setCategory]=useState(''),[options,setOptions]=useState({categories:[]}),[archive,setArchive]=useState(null),[feedback,setFeedback]=useState('');
-  const load=useCallback(async()=>{setState('loading');setError('');try{const [list,lookups]=await Promise.all([api.get('/products/admin/list',{params:{page,limit:LIMIT,q:query||undefined,status:status||undefined,verification:verification||undefined,cat:category||undefined}}),api.get('/products/admin/options')]);setRows(list.data.data||[]);setTotal(list.data.pagination?.total||0);setPages(list.data.pagination?.pages||0);setOptions(lookups.data.data||{categories:[]});setState('ready')}catch(e){setError(apiError(e));setState('error')}},[page,query,status,verification,category]);
-  useEffect(()=>{const id=setTimeout(load,0);return()=>clearTimeout(id)},[load]);
-  const toggle=useCallback(async(row,value)=>{try{await api.post(`/products/${row._id}/status`,{isActive:value,version:row.__v});await load()}catch(e){setFeedback(apiError(e))}},[load]);
-  const archiveProduct=async()=>{if(!archive)return;try{await api.delete(`/products/${archive._id}`,{data:{version:archive.__v}});setArchive(null);await load()}catch(e){setFeedback(apiError(e))}};
+  const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[verification,setVerification]=useState(''),[category,setCategory]=useState(''),[options,setOptions]=useState(null),[archive,setArchive]=useState(null),[feedback,setFeedback]=useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [optionsAttempt, setOptionsAttempt] = useState(0);
+  const [optionsFailed, setOptionsFailed] = useState(false);
+  const load = useCallback(() => setRefresh(value => value + 1), []);
+
+  // The category filter is independent of the current page and search.
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await api.get('/products/admin/options', { signal });
+        if (!signal.aborted) setOptions(response.data.data?.categories || []);
+      } catch {
+        if (!signal.aborted) setOptionsFailed(true);
+      }
+    }, 0);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [optionsAttempt]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(async () => {
+      setState('loading');
+      setError('');
+      try {
+        const list = await api.get('/products/admin/list', {
+          signal,
+          params: {
+            page, limit: LIMIT, q: query || undefined, status: status || undefined,
+            verification: verification || undefined, cat: category || undefined,
+          },
+        });
+        if (signal.aborted) return;
+        setRows(list.data.data || []);
+        setTotal(list.data.pagination?.total || 0);
+        setPages(list.data.pagination?.pages || 0);
+        setState('ready');
+      } catch (error) {
+        if (signal.aborted) return;
+        setError(apiError(error));
+        setState('error');
+      }
+    }, 0);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [page, query, status, verification, category, refresh]);
+  const toggle=useCallback(async(row,value)=>{try{await api.post(`/products/${row._id}/status`,{isActive:value,version:row.__v});load()}catch(e){setFeedback(apiError(e))}},[load]);
+  const archiveProduct=async()=>{if(!archive)return;try{await api.delete(`/products/${archive._id}`,{data:{version:archive.__v}});setArchive(null);load()}catch(e){setFeedback(apiError(e))}};
   const columns=[
     {key:'sl',label:'SL.',render:r=>Math.max(1,total-(page-1)*LIMIT-rows.indexOf(r))},
-    {key:'name',label:'Product Name',render:r=><span className="product-name-cell">{r.thumbnail&&<img src={src(r.thumbnail)} alt="" width="42" height="42"/>}<span><Link to={`/admin/product/detail/${r._id}`}>{r.name}</Link><small>{r.sku}</small></span></span>},
+    {key:'name',label:'Product Name',render:r=><span className="product-name-cell">{r.thumbnail&&<img loading="lazy" decoding="async" src={src(r.thumbnail)} alt="" width="42" height="42"/>}<span><Link to={`/admin/product/detail/${r._id}`}>{r.name}</Link><small>{r.sku}</small></span></span>},
     {key:'karat',label:'Gold Karat',render:r=>r.goldKarat||<span className="text-muted">—</span>},
     {key:'weight',label:'Gold Weight',render:r=>r.goldWeightG?`${decimalValue(r.goldWeightG)} g`:<span className="text-muted">—</span>},
     {key:'goldPrice',label:'Gold Price',render:r=>r.priceVerification==='verified'&&Number.isInteger(r.goldPricePaise)?`₹${money(r.goldPricePaise)}`:<span className="text-muted">—</span>},
@@ -32,7 +77,13 @@ function ProductList() {
     {key:'action',label:'Action',render:r=><span className="product-actions">{r.status!=='archived'&&hasPermission('product.update')&&<Link className="button secondary" to={`/admin/product/edit/${r._id}`}>Edit</Link>}{hasPermission('product.archive')&&<button className="button danger" onClick={()=>setArchive(r)} disabled={r.status==='archived'}>Archive</button>}</span>},
   ];
   return <main className="admin-page product-management"><PageHeader title="In-House Product List" subtitle={`${total} products`}>{hasPermission('product.create')&&<Link className="button" to="/admin/product/add-new">Add New Product</Link>}{hasPermission('product.export')&&<a className="button secondary" href={`${api.defaults.baseURL}/products/admin/export`}>Export CSV</a>}</PageHeader>
-    <FormCard><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={v=>{setQuery(v.trim());setPage(1)}} label="Product name or SKU"/><button className="button secondary" onClick={()=>{setTerm('');setQuery('');setStatus('');setVerification('');setCategory('');setPage(1)}}>Reset</button><select aria-label="Status filter" value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><select aria-label="Verification filter" value={verification} onChange={e=>{setVerification(e.target.value);setPage(1)}}><option value="">All verification</option><option value="pending">Pending</option><option value="verified">Verified</option></select><select aria-label="Category filter" value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}}><option value="">All categories</option>{options.categories.map(c=><option key={c._id} value={c.slug}>{c.name}</option>)}</select></div>
+    <FormCard><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={v=>{setQuery(v.trim());setPage(1)}} label="Product name or SKU"/><button className="button secondary" onClick={()=>{setTerm('');setQuery('');setStatus('');setVerification('');setCategory('');setPage(1)}}>Reset</button><select aria-label="Status filter" value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><select aria-label="Verification filter" value={verification} onChange={e=>{setVerification(e.target.value);setPage(1)}}><option value="">All verification</option><option value="pending">Pending</option><option value="verified">Verified</option></select><select aria-label="Category filter" disabled={!options} value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}}><option value="">{options || optionsFailed ? 'All categories' : 'Loading categories...'}</option>{options?.map(c=><option key={c._id} value={c.slug}>{c.name}</option>)}</select></div>
+      {optionsFailed && <p role="alert">Categories unavailable.{' '}
+        <button type="button" className="button secondary" onClick={() => {
+          setOptionsFailed(false);
+          setOptionsAttempt(value => value + 1);
+        }}>Retry categories</button>
+      </p>}
       {feedback&&<p role="alert">{feedback}</p>}{state==='loading'?<LoadingState/>:state==='error'?<ErrorState message={error} onRetry={load}/>:<><DataTable label="Products" columns={columns} rows={rows} rowKey={r=>r._id} empty={<EmptyState message="No products match these filters."/>}/><Pagination page={page} pages={pages} onPage={setPage}/></>}</FormCard>
     <ConfirmationDialog open={Boolean(archive)} title="Archive product?" onCancel={()=>setArchive(null)} onConfirm={archiveProduct}><p>Archive {archive?.name}? It will be retained and removed from the public catalogue.</p></ConfirmationDialog>
   </main>;
