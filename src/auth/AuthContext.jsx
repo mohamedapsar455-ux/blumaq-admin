@@ -7,6 +7,7 @@ const localAdmin = { name: 'Local Admin', email: '', isSuperAdmin: true, permiss
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(localAdminBypass ? localAdmin : null);
+  const [localSession, setLocalSession] = useState(false);
   const [loading, setLoading] = useState(!localAdminBypass);
   useEffect(() => {
     if (localAdminBypass) return undefined;
@@ -14,7 +15,12 @@ export function AuthProvider({ children }) {
     const onExpired = () => { if (active) setUser(null); };
     window.addEventListener('admin:session-expired', onExpired);
     api.auth.me().then((profile) => { if (active) setUser(profile); })
-      .catch(() => { if (active) setUser(null); })
+      .catch(error => {
+        if (active) {
+          setLocalSession(error.code === 'LOCAL_SESSION');
+          setUser(null);
+        }
+      })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; window.removeEventListener('admin:session-expired', onExpired); };
   }, []);
@@ -39,6 +45,11 @@ export function AuthProvider({ children }) {
     },
     hasPermission(permission) { return Boolean(localAdminBypass || user?.isSuperAdmin || user?.permissions?.includes(permission)); },
   }), [user, loading]);
+  if (localSession) return <main className="login-page"><section className="login-card" role="alert">
+    <h1>Staff sign-in unavailable</h1>
+    <p>The hosted API is using a development account. Deploy the staff authentication update before managing the store.</p>
+    <button className="button" onClick={() => window.location.reload()}>Check again</button>
+  </section></main>;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

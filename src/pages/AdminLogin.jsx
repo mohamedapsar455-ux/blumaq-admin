@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/auth-context.js';
 import logo from '../assets/bmd-logo.webp';
 
 export function AdminLogin() {
   const auth = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
+  const requested = location.state?.from;
+  const destination = typeof requested === 'string' && requested.startsWith('/admin/') &&
+    requested !== '/admin/auth/login' ? requested : '/admin';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   if (auth.loading) return <main className="auth-loading" aria-label="Checking Admin session"><span /></main>;
-  if (auth.user) return <Navigate to="/admin" replace />;
+  if (auth.user) return <Navigate to={auth.user.mustChangePassword ? '/admin/change-password' : destination}
+    replace state={auth.user.mustChangePassword ? { from: destination } : undefined} />;
 
   async function submit(event) {
     event.preventDefault();
@@ -25,9 +28,7 @@ export function AdminLogin() {
     }
     setBusy(true);
     try {
-      const user = await auth.login({ email: email.trim(), password });
-      const next = location.state?.from;
-      navigate(user.mustChangePassword ? '/admin/change-password' : typeof next === 'string' && next.startsWith('/admin/') && next !== '/admin/auth/login' ? next : '/admin', { replace: true, state: user.mustChangePassword ? { from: next } : undefined });
+      await auth.login({ email: email.trim(), password });
     } catch {
       setError('Unable to sign in with those details. Please try again.');
     } finally { setBusy(false); }
