@@ -3,6 +3,14 @@
 > Status: **designed in Phase 1, implemented in Phase 2B.** All 34 Mongoose models are in `Backend/src/models/`. Update this file whenever a schema changes.
 > Conventions: all collections use `timestamps: true` (`createdAt`, `updatedAt`); money is stored as **integer paise** (`Number`, safe-integer validated) or `Decimal128` for rates (see §Money); soft delete uses `archivedAt: Date|null` + `archivedBy`; every importable record has `legacyId` (MySQL) and/or `sourceRef` (static site) for idempotent migration.
 
+## Serverless connection lifecycle
+
+- Each warm Vercel runtime reuses one in-flight Mongoose connection promise and one initialized Express handler. Failed initialization clears the promise so a later request can retry.
+- The MongoDB pool is bounded per runtime: `maxPoolSize: 5`, `minPoolSize: 0`, `maxConnecting: 2`, `maxIdleTimeMS: 60000`, `serverSelectionTimeoutMS: 10000`, and `waitQueueTimeoutMS: 10000`.
+- These limits are **per runtime and per replica-set member**, not a global cap. Vercel scaling or multiple active backend deployments can still multiply total Atlas connections.
+- GridFS uses `mongoose.connection.db`; its bucket object is reused for that database and does not create another MongoDB client.
+- Connection lifecycle logs include only event/error type metadata. Connection URIs, credentials, hosts, and raw driver errors are not logged.
+
 ## Money and units
 
 - Monetary amounts are stored as **integer paise** (₹1 = 100). This avoids floating-point drift and is easy to sum. Display formatting depends on `business_settings.currencyPosition` and `decimalDigits`.

@@ -4,7 +4,17 @@
 
 The owner confirmed Atlas credential rotation, revocation and backend verification. This closes the [Phase 3 security requirement](PHASE_3_HANDOVER.md). Later feature work described below was outside this review. Phase 4 requires explicit approval.
 
-_Last updated: 2026-12-11 (catalogue visibility fix and Vercel deployment diagnostics)_
+_Last updated: 2026-12-14 (MongoDB connection spike mitigation)_
+
+### 2026-12-14 — MongoDB Atlas connection spike mitigation
+
+- The Vercel entry point cached its Express handler only after awaiting MongoDB, while `connectDB` cached only a connected-state boolean. Concurrent cold requests could race initialization. Both now share an in-flight promise, and failed initialization clears the promise for retry.
+- The MongoDB driver's previous defaults were `maxPoolSize: 100`, `minPoolSize: 0`, `maxConnecting: 2`, `maxIdleTimeMS: 0`, `serverSelectionTimeoutMS: 30000`, and `waitQueueTimeoutMS: 0`. The backend now applies the bounded settings recorded in `DATABASE_SCHEMA.md`.
+- GridFS already used `mongoose.connection.db`; its bucket object is now cached against that database object. No separate Mongo client is created.
+- Customer-site data refresh previously created one 60-second polling timer per mounted hook. It now shares one timer per browser tab and retains focus refresh. Homepage/category requests already coalesce concurrent reads; product detail is cached/in-flight deduplicated; dashboard and media pages have no polling loop.
+- The workspace contains a Vercel-linked standalone Backend and a separate monorepo Backend deployment configuration. Actual active Vercel deployment count and whether duplicates contributed to Atlas metrics remain unverified without Vercel deployment metrics.
+
+**Verification:** Backend 190/190 tests passed, including 24 concurrent requests against an isolated local MongoDB memory server (one connection and one app initialization). User-site 120/120 tests passed. Admin-panel and User-site production builds succeeded; User-site reported its existing >500 kB chunk warning. No live Atlas connection, push, or deployment was performed.
 
 ## Current phase
 
