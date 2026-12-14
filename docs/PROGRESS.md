@@ -6,6 +6,12 @@ The owner confirmed Atlas credential rotation, revocation and backend verificati
 
 _Last updated: 2026-12-14 (MongoDB connection spike mitigation)_
 
+### 2026-12-14 — Owner-requested Our Story page and editor
+
+Added `/our-story` using the supplied screenshots as its visual reference, with editable text/contact fields and 12 named image slots. The public page loads published content from `GET /api/homepage/our-story`; the Banner screen has an editor that uploads replacements to GridFS, then saves them through versioned, audited staff-only writes. Updated the Admin editor's original-image preview to use configurable `VITE_USER_SITE_URL`. The original static site and customer baselines remain unchanged.
+
+**Verification:** Backend 198/198 and User-site 127/127 tests passed. User-site and Admin production builds succeeded; Admin ESLint passed for the editor and its integration. A browser run with synthetic API responses verified the footer link and page at 320, 390, 768 and 1366 px; all 12 story image slots loaded and no horizontal overflow was measured. Vite emitted a >500 kB chunk advisory. No live database was accessed, no production data was changed, and no deployment was performed. This is only the owner-approved Our Story feature, not approval to begin broader Phase 4 work.
+
 ### 2026-12-14 — MongoDB Atlas connection spike mitigation
 
 - The Vercel entry point cached its Express handler only after awaiting MongoDB, while `connectDB` cached only a connected-state boolean. Concurrent cold requests could race initialization. Both now share an in-flight promise, and failed initialization clears the promise for retry.

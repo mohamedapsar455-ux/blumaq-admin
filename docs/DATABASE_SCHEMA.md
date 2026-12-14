@@ -120,7 +120,7 @@ Indexes: `{orderNo:1}` unique, `{createdAt:-1}`, `{user:1, createdAt:-1}`, `{sta
 `product`→products (**unique**), `status` active/inactive, `displayOrder`. Homepage section mapping TBC.
 
 ### homepage_sections
-Key-based singleton documents: `key` (unique: promo_strip, stories, bento, trending, promo_duo, posters, promise_band, prices, gifts, recommended, usp, know_4cs, reels, store_block, seo_block), `heading`, `kicker`, `description`, `ctaText`, `ctaLink`, `rule` (e.g. `{tags:['Bestseller','New'], limit:14}`), `items` (typed array), `videos: [{video, poster, caption}]`, `enabled`, `order` (fixed to original order; reordering requires approval).
+Key-based singleton documents: `key` (unique: promo_strip, stories, bento, trending, promo_duo, posters, brand_video, customer_content, our_story, promise_band, prices, gifts, recommended, usp, know_4cs, reels, store_block, seo_block), `heading`, `kicker`, `description`, `ctaText`, `ctaLink`, `rule` (e.g. `{tags:['Bestseller','New'], limit:14}`; the `our_story` key stores validated page copy), `items` (typed array), `media` (asset references by named slot; Our Story image slots are public GridFS assets), `videos: [{video, poster, caption}]`, `enabled`, `order` (fixed to original order; reordering requires approval).
 
 ### announcements
 Singleton-ish: `status` active/inactive, `backgroundColor` (#RRGGBB validated), `textColor`, `text` (plain, ≤200), `publishedAt`, `publishedBy`. History kept via `audit_logs`.

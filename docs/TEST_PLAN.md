@@ -67,6 +67,7 @@ The static migration runs twice: the second run creates 0 documents, 0 GridFS fi
 | 20 | Maintenance mode → customer maintenance page; admin still works | 19 |
 | 21 | Private media not retrievable anonymously | 4 |
 | 22 | Unauthorized API rejection matrix | 9 |
+| 23 | Our Story footer navigation, editable public copy, GridFS image references, validation and staff-only versioned writes | 13 |
 
 ## 7. Global quality gates (Phase 23)
 

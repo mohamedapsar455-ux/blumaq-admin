@@ -35,6 +35,8 @@ Paths are relative to `/admin`. The root is `/admin`.
 | Social Media | `/business-settings/social-media` | 50–51 |
 | System Setup → Environment Setup | `/business-settings/web-config/environment-setup` | 52–53 |
 
+The Banner screen also contains an owner-requested Our Story editor for the separate customer page. That editor is an extension and is not shown in the reference PDF.
+
 ## Page-by-page inventory
 
 | PDF page | Visible state and controls |

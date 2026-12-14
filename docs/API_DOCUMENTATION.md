@@ -26,7 +26,7 @@
 |---|---|
 | Health | `GET /api/health` (exists today) |
 | Settings | `GET /api/public/settings` → company info, branding, contact, WhatsApp, maintenance flag, currency/decimal settings, social links, active announcement |
-| Homepage | `GET /api/home` → ordered sections (banners by type, stories, bento categories, trending/gifts products, posters, videos, store block) |
+| Homepage | `GET /api/home` → ordered homepage sections · `GET /api/homepage/our-story` → editable Our Story copy and active public image assets |
 | Banners | `GET /api/banners?type=hero` |
 | Announcement | `GET /api/announcement` |
 | Latest products | `GET /api/deal-of-day` |
@@ -72,7 +72,7 @@ Repeat `cat`, `price`, `metal`, or `tag` to select several values in a group. Pr
 | Blogs | `GET/POST /blogs` · `GET/PATCH/DELETE /blogs/:id` | `blog.*` |
 | Wishlist analytics | `GET /wishlist-products?q&sort=asc\|desc&page` · `GET /wishlist-products/export` | `wishlist.view` |
 | Coupons | `GET/POST /coupons` · `GET/PATCH/DELETE /coupons/:id` · `GET /coupons/:id/redemptions` | `coupon.*` |
-| Banners | `GET/POST /banners?type` · `PATCH/DELETE /banners/:id` · `PATCH /banners/:id/publish` | `banner.*` |
+| Banners | `GET/POST /banners?type` · `PATCH/DELETE /banners/:id` · `PATCH /banners/:id/publish` · `GET/PUT /content/our-story` (PUT requires session CSRF and optimistic version) | `banner.*` (`banner.view`/`banner.update` for Our Story) |
 | Deal of the day | `GET/POST /deal-of-day` · `PATCH /deal-of-day/:id/status` · `DELETE /deal-of-day/:id` | `promotion.*` |
 | Announcement | `GET/PUT /announcement` | `promotion.*` |
 | Homepage sections | `GET /home-sections` · `PATCH /home-sections/:key` | `promotion.*` |

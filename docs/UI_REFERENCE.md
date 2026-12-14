@@ -43,6 +43,8 @@ Every page except cart shares an **identical** header (13,221 chars, byte-equal)
 
 URL compatibility to preserve in React (redirects): `/index.html → /`, `/shop.html?… → /shop?…`, `/category.html → /category`, `/product.html?code=X → /product/X` (or keep `?code=`), `/search.html?q= → /search?q=`, `/cart.html#step → /cart#step` (or `/cart/:step`), `/contact.html → /contact`. Filter query keys (`cat`, `price`, `metal`, `tag`, `q`) and price keys (`u25`, `25-50`, `50-1l`, `1l-2l`, `2l`) must be kept.
 
+Owner-approved extension: `/our-story` is a separate page based on the user's supplied Our Story screenshots; it is not present in the original static page inventory above. Treat those screenshots as its visual reference and manage its page copy and named image slots through the Banner screen. It is not part of the original-site baseline capture set.
+
 ## 3. Shared chrome — structure and behaviour
 
 | Element | Classes | Behaviour (store.js) | Dynamic source (target) |
