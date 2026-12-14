@@ -29,6 +29,12 @@ test-results/
 playwright-report/
 coverage/
 
+# Temporary worktree checkouts
+.ac
+.bc
+.lc
+.uc
+
 # Supplied admin reference material is local review input, not a project asset.
 /Reference/Admin-Screenshots/Blumaq_Admin_Panel_Reference.pdf/
 
