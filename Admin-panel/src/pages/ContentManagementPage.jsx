@@ -1,3 +1,4 @@
+import OurStoryEditor from '../components/OurStoryEditor.jsx';
 import { SectionImages, HeroImages, UploadImage } from '../components/StoreImages.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -197,6 +198,7 @@ function BannerSetup() {
     <FormCard title={`Banners (${total})`}><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={(value) => { setQuery(value.trim()); setPage(1); }} label="Search banner text"/><select aria-label="Banner type filter" value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}><option value="">All types</option>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}</select></div>
       {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <><DataTable label="Banner management" columns={columns} rows={rows} rowKey={(row) => row._id} empty={<EmptyState message="No banners match this search." />} /><Pagination page={page} pages={pages} onPage={setPage} /></>}
     </FormCard>
+    <OurStoryEditor />
     <SectionImages />
     <BrandVideoSetup />
     <CustomerSectionsEditor />
