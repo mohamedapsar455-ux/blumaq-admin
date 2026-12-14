@@ -16,6 +16,10 @@ _Last updated: 2026-12-14 (MongoDB connection spike mitigation)_
 
 **Verification:** Backend 190/190 tests passed, including 24 concurrent requests against an isolated local MongoDB memory server (one connection and one app initialization). User-site 120/120 tests passed. Admin-panel and User-site production builds succeeded; User-site reported its existing >500 kB chunk warning. No live Atlas connection, push, or deployment was performed.
 
+### 2026-12-14 — Admin staff bootstrap database selection
+
+The one-time super-admin script omitted `MONGODB_DB_NAME`, while the running API honors it. If the URI omits a database path, the script could create the staff record in MongoDB's default database instead of the API database, causing valid seed credentials to fail at sign-in. The script now uses the configured database and enforces minimum password length, character classes and bcrypt byte limits. An isolated MongoDB replica-set test verifies the seeded account lands in the configured database and can authenticate through the staff login route (2/2 tests passed). Production staff records were not inspected or modified; the account still needs provisioning through an authorized operation against the same database used by the deployed backend.
+
 ## Current phase
 
 **Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).**

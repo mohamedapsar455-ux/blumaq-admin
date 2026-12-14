@@ -21,7 +21,7 @@
 | Customer sessions | Separate secret, cookie names and audience (`aud: customer` vs `staff`) |
 | Local development bypass | `LOCAL_ADMIN_AUTH_BYPASS` is allowed only for non-serverless development. App construction must disable it for production or Vercel regardless of the supplied environment object. |
 | Revocation | Deactivating an employee, changing a password, or deactivating a role bumps `tokenVersion` and deletes sessions |
-| First admin | `Backend/scripts/create-super-admin.js` (interactive prompt, or env vars for CI). No public admin registration and no hardcoded credentials |
+| First admin | `Backend/scripts/create-super-admin.js` is an explicit one-time operation, never run automatically at startup. It uses `MONGODB_DB_NAME` when configured so it targets the same database as the API, and enforces the minimum bootstrap password length, character classes and bcrypt byte limit. No public admin registration and no hardcoded credentials |
 | New employee | Created with `mustChangePassword: true`, or via an invite or reset link |
 | Brute force | Login rate limit per IP + per account (e.g. 5/15 min), progressive delay, generic error messages |
 | OTP | 6 digits, crypto-random, stored hashed, 5 min expiry, ≤ 5 attempts, ≤ 3 resends per 15 min, never logged |
