@@ -1,3 +1,4 @@
+import { UploadImage } from './StoreImages.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
@@ -30,7 +31,10 @@ export default function CustomerSectionsEditor() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(load, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const setField = (key, value) => setContent((current) => ({ ...current, [key]: value }));
   const changeRow = (key, index, field, value) => setField(key, content[key].map((row, i) => i === index ? { ...row, [field]: value } : row));
@@ -83,6 +87,10 @@ export default function CustomerSectionsEditor() {
                     {content.posterAssets.map(({ _id, originalFilename, filename }) => <option key={_id} value={_id}>{originalFilename || filename}</option>)}
                   </select>
                 </label>
+                <UploadImage label="Upload reel cover" type="video_thumbnail" action="Use as cover" apply={asset => {
+                  setField('posterAssets', [asset, ...content.posterAssets.filter(item => item._id !== asset._id)]);
+                  changeRow('videos', index, 'poster', asset._id);
+                }} />
                 <label>Caption<input required maxLength={160} value={reel.caption || ''} onChange={(event) => changeRow('videos', index, 'caption', event.target.value)} /></label>
                 <button type="button" className="button secondary" onClick={() => removeRow('videos', index)}>Remove reel</button>
               </div>

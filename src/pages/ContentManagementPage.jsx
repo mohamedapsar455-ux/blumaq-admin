@@ -1,3 +1,4 @@
+import { SectionImages, HeroImages, UploadImage } from '../components/StoreImages.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/client.js';
@@ -52,7 +53,10 @@ function BrandVideoSetup() {
     } catch (err) { setError(errorText(err)); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(load, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const save = async (event) => {
     event.preventDefault();
@@ -160,14 +164,22 @@ function BannerSetup() {
     { key: 'image', label: 'Image', render: row => <BannerPreview row={row} /> },
     { key: 'type', label: 'Type' }, { key: 'title', label: 'Title', render: (row) => row.bigTitle || row.smallTitle || '—' },
     { key: 'order', label: 'Display order', render: (row) => row.displayOrder ?? 0 },
-    { key: 'publication', label: 'State', render: (row) => row.published ? 'Published (read-only)' : 'Draft' },
-    { key: 'actions', label: 'Actions', render: (row) => <button type="button" className="button secondary" disabled={row.published || !hasPermission('banner.update')} onClick={() => startEdit(row)}>{row.published ? 'Read only' : 'Edit draft'}</button> },
+    { key: 'publication', label: 'State', render: (row) => row.published ? 'Published' : 'Draft' },
+    { key: 'actions', label: 'Actions', render: row => hasPermission('banner.update') && <>
+      <HeroImages row={row} reload={load} />
+      {!row.published && <button type="button" className="button secondary" onClick={() => startEdit(row)}>Edit draft</button>}
+    </> },
   ];
 
-  return <main className="admin-page"><PageHeader title="Banner" subtitle="Review and edit draft banners. Publishing and scheduling controls are unavailable."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
+  return <main className="admin-page"><PageHeader title="Banner" subtitle="Replace existing hero images or prepare a draft. New drafts stay unpublished."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
     {message && <p role="status">{message}</p>}
     {formOpen && <FormCard title={editing ? 'Edit Banner Draft' : 'Create Banner Draft'}><form className="content-form" onSubmit={save}>
       <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
+      {['image', 'mobileImage'].map(field => <UploadImage key={field} label={field === 'image' ? 'Upload main image' : 'Upload mobile image'}
+        action="Use in draft" apply={asset => {
+          setAssets(list => [asset, ...list.filter(item => item._id !== asset._id)]);
+          setField(field, asset._id);
+        }} />)}
       <label>Main image<select value={form.image} onChange={(event) => setField('image', event.target.value)}><option value="">No image</option>{assets.map((asset) => <option key={asset._id} value={asset._id}>{asset.filename}</option>)}</select></label>
       <label>Mobile image<select value={form.mobileImage} onChange={(event) => setField('mobileImage', event.target.value)}><option value="">Use main image / no mobile image</option>{assets.map((asset) => <option key={asset._id} value={asset._id}>{asset.filename}</option>)}</select></label>
       <label>Small title<input maxLength={120} value={form.smallTitle} onChange={(event) => setField('smallTitle', event.target.value)} /></label>
@@ -185,6 +197,7 @@ function BannerSetup() {
     <FormCard title={`Banners (${total})`}><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={(value) => { setQuery(value.trim()); setPage(1); }} label="Search banner text"/><select aria-label="Banner type filter" value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}><option value="">All types</option>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}</select></div>
       {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <><DataTable label="Banner management" columns={columns} rows={rows} rowKey={(row) => row._id} empty={<EmptyState message="No banners match this search." />} /><Pagination page={page} pages={pages} onPage={setPage} /></>}
     </FormCard>
+    <SectionImages />
     <BrandVideoSetup />
     <CustomerSectionsEditor />
   </main>;

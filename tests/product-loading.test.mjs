@@ -18,6 +18,9 @@ test('product rows load independently of categories and retry only the failed fi
   const delay = new Promise(resolve => { release = resolve; });
   await page.route('**/api/**', async route => {
     const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/admin/auth/me')) {
+      return route.fulfill({ json: { data: { name: 'Fixture', isSuperAdmin: true } } });
+    }
     if (url.pathname.endsWith('/assets/admin/list')) {
       await media;
       return route.fulfill({ status: 503, json: {} });

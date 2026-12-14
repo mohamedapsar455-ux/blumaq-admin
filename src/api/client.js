@@ -7,7 +7,7 @@ const messages = {
   429: 'Too many requests. Try again shortly.',
 };
 
-export function createAdminApi(baseURL = import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5000/api') {
+export function createAdminApi(baseURL = import.meta.env?.PROD ? '/api' : import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5000/api') {
   const api = axios.create({ baseURL, allowAbsoluteUrls: false, withCredentials: true, timeout: 15000 });
   let csrfToken = null;
   let csrfFlight = null;
@@ -47,6 +47,11 @@ export function createAdminApi(baseURL = import.meta.env?.VITE_API_BASE_URL || '
     return response;
   }, async (error) => {
     const config = error.config;
+    if (error.response?.status === 403 && error.response.data?.error?.code === 'CSRF_INVALID' &&
+        config && !config._csrfRetry && !authPath(config.url)) {
+      csrfToken = null;
+      return api.request({ ...config, _csrfRetry: true });
+    }
     const method = (config?.method || 'get').toLowerCase();
     if (error.response?.status === 401 && config && !config._authRetry && !authPath(config.url) && ['get', 'head', 'options'].includes(method)) {
       config._authRetry = true;
@@ -77,7 +82,7 @@ export function createAdminApi(baseURL = import.meta.env?.VITE_API_BASE_URL || '
     }
     if (axios.isCancel(error)) throw error;
     const status = error.response?.status ?? null;
-    const message = messages[status] ?? (status === null ? 'Unable to reach the server.' :
+    const message = error.response?.data?.error?.code === 'CSRF_INVALID' ? 'Session validation failed. Sign in again.' : messages[status] ?? (status === null ? 'Unable to reach the server.' :
       status >= 500 ? 'The server could not complete the request.' : 'The request could not be completed.');
     throw Object.assign(new Error(message), { status, code: error.response?.data?.error?.code });
   });
