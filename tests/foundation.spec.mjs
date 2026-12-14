@@ -119,7 +119,7 @@ test('starts, redirects and registers every mapped and proposed route', async ({
   expect(failures).toEqual([]);
 });
 
-test('redirects old login links to inline staff access and accepts the isolated fixture session', async ({ page }) => {
+test('redirects old login links to direct staff sign-in and accepts the isolated fixture session', async ({ page }) => {
   let authenticated = false;
   const runtimeErrors = [];
   page.on('pageerror', (error) => runtimeErrors.push(error.message));
@@ -138,10 +138,11 @@ test('redirects old login links to inline staff access and accepts the isolated 
   await page.goto('/admin/auth/login');
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator('.sidebar')).toHaveCount(0);
-  await expect(page.getByLabel('Email address')).toBeHidden();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Staff access' })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Staff access' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeVisible();
   await page.getByLabel('Email address').fill('admin@example.test');
   await page.getByRole('textbox', { name: 'Password' }).fill('SyntheticPass123!');
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -175,7 +176,7 @@ test('Category Setup keeps view-only roles away from category mutations', async 
   await expect(page.getByRole('button', { name: /^(Edit|Delete) / })).toHaveCount(0);
 });
 
-test('Category Setup retries list errors and shows staff access after session expiry', async ({ page }) => {
+test('Category Setup retries list errors and shows direct staff sign-in after session expiry', async ({ page }) => {
   let mode = 'unavailable';
   await page.route('**/api/categories/admin/list**', (route) => {
     if (mode === 'unavailable') return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAVAILABLE', message: 'Temporary failure' } }) });
@@ -193,7 +194,8 @@ test('Category Setup retries list errors and shows staff access after session ex
   mode = 'expired';
   await page.getByLabel('Search here').fill('Rings');
   await page.locator('.category-list-tools').getByRole('button', { name: 'Search' }).click();
-  await expect(page.getByRole('button', { name: 'Staff access' })).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 async function syntheticPng(page, width = 32, height = 32) {

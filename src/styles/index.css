@@ -606,7 +606,3 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .slot-upload img { object-fit: contain; border-radius: 6px; }
 .slot-upload label, .slot-upload input { display: block; width: 100%; min-width: 0; }
 .slot-upload input { margin-top: 6px; }
-
-dialog.login-card { margin: auto; max-width: calc(100vw - 32px); }
-dialog.login-card::backdrop { background: #20334866; }
-dialog.login-card .button { margin-top: 12px; width: 100%; }

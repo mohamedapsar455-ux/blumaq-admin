@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from './auth-context.js';
 import logo from '../assets/bmd-logo.webp';
 
 export function StaffAccess() {
   const auth = useAuth();
-  const dialog = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -28,15 +27,14 @@ export function StaffAccess() {
   }
 
   return <main className="login-page">
-    <button className="button" onClick={() => dialog.current.showModal()}>Staff access</button>
-    <dialog ref={dialog} onClose={() => { setPassword(''); setVisible(false); setError(''); }} className="login-card" aria-labelledby="login-title">
+    <section className="login-card" aria-labelledby="login-title">
       <img className="login-logo" src={logo} alt="Blumaq Diamonds" />
       <p className="login-eyebrow">ADMIN PANEL</p>
       <h1 id="login-title">Staff access</h1>
       <p className="login-description">Sign in with your staff account to continue.</p>
       <form onSubmit={submit} noValidate>
         <label htmlFor="staff-email">Email address</label>
-        <input id="staff-email" name="email" type="email" autoComplete="username" maxLength={200} required
+        <input id="staff-email" name="email" type="email" autoComplete="username" autoFocus maxLength={200} required
           value={email} onChange={(event) => setEmail(event.target.value)} />
         <label htmlFor="staff-password">Password</label>
         <div className="login-password">
@@ -47,8 +45,7 @@ export function StaffAccess() {
         </div>
         {error && <p className="login-error" role="alert">{error}</p>}
         <button className="login-submit" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        <button type="button" className="button" onClick={() => dialog.current.close()}>Cancel</button>
       </form>
-    </dialog>
+    </section>
   </main>;
 }
