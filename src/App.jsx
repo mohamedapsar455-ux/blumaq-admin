@@ -3,8 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { AuthProvider, ProtectedRoute } from './auth/AuthContext.jsx';
-import { localAdminBypass } from './auth/auth-context.js';
-import { AdminLogin } from './pages/AdminLogin.jsx';
 import { CategoryManagementPage } from './pages/CategoryManagementPage.jsx';
 import { MediaManagementPage } from './pages/MediaManagementPage.jsx';
 import { ProductManagementPage, ProductFormPage, ProductDetailsPage } from './pages/ProductManagementPage.jsx';
@@ -41,18 +39,11 @@ export default function App() {
         element={<Navigate to="/admin" replace />}
       />
 
-      <Route
-        path="/login"
-        element={
-          <Navigate to={localAdminBypass ? '/admin' : '/admin/auth/login'} replace />
-        }
-      />
-
-      <Route path="/admin/auth/login" element={localAdminBypass ? <Navigate to="/admin" replace /> : <AdminLogin />} />
-
-      <Route element={<AdminLayout />}>
+      <Route path="/login" element={<Navigate to="/admin" replace />} />
+      <Route path="/admin/auth/login" element={<Navigate to="/admin" replace />} />
+      <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
         <Route path="/admin/change-password" element={<ProtectedRoute><AdminPasswordChangePage /></ProtectedRoute>} />
-        {routes.filter((page) => page.path !== '/admin/auth/login').map((page) => (
+        {routes.map((page) => (
           <Route
             key={page.path}
             path={page.path}

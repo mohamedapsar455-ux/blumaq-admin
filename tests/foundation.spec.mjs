@@ -105,11 +105,7 @@ test('starts, redirects and registers every mapped and proposed route', async ({
   for (const { path, title } of routes) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
 
-    if (path === '/admin/auth/login') {
-      await expect(page).toHaveURL(/\/admin$/);
-    } else {
-      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-    }
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
 
   await page.goto('/admin/missing');
@@ -123,7 +119,7 @@ test('starts, redirects and registers every mapped and proposed route', async ({
   expect(failures).toEqual([]);
 });
 
-test('renders responsive staff login and accepts the isolated fixture session', async ({ page }) => {
+test('redirects old login links to inline staff access and accepts the isolated fixture session', async ({ page }) => {
   let authenticated = false;
   const runtimeErrors = [];
   page.on('pageerror', (error) => runtimeErrors.push(error.message));
@@ -140,14 +136,12 @@ test('renders responsive staff login and accepts the isolated fixture session', 
   });
   await page.setViewportSize({ width: 1875, height: 841 });
   await page.goto('/admin/auth/login');
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator('.sidebar')).toHaveCount(0);
-  const screenshotDir = fileURLToPath(new URL('../../coverage/phase4-3/', import.meta.url));
-  await mkdir(screenshotDir, { recursive: true });
-  await page.screenshot({ path: screenshotDir + '/admin-login-desktop.png', fullPage: true });
+  await expect(page.getByLabel('Email address')).toBeHidden();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('.login-card')).toBeVisible();
-  await page.screenshot({ path: screenshotDir + '/admin-login-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: 'Staff access' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Email address').fill('admin@example.test');
   await page.getByRole('textbox', { name: 'Password' }).fill('SyntheticPass123!');
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -181,7 +175,7 @@ test('Category Setup keeps view-only roles away from category mutations', async 
   await expect(page.getByRole('button', { name: /^(Edit|Delete) / })).toHaveCount(0);
 });
 
-test('Category Setup retries list errors and redirects to login after session expiry', async ({ page }) => {
+test('Category Setup retries list errors and shows staff access after session expiry', async ({ page }) => {
   let mode = 'unavailable';
   await page.route('**/api/categories/admin/list**', (route) => {
     if (mode === 'unavailable') return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'UNAVAILABLE', message: 'Temporary failure' } }) });
@@ -199,8 +193,7 @@ test('Category Setup retries list errors and redirects to login after session ex
   mode = 'expired';
   await page.getByLabel('Search here').fill('Rings');
   await page.locator('.category-list-tools').getByRole('button', { name: 'Search' }).click();
-  await expect(page).toHaveURL(/\/admin\/auth\/login$/);
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Staff access' })).toBeVisible();
 });
 
 async function syntheticPng(page, width = 32, height = 32) {

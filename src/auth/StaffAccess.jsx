@@ -1,23 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../auth/auth-context.js';
+import { useAuth } from './auth-context.js';
 import logo from '../assets/bmd-logo.webp';
 
-export function AdminLogin() {
+export function StaffAccess() {
   const auth = useAuth();
-  const location = useLocation();
-  const requested = location.state?.from;
-  const destination = typeof requested === 'string' && requested.startsWith('/admin/') &&
-    requested !== '/admin/auth/login' ? requested : '/admin';
+  const dialog = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (auth.loading) return <main className="auth-loading" aria-label="Checking Admin session"><span /></main>;
-  if (auth.user) return <Navigate to={auth.user.mustChangePassword ? '/admin/change-password' : destination}
-    replace state={auth.user.mustChangePassword ? { from: destination } : undefined} />;
 
   async function submit(event) {
     event.preventDefault();
@@ -35,10 +28,11 @@ export function AdminLogin() {
   }
 
   return <main className="login-page">
-    <section className="login-card" aria-labelledby="login-title">
+    <button className="button" onClick={() => dialog.current.showModal()}>Staff access</button>
+    <dialog ref={dialog} onClose={() => { setPassword(''); setVisible(false); setError(''); }} className="login-card" aria-labelledby="login-title">
       <img className="login-logo" src={logo} alt="Blumaq Diamonds" />
       <p className="login-eyebrow">ADMIN PANEL</p>
-      <h1 id="login-title">Welcome back</h1>
+      <h1 id="login-title">Staff access</h1>
       <p className="login-description">Sign in with your staff account to continue.</p>
       <form onSubmit={submit} noValidate>
         <label htmlFor="staff-email">Email address</label>
@@ -53,7 +47,8 @@ export function AdminLogin() {
         </div>
         {error && <p className="login-error" role="alert">{error}</p>}
         <button className="login-submit" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button type="button" className="button" onClick={() => dialog.current.close()}>Cancel</button>
       </form>
-    </section>
+    </dialog>
   </main>;
 }

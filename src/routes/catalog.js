@@ -284,7 +284,6 @@ export const routes = [
   page('Product Details', '/product/detail/:id'),
   page('Add New Employee', '/employee/add-new'),
   page('Profile', '/profile'),
-  page('Staff Login', '/auth/login')
 ];
 
 // Map related routes to their parent sidebar menu
