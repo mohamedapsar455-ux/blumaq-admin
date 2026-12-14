@@ -1,16 +1,15 @@
-import { assetUrl } from '@/utils/assets';
+import MediaImage from '@/components/ui/MediaImage';
 import { FALLBACK_PROMISE_GEM } from '@/utils/fallbackData';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/components/icons/Icons';
 
 export default function PromiseBand({ media } = {}) {
-  const gemSrc = assetUrl(media?.gem, 'l') || FALLBACK_PROMISE_GEM;
 
   return (
     <section id="blumaq-story" className="band" style={{ marginTop: 44 }}>
       <div className="rays" />
       <div className="wrap">
-        <img className="gem" src={gemSrc} alt="" data-spin />
+        <MediaImage className="gem" asset={media?.gem} variant="l" fallback={FALLBACK_PROMISE_GEM} alt="" data-spin />
         <div className="tx">
           <span className="kick" style={{ fontSize: '11px', letterSpacing: '.24em', textTransform: 'uppercase', color: 'var(--gold2)' }}>
             The Blumaq promise
@@ -29,10 +28,6 @@ export default function PromiseBand({ media } = {}) {
             <div>
               <svg className="i" viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg>
               Lifetime exchange
-            </div>
-            <div>
-              <svg className="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.6" /><path d="M4 4v4.6h4.6" /></svg>
-              15-day returns
             </div>
           </div>
           <Link className="btn gold" to="/shop">

@@ -12,6 +12,8 @@ Added `/our-story` using the supplied screenshots as its visual reference, with 
 
 **Verification:** Backend 198/198 and User-site 127/127 tests passed. User-site and Admin production builds succeeded; Admin ESLint passed for the editor and its integration. A browser run with synthetic API responses verified the footer link and page at 320, 390, 768 and 1366 px; all 12 story image slots loaded and no horizontal overflow was measured. Vite emitted a >500 kB chunk advisory. No live database was accessed, no production data was changed, and no deployment was performed. This is only the owner-approved Our Story feature, not approval to begin broader Phase 4 work.
 
+**Shared-chrome alignment follow-up:** Both Our Story routes now use the storefront announcement bar, header, navigation and common footer; the footer still uses Admin-managed contact details. Its previous standalone footer, duplicate modal/toast and floating actions are removed. The Promise-band third badge is centered beneath the first two. The legacy contact-background image remains in the content payload for compatibility but is no longer shown or editable; all 11 visible Our Story images remain Admin-editable.
+
 ### 2026-12-14 — MongoDB Atlas connection spike mitigation
 
 - The Vercel entry point cached its Express handler only after awaiting MongoDB, while `connectDB` cached only a connected-state boolean. Concurrent cold requests could race initialization. Both now share an in-flight promise, and failed initialization clears the promise for retry.

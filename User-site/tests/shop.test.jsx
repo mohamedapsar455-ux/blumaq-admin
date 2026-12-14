@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import ShopPage from '../src/pages/ShopPage.jsx';
 import CategoryPage from '../src/pages/CategoryPage.jsx';
 import FilterSidebar from '../src/components/shop/FilterSidebar.jsx';
-import CampaignBanner from '../src/components/shop/CampaignBanner.jsx';
 import api from '../src/api/client';
 import { getCachedShopPage, loadShopPage, prefetchShopListing, shopQueryKey } from '../src/api/shopListings';
 
@@ -127,16 +126,6 @@ describe('FilterSidebar', () => {
   });
 });
 
-describe('CampaignBanner', () => {
-  it('renders campaign banner with text', () => {
-    const { container } = render(
-      <MemoryRouter><CampaignBanner /></MemoryRouter>,
-    );
-    expect(container.querySelector('.camp')).toBeInTheDocument();
-    expect(screen.getByText('Made for you')).toBeInTheDocument();
-  });
-});
-
 describe('Shop listing requests', () => {
   it('reuses the prefetched category page and keeps other filters and pages separate', async () => {
     const params = new URLSearchParams('cat=necklaces&tag=New&tag=Bestseller');
@@ -239,6 +228,12 @@ describe('ShopPage', () => {
 });
 
 describe('CategoryPage', () => {
+  it('starts all six collections with real pictures while settings load', () => {
+    const { container } = render(<MemoryRouter><CategoryPage /></MemoryRouter>);
+    const images = [...container.querySelectorAll('.posters img')];
+    expect(images).toHaveLength(6);
+    expect(images.every(image => image.getAttribute('src').startsWith('/assets/b/'))).toBe(true);
+  });
   it('renders category heading', async () => {
     render(
       <MemoryRouter><CategoryPage /></MemoryRouter>,

@@ -7,8 +7,8 @@ import { FormCard } from './AdminComponents.jsx';
 const endpoint = '/admin/content/our-story';
 const customerSite = (import.meta.env.VITE_USER_SITE_URL || 'https://blumaquser.vercel.app').replace(/\/+$/, '');
 const names = {
-  banner: 'Header background', rings: 'Rings portrait', wedding: 'Wedding portrait',
-  gold: 'Gold exchange photo', solitaire: 'Solitaire photo', pattern: 'Contact background',
+  banner: 'Story hero banner', rings: 'Rings portrait', wedding: 'Wedding portrait',
+  gold: 'Gold exchange photo', solitaire: 'Solitaire photo',
 };
 function label(key) {
   return names[key] || (key[0].toUpperCase() + key.slice(1)).replace(/([A-Z0-9])/g, (c,i) => i ? ' '+c.toLowerCase() : c);
@@ -57,7 +57,7 @@ export default function OurStoryEditor() {
           })}
         </div>
         <div className="slot-grid">
-          {Object.entries(content.images).map(([key,image]) => <div key={key}>
+          {Object.entries(content.images).filter(([key]) => key !== 'pattern').map(([key,image]) => <div key={key}>
             {!image && <img loading="lazy" width="100" height="80" style={{objectFit:'contain'}} alt={label(key)}
               src={customerSite + '/assets/story/' + key + '.webp'}/>}
             <UploadImage key={image || key} label={label(key)} image={image} action="Upload image"

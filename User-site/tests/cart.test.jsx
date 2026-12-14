@@ -52,7 +52,7 @@ describe('CartPage', () => {
     const { container } = render(<MemoryRouter><CartPage /></MemoryRouter>);
     expect(screen.getByText('IGI certified')).toBeInTheDocument();
     expect(screen.getByText('Lifetime exchange')).toBeInTheDocument();
-    expect(screen.getByText('15-day returns')).toBeInTheDocument();
+    expect(screen.queryByText('15-day returns')).not.toBeInTheDocument();
     expect(container.textContent).toContain('Delivery confirmed before ordering');
     expect(container.textContent.match(/No payment collected/g)).toHaveLength(2);
   });
@@ -94,7 +94,7 @@ describe('CartPage', () => {
 
   it('renders logo link in checkout header', () => {
     render(<MemoryRouter><CartPage /></MemoryRouter>);
-    const logo = screen.getByAltText('Blumaq Diamonds');
-    expect(logo).toBeInTheDocument();
+    const logo = screen.getByRole('img', { name: 'Blumaq Diamonds' });
+    expect(logo.querySelector('image')).toHaveAttribute('href', '/assets/img/bmd-brand.webp');
   });
 });

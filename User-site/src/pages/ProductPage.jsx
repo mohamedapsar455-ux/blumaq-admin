@@ -1,3 +1,4 @@
+import PriceChart from './PriceChart';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/client';
@@ -15,7 +16,6 @@ import useUiStore from '@/stores/uiStore';
 import useSiteData from '@/hooks/useSiteData';
 
 const PUR = [
-  { k: '14 KT' },
   { k: '18 KT' },
   { k: '22 KT' },
 ];
@@ -27,7 +27,7 @@ const METAL_COLOURS = [
 ];
 
 function getSizes(catSlug) {
-  if (catSlug === 'rings') return ['8', '10', '12', '14', '16', '18', '20', '22'];
+  if (catSlug === 'rings') return Array.from({ length: 21 }, (_, i) => String(i + 6));
   if (catSlug === 'bangles') return ['2.2', '2.4', '2.6', '2.8'];
   return ['6.5 in', '7 in', '7.5 in'];
 }
@@ -66,7 +66,7 @@ export default function ProductPage() {
   const error = failure?.code === productCode ? failure : null;
   const loading = loadedCode !== productCode && !error;
 
-  const { rates, settings } = useSiteData();
+  const { settings } = useSiteData();
   const addItem = useCartStore((s) => s.addItem);
   const toggleWish = useWishlistStore((s) => s.toggle);
   const hasWish = useWishlistStore((s) => s.has(productCode));
@@ -92,8 +92,9 @@ export default function ProductPage() {
   const [stickyShow, setStickyShow] = useState(false);
 
   const galleryRef = useRef(null);
-  const galleryVideoRef = useRef(null);
-  const buyRef = useRef(null);
+  const productGridRef = useRef(null);
+  const detailsRef = useRef(null);
+  const [detailsVisible, setDetailsVisible] = useState(false);
   const sizeRef = useRef(null);
   const recentRef = useRef(null);
 
@@ -104,11 +105,12 @@ export default function ProductPage() {
         const p = await loadProductDetails(productCode);
         if (!cancelled) {
           setProduct(p);
+          setGalleryIdx(0);
           setLoadedCode(productCode);
           setFailure(null);
           document.title = `${p.name} | Blumaq Diamonds`;
           addRecentlyViewed(p.sku || productCode);
-          if (p.metalColour === 'rose') setSel((s) => ({ ...s, col: 'Rose' }));
+          setSel((s) => ({ ...s, pur: p.goldKarat === 22 || (!p.goldKarat && /22\s*K/i.test(p.metalLabel)) ? '22 KT' : '18 KT', col: p.metalColour === 'rose' ? 'Rose' : 'Yellow' }));
 
           const catSlug = p.category?.slug;
           if (catSlug) {
@@ -160,31 +162,20 @@ export default function ProductPage() {
   }, [loadedCode, productCode, recentCode, recentlyViewed, recentVisibleCode]);
 
   useEffect(() => {
-    if (!buyRef.current) return;
+    if (!productGridRef.current) return;
     const obs = new IntersectionObserver((entries) => {
       const show = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
       setStickyShow(show);
     });
-    obs.observe(buyRef.current);
-    return () => obs.disconnect();
+    obs.observe(productGridRef.current);
+    const details = new IntersectionObserver(([entry]) => setDetailsVisible(entry.isIntersecting));
+    if (detailsRef.current) details.observe(detailsRef.current);
+    return () => {
+      obs.disconnect();
+      details.disconnect();
+    };
   }, [product]);
 
-  useEffect(() => {
-    const video = galleryVideoRef.current;
-    if (!video) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-        video.play().catch(() => { /* The browser may block autoplay. */ });
-      } else {
-        video.pause();
-      }
-    }, { threshold: 0.5 });
-    observer.observe(video);
-    return () => {
-      observer.disconnect();
-      video.pause();
-    };
-  }, [product, settings, loading]);
 
   if (loading) return (
     <main><div className="wrap" style={{ paddingTop: 14 }}>
@@ -207,21 +198,16 @@ export default function ProductPage() {
   const catSlug = p.category?.slug || '';
   const catName = p.category?.name || '';
   const images = (p.images || []).map((im) => ({
-    url: im.asset ? assetUrl(im.asset._id || im.asset, 'l') : '',
-    thumbUrl: im.asset ? assetUrl(im.asset._id || im.asset, 's') : '',
+    url: im.asset ? assetUrl(im.asset, 'l') : '',
+    thumbUrl: im.asset ? assetUrl(im.asset, 's') : '',
   })).filter((im) => im.url);
   const localProductImage = staticProductImage(p.sku, 'l');
   if (!images.length && localProductImage) {
     images.push({ url: localProductImage, thumbUrl: staticProductImage(p.sku, 's') || localProductImage });
   }
-  const lifestyle = p.category?.lifestyleImage;
-  if (lifestyle) images.push({ url: assetUrl(lifestyle, 'l'), thumbUrl: assetUrl(lifestyle, 's') });
-  const reel = settings?.sections?.find((section) => section.key === 'reels')?.videos
-    ?.find((entry) => entry.video?._id === p.category?.reelVideo);
-  const totalSlides = images.length + (reel ? 1 : 0);
+  const totalSlides = images.length;
   const sizes = getSizes(catSlug);
   const showSize = needsSize(catSlug);
-  const gold22Rate = rates?.gold22 || 0;
 
   function scrollGallery(idx) {
     if (galleryRef.current) {
@@ -274,13 +260,13 @@ export default function ProductPage() {
   const waMsg = encodeURIComponent(`Hi Blumaq Diamonds, I'm interested in ${p.name} (${p.sku}) — ${formatPrice(p.pricePaise)}. Please share more details.`);
 
   return (
-    <main>
+    <main className={detailsVisible ? "product-page details-visible" : "product-page"}>
       <div className="wrap" style={{ paddingTop: 14 }}>
         {/* PDP grid */}
-        <div className="pdp">
+        <div className="pdp" ref={productGridRef}>
           {/* Gallery */}
           <div className="gal">
-            <div className="gtrack" ref={galleryRef} onScroll={handleGalleryScroll}>
+            <div className="gtrack" key={p.sku} ref={galleryRef} onScroll={handleGalleryScroll}>
               {images.map((im, i) => (
                 <div className="gslide" key={i} onMouseMove={(event) => {
                   const slide = event.currentTarget;
@@ -293,26 +279,13 @@ export default function ProductPage() {
                   <div className="lens" style={{ backgroundImage: `url(${im.url})` }} />
                 </div>
               ))}
-              {reel && (
-                <div className="gslide" data-v>
-                  <video
-                    ref={galleryVideoRef}
-                    src={assetUrl(reel.video)}
-                    preload="none"
-                    poster={assetUrl(reel.poster) || undefined}
-                    muted
-                    loop
-                    playsInline
-                  />
-                </div>
-              )}
             </div>
 
             <button className={`wl${hasWish ? ' on' : ''}`} onClick={handleWish}>
               <Icon name="heart" />
             </button>
 
-            <span className="gcount">{galleryIdx + 1} / {totalSlides}</span>
+            {totalSlides > 1 && <span className="gcount">{galleryIdx + 1} / {totalSlides}</span>}
 
             <div className="gthumbs">
               {images.map((im, i) => (
@@ -320,15 +293,6 @@ export default function ProductPage() {
                   <MediaImage asset={im.thumbUrl} fallback={staticProductImage(p.sku, 's') || localProductImage} alt="" />
                 </button>
               ))}
-              {reel && (
-                <button
-                  className={galleryIdx === images.length ? 'on' : ''}
-                  onClick={() => scrollGallery(images.length)}
-                >
-                  <MediaImage asset={reel.poster} variant="s" />
-                  <span className="pl"><Icon name="play" className="s" /></span>
-                </button>
-              )}
             </div>
 
             <div className="certs">
@@ -337,7 +301,7 @@ export default function ProductPage() {
           </div>
 
           {/* Product info */}
-          <div className="pinfo" data-up>
+          <div className="pinfo" ref={detailsRef} data-up>
             <div className="bc">
               <Link to="/">Home</Link> / <Link to={`/shop?cat=${catSlug}`}>{catName}</Link>
             </div>
@@ -348,7 +312,6 @@ export default function ProductPage() {
             {/* Purity options */}
             <div className="pur">
               {PUR.map((x) => {
-                const pVal = p.pricePaise;
                 return (
                   <button
                     key={x.k}
@@ -356,17 +319,13 @@ export default function ProductPage() {
                     onClick={() => setSel((s) => ({ ...s, pur: x.k }))}
                   >
                     <small>{x.k}</small>
-                    <b>{formatPrice(pVal)}</b>
                     <em>Select</em>
                   </button>
                 );
               })}
             </div>
 
-            <div className="pnote">
-              Price inclusive of GST · Final value confirmed against today's gold rate
-              {gold22Rate ? ` (₹${gold22Rate.toLocaleString('en-IN')}/g 22K)` : ''}
-            </div>
+            <PriceChart product={p} purity={sel.pur} rates={settings?.rates} />
 
             <div className="prow">
               <span className="vc"><Icon name="video" className="s" /></span>
@@ -441,7 +400,7 @@ export default function ProductPage() {
             )}
 
             {/* Buy buttons */}
-            <div className="buy" ref={buyRef}>
+            <div className="buy">
               <button className="btn navy" onClick={doAdd}>
                 <Icon name="bag" className="s" />Add to cart
               </button>
@@ -483,7 +442,6 @@ export default function ProductPage() {
             {/* Assurance */}
             <div className="assure">
               <div><Icon name="ex" />Lifetime exchange</div>
-              <div><Icon name="ret" />15-day returns</div>
               <div><Icon name="shield" />Certified & hallmarked</div>
             </div>
           </div>
@@ -510,7 +468,6 @@ export default function ProductPage() {
               <h4>The Blumaq promise</h4>
               <div className="pg">
                 <div><Icon name="ex" />Lifetime exchange</div>
-                <div><Icon name="ret" />15-day returns</div>
                 <div><Icon name="shield" />Certified jewellery</div>
                 <div><Icon name="ship" />Free insured shipping</div>
               </div>
@@ -540,7 +497,7 @@ export default function ProductPage() {
           <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
           <b>{formatPrice(p.pricePaise)}</b>
         </div>
-        <button className="btn line sm" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
+        <button className="btn line sm" aria-label="Product enquiry" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
           <Icon name="mail" className="s" />
         </button>
         <button className="btn gold" onClick={doAdd}>Add to cart</button>

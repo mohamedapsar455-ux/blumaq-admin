@@ -1,3 +1,4 @@
+import PriceChart from '../src/pages/PriceChart.jsx';
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -11,12 +12,13 @@ const mockProduct = {
   slug: 'bloom-solitaire-ring',
   name: 'Bloom Solitaire Ring',
   pricePaise: 4522400,
+  goldWeightG: { $numberDecimal: "0.71" }, huidChargesPaise: 0, diamondPricePaise: 935025,
   metalLabel: '18K Rose Gold',
   metalColour: 'rose',
   shortDescription: 'A stunning solitaire ring with natural diamond.',
   isBridal: false,
   tags: ['Bestseller'],
-  category: { _id: 'c1', name: 'Rings', slug: 'rings' },
+  category: { _id: 'c1', name: 'Rings', slug: 'rings', lifestyleImage: 'shared', reelVideo: 'category-video' },
   images: [
     { asset: { _id: 'a1', filename: 'img1.webp', mimeType: 'image/webp', variants: {} } },
     { asset: { _id: 'a2', filename: 'img2.webp', mimeType: 'image/webp', variants: {} } },
@@ -89,7 +91,7 @@ describe('ProductPage', () => {
     expect(screen.getByText(/Product code: BD-R01/)).toBeInTheDocument();
   });
 
-  it('renders 3 purity options', async () => {
+  it('renders the price chart and only 18 and 22 KT options', async () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/product/BD-R01']}>
         <ProductPage />
@@ -99,9 +101,15 @@ describe('ProductPage', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
     const purButtons = container.querySelectorAll('.pur button');
-    expect(purButtons.length).toBe(3);
-    expect(screen.getByText('14 KT')).toBeInTheDocument();
-    expect(screen.getByText('18 KT')).toBeInTheDocument();
+    expect(purButtons.length).toBe(2);
+    const chart = screen.getByRole('table', { name: 'Price breakdown' });
+    expect(chart).toHaveTextContent('Grand Total₹45,224');
+    expect(chart).toHaveTextContent('HUID Hallmark Charges——₹0');
+    expect(chart).toHaveTextContent('0.71 g');
+    expect(chart).toHaveTextContent('₹9,350.25');
+    expect(screen.queryByText('15-day returns')).not.toBeInTheDocument();
+    expect(screen.queryByText('14 KT')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /18 KT/ })).toBeInTheDocument();
     expect(screen.getByText('22 KT')).toBeInTheDocument();
   });
 
@@ -115,7 +123,9 @@ describe('ProductPage', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
     expect(container.querySelector('.gal')).toBeInTheDocument();
-    expect(container.querySelectorAll('.gslide').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll('.gslide')).toHaveLength(2);
+    expect(container.querySelectorAll('.gthumbs button')).toHaveLength(2);
+    expect(container.querySelector('.gal video')).toBeNull();
     expect(container.querySelectorAll('.gthumbs button').length).toBeGreaterThanOrEqual(2);
   });
 
@@ -141,7 +151,10 @@ describe('ProductPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     });
-    expect(screen.getByText('Select size')).toBeInTheDocument();
+    const options = screen.getByText('Select size').parentElement.options;
+    expect(Array.from(options, option => option.text).slice(1)).toEqual(
+      Array.from({ length: 21 }, (_, index) => String(index + 6)),
+    );
   });
 
   it('renders buy buttons', async () => {
@@ -254,4 +267,17 @@ describe('ProductPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { level: 1, name: mockProduct.name })).toBeInTheDocument();
   });
+});
+
+it('uses a dated matching reference only when the product has no gold rate', () => {
+  const rates = [{ metal: 'gold', karat: 18, ratePerG: { $numberDecimal: '10265' }, effectiveFrom: '2026-12-02T18:30:00Z' }];
+  const product = { goldKarat: 18, pricePaise: 4522400, taxPercent: 3 };
+  const { rerender } = render(<PriceChart product={product} purity="18 KT" rates={rates} />);
+  expect(screen.getByText('10265 ₹/g')).toBeInTheDocument();
+  expect(screen.getByText(/reference rate as of 3 Dec 2026/)).toBeInTheDocument();
+  expect(screen.getByText('VA Charges').closest('tr')).toHaveTextContent('On request');
+  expect(screen.getByText('₹45,224')).toBeInTheDocument();
+  rerender(<PriceChart product={{ ...product, goldRatePerG: 9500 }} purity="18 KT" rates={rates} />);
+  expect(screen.getByText('9500 ₹/g')).toBeInTheDocument();
+  expect(screen.queryByText(/reference rate/)).toBeNull();
 });

@@ -1,12 +1,24 @@
-import { assetUrl } from '@/utils/assets';
+import BrandLogo from './BrandLogo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import useUiStore from '@/stores/uiStore';
 
-export default function Footer({ settings } = {}) {
-  const media = settings?.sections?.find(section => section.key === 'promo_strip')?.media;
+const defaultContact = {
+  address: '323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020',
+  phone: '+91 88073 60600',
+  secondPhone: '+91 97912 00916',
+  email: 'blumaqdiamonds@gmail.com',
+};
+
+export default function Footer({ settings, contact } = {}) {
   const showToast = useUiStore((s) => s.showToast);
   const openModal = useUiStore((s) => s.openModal);
+  const logo = settings?.sections?.find(section => section.key === 'promo_strip')?.media?.logo;
+  const address = contact?.address ?? defaultContact.address;
+  const phone = contact?.phone ?? defaultContact.phone;
+  const secondPhone = contact?.secondPhone ?? defaultContact.secondPhone;
+  const email = contact?.email ?? defaultContact.email;
+  const telephoneUrl = (value) => `tel:${value.replace(/[^\d+]/g, '')}`;
 
   function handleNewsletter(e) {
     e.preventDefault();
@@ -20,11 +32,11 @@ export default function Footer({ settings } = {}) {
         <div className="fgrid">
           {/* Brand column */}
           <div>
-            <img className="fl" src={assetUrl(media?.logo, 'm') || '/assets/img/bmd-logo.webp'} alt="Blumaq Diamonds" width="384" height="360" />
+            <BrandLogo asset={logo} />
             <p className="ab">
-              323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020<br />
-              <a href="tel:+918807360600">+91 88073 60600</a> · <a href="tel:+919791200916">+91 97912 00916</a><br />
-              <a href="mailto:blumaqdiamonds@gmail.com">blumaqdiamonds@gmail.com</a>
+              <span aria-label={contact?.addressTitle ? `${contact.addressTitle}: ${address}` : undefined}>{address}</span><br />
+              <a aria-label={contact?.phoneTitle ? `${contact.phoneTitle}: ${phone}` : undefined} href={telephoneUrl(phone)}>{phone}</a> · <a href={telephoneUrl(secondPhone)}>{secondPhone}</a><br />
+              <a aria-label={contact?.emailTitle ? `${contact.emailTitle}: ${email}` : undefined} href={`mailto:${email}`}>{email}</a>
             </p>
             <form className="nlf" onSubmit={handleNewsletter}>
               <input type="email" required placeholder="Email for new arrivals & offers" />
@@ -70,6 +82,7 @@ export default function Footer({ settings } = {}) {
 
           {/* Help column */}
           <FooterCol title="Help">
+            <li><Link to="/our-story">Our Story</Link></li>
             <li><Link to="/contact">Contact us</Link></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('vcall'); }}>Book an appointment</a></li>
             <li><a href="#" onClick={(e) => { e.preventDefault(); openModal('sizer'); }}>Ring size guide</a></li>
@@ -82,7 +95,6 @@ export default function Footer({ settings } = {}) {
             <li><Link to="/shop">IGI certified diamonds</Link></li>
             <li><Link to="/shop">Dosham-free diamonds</Link></li>
             <li><Link to="/contact">Lifetime exchange</Link></li>
-            <li><Link to="/contact">15-day returns</Link></li>
             <li><Link to="/contact">Free insured shipping</Link></li>
           </FooterCol>
         </div>
