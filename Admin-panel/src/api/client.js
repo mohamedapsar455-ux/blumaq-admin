@@ -93,7 +93,14 @@ export function createAdminApi(baseURL = import.meta.env?.PROD ? '/api' : import
       csrfToken = null;
       return result.data.data.staff;
     },
-    async me() { const response = await api.get('/admin/auth/me'); return response.data.data; },
+    async me() {
+      const response = await api.get('/admin/auth/me');
+      const staff = response.data.data;
+      if (import.meta.env?.PROD && staff?.id === '000000000000000000000001') {
+        throw Object.assign(new Error('The hosted API is still using a development account.'), { code: 'LOCAL_SESSION' });
+      }
+      return staff;
+    },
     async logout() {
       const token = await getCsrf(true);
       try { await api.post('/admin/auth/logout', {}, { headers: { 'X-CSRF-Token': token } }); }
