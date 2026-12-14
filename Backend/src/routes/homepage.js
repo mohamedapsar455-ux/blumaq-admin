@@ -11,6 +11,7 @@ const Announcement = require('../models/Announcement');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const MetalRate = require('../models/MetalRate');
+const customerReviews = require('../config/customer-reviews.json');
 const { success } = require('../utils/response');
 
 function createRouter(env) {
@@ -24,6 +25,29 @@ function createRouter(env) {
       res.set('Cache-Control', 'no-store');
       return success(res, storyData(section && flattenMedia(section)));
     } catch (err) { next(err); }
+  });
+
+  router.get('/reviews', async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!env.GOOGLE_PLACES_API_KEY || !env.GOOGLE_PLACE_ID) return success(res, customerReviews);
+    try {
+      const url = 'https://places.googleapis.com/v1/places/' + encodeURIComponent(env.GOOGLE_PLACE_ID);
+      const response = await fetch(url, {
+        headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY, 'X-Goog-FieldMask': 'reviews' },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) throw new Error('Review provider unavailable');
+      const { reviews = [] } = await response.json();
+      const feedback = reviews.map(({ authorAttribution, rating, originalText, text }) => ({
+        author: authorAttribution?.displayName,
+        profile: authorAttribution?.uri?.startsWith('https://') ? authorAttribution.uri : undefined,
+        rating,
+        feedback: originalText?.text || text?.text,
+      })).filter(r => r.author && r.feedback && Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5);
+      return success(res, feedback.length ? feedback : customerReviews);
+    } catch {
+      return success(res, customerReviews);
+    }
   });
 
   router.get('/', async (_req, res, next) => {
@@ -66,6 +90,8 @@ function createRouter(env) {
         .lean();
 
       return success(res, {
+        // Store-wide Google Maps rating checked on the Madurai listing, independent of featured reviews.
+        reviewSummary: { rating: 4.9, checkedOn: '2026-12-14' },
         announcement,
         banners,
         sections: sections.map(flattenMedia),
