@@ -19,6 +19,7 @@
 | Password hashing | argon2id (or bcrypt cost ≥ 12; `bcrypt` is already in Backend deps). Policy: ≥ 8 chars, upper/lower/digit, checked against a common-password list |
 | Staff sessions | Access JWT 15 min + rotating refresh token (hashed in `sessions`, 7 days, reuse detection); HttpOnly + Secure + SameSite=Strict cookies; `tokenVersion` check |
 | Customer sessions | Separate secret, cookie names and audience (`aud: customer` vs `staff`) |
+| Local development bypass | `LOCAL_ADMIN_AUTH_BYPASS` is allowed only for non-serverless development. App construction must disable it for production or Vercel regardless of the supplied environment object. |
 | Revocation | Deactivating an employee, changing a password, or deactivating a role bumps `tokenVersion` and deletes sessions |
 | First admin | `Backend/scripts/create-super-admin.js` (interactive prompt, or env vars for CI). No public admin registration and no hardcoded credentials |
 | New employee | Created with `mustChangePassword: true`, or via an invite or reset link |
