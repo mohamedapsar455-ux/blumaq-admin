@@ -36,6 +36,12 @@ couponDiscount = per coupon rules, on order subtotal (before/after tax TBC)
 rounding       = per step or final only; to ₹1 / ₹10? TBC
 ```
 
+## Product page chart quote — approved 2026-12-15
+
+The owner approved this product-page calculation specifically. Admin configures each product's chart rows: gold weight in grams, fixed component charge amounts, and a fixed discount amount. The backend calculates each gold row as `weightG × current central ratePerG` for the selected 18 KT or 22 KT purity; it adds charge rows, subtracts discount rows, floors a negative subtotal at zero, then adds 3% GST to that post-discount subtotal. Currency values round half-up to paise. The default `goldKarat` quote is stored when Admin approves price verification, while the storefront requests the selected 18 KT/22 KT quote from the backend and shows the same breakdown in **View chart**.
+
+This approval covers product-page chart quotes and the default verified catalogue price only. It does not resolve the separate checkout/cart, coupons, shipping, diamond valuation, MRP, or offline payment questions below.
+
 Implementation rules (fixed regardless of the answers):
 
 - Decimal-safe arithmetic (`decimal.js`), with results stored as integer paise.
