@@ -305,6 +305,15 @@ describe('Public Category API', () => {
 // ==================== Homepage API ====================
 
 describe('Homepage API', () => {
+  it('GET /api/homepage/our-story returns public Story content and fallback images', async () => {
+    const r = await req('/api/homepage/our-story');
+    expect(r.status).toBe(200);
+    expect(r.headers['cache-control']).toBe('no-store');
+    expect(r.json.data.text.welcome).toContain('exclusive world');
+    expect(r.json.data.images).toHaveProperty('banner');
+    expect(r.json.data.images).toHaveProperty('gallery6');
+  });
+
   it('GET /api/homepage returns all homepage data', async () => {
     const r = await req('/api/homepage');
     expect(r.status).toBe(200);

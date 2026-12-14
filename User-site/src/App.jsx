@@ -11,10 +11,17 @@ import ContactPage from '@/pages/ContactPage';
 import FaqPage from '@/pages/FaqPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import AccountPage from '@/pages/AccountPage';
+import StoryPage from '@/pages/StoryPage';
 
 export default function App() {
   return (
     <Routes>
+      {/* Keep Our Story on the same storefront chrome as the other public pages. */}
+      <Route element={<DefaultLayout showSeo={false} />}>
+        <Route path="/our-story" element={<StoryPage />} />
+        <Route path="/best-diamond-jewellery-shop-in-madurai" element={<StoryPage />} />
+      </Route>
+
       {/* Pages with full header/footer/nav */}
       <Route element={<DefaultLayout />}>
         <Route path="/" element={<HomePage />} />

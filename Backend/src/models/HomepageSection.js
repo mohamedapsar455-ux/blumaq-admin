@@ -18,6 +18,7 @@ const SECTION_KEYS = [
   'reels',
   'store_block',
   'seo_block',
+  'our_story',
 ];
 
 const homepageSectionSchema = new mongoose.Schema(

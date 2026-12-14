@@ -6,10 +6,22 @@ const Announcement = require('../models/Announcement');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const MetalRate = require('../models/MetalRate');
+const { storyData } = require('../config/our-story');
 const { success } = require('../utils/response');
 
 function createRouter(env) {
   const router = express.Router();
+
+  router.get('/our-story', async (_req, res, next) => {
+    try {
+      const section = await HomepageSection.findOne({ key: 'our_story', enabled: true })
+        .populate({ path: 'media.$*', select: 'checksum', match: { status: 'active', visibility: 'public', mimeType: /^image\// } })
+        .lean();
+      const media = section?.media instanceof Map ? Object.fromEntries(section.media) : section?.media;
+      res.set('Cache-Control', 'no-store');
+      return success(res, storyData(section && { ...section, media }));
+    } catch (err) { next(err); }
+  });
 
   router.get('/', async (_req, res, next) => {
     try {

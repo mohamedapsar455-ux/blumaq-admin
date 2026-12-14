@@ -6,6 +6,12 @@ The owner confirmed Atlas credential rotation, revocation and backend verificati
 
 _Last updated: 2026-12-14 (MongoDB connection spike mitigation)_
 
+### 2026-12-15 — Our Story storefront alignment
+
+Added `/our-story` and its legacy SEO alias to the main customer app, using the shared announcement/header/navigation/footer and shared floating controls. The shared footer now links to Our Story. The page uses its public homepage endpoint, existing GridFS references and bundled media fallbacks. Widened the desktop content container and reduced excessive spacing between the heading, story grid and policy sections.
+
+**Verification:** Story route test passed (1/1); focused backend story endpoint test passed (1 passed, 102 skipped); User-site production build succeeded with the existing >500 kB chunk advisory. Backend used the isolated MongoDB memory fixture. No live database or production content was changed.
+
 ### 2026-12-14 — MongoDB Atlas connection spike mitigation
 
 - The Vercel entry point cached its Express handler only after awaiting MongoDB, while `connectDB` cached only a connected-state boolean. Concurrent cold requests could race initialization. Both now share an in-flight promise, and failed initialization clears the promise for retry.
