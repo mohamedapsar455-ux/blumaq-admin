@@ -1,3 +1,4 @@
+import { preloadProducts, productListPath } from '../api/productList.js';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronsLeft, House, Image, Menu, Search, Settings, UserRound, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -85,7 +86,12 @@ export function SidebarMenu({ activePath, query, onNavigate, hasPermission }) {
         return <div key={entry.label}>
           <button type="button" title={entry.label} aria-expanded={open} aria-controls={id}
             className={'nav-row nav-group' + (selected ? ' is-active' : '')}
-            onClick={() => setChoices({ ...choices, [entry.label]: { path: activePath, open: !open } })}>
+            onClick={() => {
+              if (!open && activePath !== productListPath && children.some(child => child.path === productListPath)) {
+                preloadProducts(hasPermission);
+              }
+              setChoices({ ...choices, [entry.label]: { path: activePath, open: !open } });
+            }}>
             <entry.icon aria-hidden="true" /><span className="nav-label">{entry.label}</span>
             <ChevronDown className="nav-chevron" aria-hidden="true" />
           </button>

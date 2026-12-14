@@ -1,3 +1,4 @@
+import { UploadImage } from '../components/StoreImages.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ImagePlus, Pencil, Trash2 } from 'lucide-react';
 import api from '../api/client.js';
@@ -219,16 +220,18 @@ export function CategoryManagementPage() {
     }
   };
 
-  const toggleHome = async (category, checked) => {
+  const toggleHome = async (category, checked, field = 'showOnHome') => {
     const key = String(category._id);
-    const prior = category.showOnHome;
+    const prior = category[field];
+    const value = field === 'status' ? (checked ? 'active' : 'inactive') : checked;
+    setListError('');
     setBusyToggle(key);
-    setRows((current) => current.map((row) => row._id === category._id ? { ...row, showOnHome: checked } : row));
+    setRows((current) => current.map((row) => row._id === category._id ? { ...row, [field]: value } : row));
     try {
-      await api.put(`/categories/${category._id}`, { showOnHome: checked, version: category.__v });
+      await api.put(`/categories/${category._id}`, { [field]: value, version: category.__v });
       await loadCategories({ quiet: true });
     } catch (error) {
-      setRows((current) => current.map((row) => row._id === category._id ? { ...row, showOnHome: prior } : row));
+      setRows((current) => current.map((row) => row._id === category._id ? { ...row, [field]: prior } : row));
       setListError(errorMessage(error));
       if (error?.code === 'VERSION_CONFLICT') await loadCategories({ quiet: true });
     } finally {
@@ -255,10 +258,23 @@ export function CategoryManagementPage() {
     { key: 'number', label: 'SL', render: (row) => row.sl },
     { key: 'image', label: 'Category Image', render: (row) => <CategoryLogo asset={row.thumbImage} name={row.name} /> },
     { key: 'name', label: 'Name' },
+    { key: 'status', label: 'Enabled', render: row => canUpdate
+      ? <StatusToggle checked={row.status === 'active'} disabled={Boolean(busyToggle)}
+          label={`Enable ${row.name}`} onChange={value => toggleHome(row, value, 'status')} />
+      : row.status },
     { key: 'home', label: 'Home Category Status', render: (row) => canUpdate
-      ? <StatusToggle checked={Boolean(row.showOnHome)} disabled={busyToggle === String(row._id)}
+      ? <StatusToggle checked={Boolean(row.showOnHome)} disabled={Boolean(busyToggle) || row.status === 'inactive'}
           label={`Show ${row.name} on home page`} onChange={(value) => toggleHome(row, value)} />
       : <span>{row.showOnHome ? 'Shown' : 'Hidden'}</span> },
+    { key: 'photos', label: 'Images', render: row => canUpdate && <details className="image-group">
+      <summary>Images</summary>
+      {['homeImage', 'bannerImage', 'lifestyleImage'].map(field => <UploadImage key={field}
+        label={{ homeImage: 'Homepage tile', bannerImage: 'Shop header', lifestyleImage: 'Lifestyle' }[field]}
+        image={row[field]} apply={async asset => {
+          await api.put('/categories/' + row._id, { [field]: asset._id, version: row.__v });
+          await loadCategories({ quiet: true });
+        }} />)}
+    </details> },
     { key: 'action', label: 'Action', render: (row) => <div className="category-actions">
       {canUpdate && <button type="button" className="icon-button category-action" aria-label={`Edit ${row.name}`} onClick={() => beginEdit(row)}><Pencil size={18} /></button>}
       {canDelete && <button type="button" className="icon-button category-action danger" aria-label={`Delete ${row.name}`} onClick={() => { setArchiveTarget(row); setArchiveError(''); }}><Trash2 size={18} /></button>}

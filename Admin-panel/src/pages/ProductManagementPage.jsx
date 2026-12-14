@@ -4,7 +4,7 @@ import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
 import { ConfirmationDialog, DataTable, EmptyState, ErrorState, FormCard, LoadingState, PageHeader, Pagination, SearchBar, StatusToggle } from '../components/AdminComponents.jsx';
 
-const LIMIT = 20;
+import { pageSize as LIMIT, takeProducts } from '../api/productList.js';
 const money = (value) => Number.isInteger(value) ? (value / 100).toFixed(2) : '';
 const apiError = (error) => error?.code === 'VERSION_CONFLICT' ? 'This product changed while you were editing. Reload before saving.' : error?.code === 'PUBLICATION_INELIGIBLE' ? 'Complete verification, price approval, category and media requirements before publishing.' : error?.message || 'The request could not be completed.';
 const src = (asset) => asset?._id ? `${api.defaults.baseURL}/assets/${asset._id}/s` : '';
@@ -14,14 +14,61 @@ function normalizeProduct(product){const value={...product};for(const key of ['g
 function ProductList() {
   const { hasPermission } = useAuth();
   const [rows,setRows]=useState([]),[page,setPage]=useState(1),[pages,setPages]=useState(0),[total,setTotal]=useState(0),[state,setState]=useState('loading'),[error,setError]=useState('');
-  const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[verification,setVerification]=useState(''),[category,setCategory]=useState(''),[options,setOptions]=useState({categories:[]}),[archive,setArchive]=useState(null),[feedback,setFeedback]=useState('');
-  const load=useCallback(async()=>{setState('loading');setError('');try{const [list,lookups]=await Promise.all([api.get('/products/admin/list',{params:{page,limit:LIMIT,q:query||undefined,status:status||undefined,verification:verification||undefined,cat:category||undefined}}),api.get('/products/admin/options')]);setRows(list.data.data||[]);setTotal(list.data.pagination?.total||0);setPages(list.data.pagination?.pages||0);setOptions(lookups.data.data||{categories:[]});setState('ready')}catch(e){setError(apiError(e));setState('error')}},[page,query,status,verification,category]);
-  useEffect(()=>{const id=setTimeout(load,0);return()=>clearTimeout(id)},[load]);
-  const toggle=useCallback(async(row,value)=>{try{await api.post(`/products/${row._id}/status`,{isActive:value,version:row.__v});await load()}catch(e){setFeedback(apiError(e))}},[load]);
-  const archiveProduct=async()=>{if(!archive)return;try{await api.delete(`/products/${archive._id}`,{data:{version:archive.__v}});setArchive(null);await load()}catch(e){setFeedback(apiError(e))}};
+  const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState(''),[verification,setVerification]=useState(''),[category,setCategory]=useState(''),[options,setOptions]=useState(null),[archive,setArchive]=useState(null),[feedback,setFeedback]=useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [optionsAttempt, setOptionsAttempt] = useState(0);
+  const [optionsFailed, setOptionsFailed] = useState(false);
+  const load = useCallback(() => setRefresh(value => value + 1), []);
+
+  // The category filter is independent of the current page and search.
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await api.get('/products/admin/options', { signal });
+        if (!signal.aborted) setOptions(response.data.data?.categories || []);
+      } catch {
+        if (!signal.aborted) setOptionsFailed(true);
+      }
+    }, 0);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [optionsAttempt]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(async () => {
+      setState('loading');
+      setError('');
+      try {
+        const preview = page === 1 && !query && !status && !verification && !category && !refresh
+          ? takeProducts(hasPermission) : null;
+        const list = await (preview || api.get('/products/admin/list', {
+          signal,
+          params: {
+            page, limit: LIMIT, q: query || undefined, status: status || undefined,
+            verification: verification || undefined, cat: category || undefined,
+          },
+        }));
+        if (signal.aborted) return;
+        setRows(list.data.data || []);
+        setTotal(list.data.pagination?.total || 0);
+        setPages(list.data.pagination?.pages || 0);
+        setState('ready');
+      } catch (error) {
+        if (signal.aborted) return;
+        setError(apiError(error));
+        setState('error');
+      }
+    }, 0);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [page, query, status, verification, category, refresh, hasPermission]);
+  const toggle=useCallback(async(row,value)=>{try{await api.post(`/products/${row._id}/status`,{isActive:value,version:row.__v});load()}catch(e){setFeedback(apiError(e))}},[load]);
+  const archiveProduct=async()=>{if(!archive)return;try{await api.delete(`/products/${archive._id}`,{data:{version:archive.__v}});setArchive(null);load()}catch(e){setFeedback(apiError(e))}};
   const columns=[
     {key:'sl',label:'SL.',render:r=>Math.max(1,total-(page-1)*LIMIT-rows.indexOf(r))},
-    {key:'name',label:'Product Name',render:r=><span className="product-name-cell">{r.thumbnail&&<img src={src(r.thumbnail)} alt="" width="42" height="42"/>}<span><Link to={`/admin/product/detail/${r._id}`}>{r.name}</Link><small>{r.sku}</small></span></span>},
+    {key:'name',label:'Product Name',render:r=><span className="product-name-cell">{r.thumbnail&&<img loading="lazy" decoding="async" src={src(r.thumbnail)} alt="" width="42" height="42"/>}<span><Link to={`/admin/product/detail/${r._id}`}>{r.name}</Link><small>{r.sku}</small></span></span>},
     {key:'karat',label:'Gold Karat',render:r=>r.goldKarat||<span className="text-muted">—</span>},
     {key:'weight',label:'Gold Weight',render:r=>r.goldWeightG?`${decimalValue(r.goldWeightG)} g`:<span className="text-muted">—</span>},
     {key:'goldPrice',label:'Gold Price',render:r=>r.priceVerification==='verified'&&Number.isInteger(r.goldPricePaise)?`₹${money(r.goldPricePaise)}`:<span className="text-muted">—</span>},
@@ -32,7 +79,13 @@ function ProductList() {
     {key:'action',label:'Action',render:r=><span className="product-actions">{r.status!=='archived'&&hasPermission('product.update')&&<Link className="button secondary" to={`/admin/product/edit/${r._id}`}>Edit</Link>}{hasPermission('product.archive')&&<button className="button danger" onClick={()=>setArchive(r)} disabled={r.status==='archived'}>Archive</button>}</span>},
   ];
   return <main className="admin-page product-management"><PageHeader title="In-House Product List" subtitle={`${total} products`}>{hasPermission('product.create')&&<Link className="button" to="/admin/product/add-new">Add New Product</Link>}{hasPermission('product.export')&&<a className="button secondary" href={`${api.defaults.baseURL}/products/admin/export`}>Export CSV</a>}</PageHeader>
-    <FormCard><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={v=>{setQuery(v.trim());setPage(1)}} label="Product name or SKU"/><button className="button secondary" onClick={()=>{setTerm('');setQuery('');setStatus('');setVerification('');setCategory('');setPage(1)}}>Reset</button><select aria-label="Status filter" value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><select aria-label="Verification filter" value={verification} onChange={e=>{setVerification(e.target.value);setPage(1)}}><option value="">All verification</option><option value="pending">Pending</option><option value="verified">Verified</option></select><select aria-label="Category filter" value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}}><option value="">All categories</option>{options.categories.map(c=><option key={c._id} value={c.slug}>{c.name}</option>)}</select></div>
+    <FormCard><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={v=>{setQuery(v.trim());setPage(1)}} label="Product name or SKU"/><button className="button secondary" onClick={()=>{setTerm('');setQuery('');setStatus('');setVerification('');setCategory('');setPage(1)}}>Reset</button><select aria-label="Status filter" value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><select aria-label="Verification filter" value={verification} onChange={e=>{setVerification(e.target.value);setPage(1)}}><option value="">All verification</option><option value="pending">Pending</option><option value="verified">Verified</option></select><select aria-label="Category filter" disabled={!options} value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}}><option value="">{options || optionsFailed ? 'All categories' : 'Loading categories...'}</option>{options?.map(c=><option key={c._id} value={c.slug}>{c.name}</option>)}</select></div>
+      {optionsFailed && <p role="alert">Categories unavailable.{' '}
+        <button type="button" className="button secondary" onClick={() => {
+          setOptionsFailed(false);
+          setOptionsAttempt(value => value + 1);
+        }}>Retry categories</button>
+      </p>}
       {feedback&&<p role="alert">{feedback}</p>}{state==='loading'?<LoadingState/>:state==='error'?<ErrorState message={error} onRetry={load}/>:<><DataTable label="Products" columns={columns} rows={rows} rowKey={r=>r._id} empty={<EmptyState message="No products match these filters."/>}/><Pagination page={page} pages={pages} onPage={setPage}/></>}</FormCard>
     <ConfirmationDialog open={Boolean(archive)} title="Archive product?" onCancel={()=>setArchive(null)} onConfirm={archiveProduct}><p>Archive {archive?.name}? It will be retained and removed from the public catalogue.</p></ConfirmationDialog>
   </main>;
@@ -51,7 +104,31 @@ function setPath(obj,path,value){const out={...obj};const [a,b]=path.split('.');
 function ProductForm(){
  const {id}=useParams();const navigate=useNavigate();const {hasPermission}=useAuth();const editing=Boolean(id);
  const [data,setData]=useState({name:'',category:'',sku:'',taxPercent:3,minOrderQty:1,shippingCostPaise:0,shippingMultiplyQty:false});const [options,setOptions]=useState({categories:[],brands:[]});const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[assets,setAssets]=useState([]);
- useEffect(()=>{let alive=true;(async()=>{try{const [opts,detail]=await Promise.all([api.get('/products/admin/options'),editing?api.get(`/products/admin/${id}`):Promise.resolve(null)]);if(!alive)return;setOptions(opts.data.data);if(detail)setData(normalizeProduct(detail.data.data));else{const code=await api.get('/products/admin/sku');setData(d=>({...d,sku:code.data.data.sku}))}const media=await api.get('/assets/admin/list',{params:{limit:100}});if(alive)setAssets(media.data.data||[])}catch(e){if(alive)setError(apiError(e))}finally{if(alive)setLoading(false)}})();return()=>{alive=false}},[id,editing]);
+ const [mediaStatus, setMediaStatus] = useState('loading');
+ useEffect(() => {
+   const controller = new AbortController();
+   const { signal } = controller;
+   Promise.all([
+     api.get('/products/admin/options', { signal }),
+     api.get(editing ? '/products/admin/' + id : '/products/admin/sku', { signal }),
+   ]).then(([opts, detail]) => {
+     if (signal.aborted) return;
+     setOptions(opts.data.data);
+     setData(editing ? normalizeProduct(detail.data.data) : { sku: detail.data.data.sku, taxPercent: 3, minOrderQty: 1, shippingCostPaise: 0, shippingMultiplyQty: false });
+   }).catch(error => {
+     if (!signal.aborted) setError(apiError(error));
+   }).finally(() => {
+     if (!signal.aborted) setLoading(false);
+   });
+   api.get('/assets/admin/list', { signal, params: { limit: 100 } }).then(response => {
+     if (signal.aborted) return;
+     setAssets(response.data.data || []);
+     setMediaStatus('ready');
+   }).catch(() => {
+     if (!signal.aborted) setMediaStatus('error');
+   });
+   return () => controller.abort();
+ }, [id, editing]);
  const update=(field,value)=>setData(d=>setPath(d,field,value));
  const upload=async(e)=>{for(const file of Array.from(e.target.files||[])){try{const response=await api.post('/assets/admin/upload',file,{headers:{'Content-Type':'application/octet-stream','X-Asset-Type':'product_image','X-Asset-Filename':encodeURIComponent(file.name)}});const asset=response.data.data;setAssets(a=>[asset,...a.filter(x=>x._id!==asset._id)]);setData(d=>({...d,images:[...(d.images||[]),{asset:asset._id,order:(d.images||[]).length,alt:''}]}))}catch(err){setFeedback(apiError(err))}}e.target.value=''};
  const save=async(e)=>{e.preventDefault();setSaving(true);setFeedback('');try{const fields=['name','descriptionHtml','shortDescription','category','brand','tags','isBridal','metalLabel','metalColour','goldKarat','goldWeightG','goldRatePerG','diamondPcs','clarity','color','metalPurity','netWeightG','taxPercent','discount','minOrderQty','shippingCostPaise','shippingMultiplyQty','priceOverridePaise','compareAtPaise','images','thumbnail','youtubeUrl','metaTitle','metaDescription','metaImage'];if(!editing)fields.push('sku');const payload=Object.fromEntries(fields.filter(k=>data[k]!==undefined).map(k=>[k,data[k]]));if(editing)payload.version=data.__v;if(!editing){const result=await api.post('/products',payload);setFeedback('Draft saved. Product and price verification remain pending.');navigate(`/admin/product/edit/${result.data.data._id}`,{replace:true})}else{const result=await api.put(`/products/${id}`,payload);setData(normalizeProduct(result.data.data));setFeedback('Draft changes saved. Any changed product/pricing values require verification again.')}}catch(err){setFeedback(apiError(err))}finally{setSaving(false)}};
@@ -59,12 +136,12 @@ function ProductForm(){
  if(loading)return <main className="admin-page"><PageHeader title={editing?'Edit Product':'Add New Product'}/><LoadingState/></main>;if(error)return <main className="admin-page"><PageHeader title={editing?'Edit Product':'Add New Product'}/><ErrorState message={error}/></main>;
  return <main className="admin-page product-form"><PageHeader title={editing?'Edit Product':'Add New Product'} subtitle={editing?`SKU ${data.sku} · ${data.status} · ${data.verification} / price ${data.priceVerification}`:'New products are saved as drafts; verification is a separate step.'}/><form onSubmit={save}>
  {GROUPS.map(([title,fields])=><FormCard key={title} title={title}><div className="product-form-grid">{fields.map(([field,label,type])=><label key={field}>{label}{type==='textarea'?<textarea value={data[field]||''} onChange={e=>update(field,e.target.value)}/>:type==='category'?<select required value={data.category||''} onChange={e=>update(field,e.target.value)}><option value="">Select category</option>{options.categories.map(c=><option key={c._id} value={c._id}>{c.name}</option>)}</select>:type==='brand'?<select value={data.brand||''} onChange={e=>update(field,e.target.value)}><option value="">No brand</option>{options.brands.map(b=><option key={b._id} value={b._id}>{b.name}</option>)}</select>:type==='select'?<select value={data.discount?.type||''} onChange={e=>update(field,e.target.value)}><option value="">Choose type</option><option value="flat">Flat</option><option value="percentage">Percentage</option></select>:type==='select-metal'?<select value={data.metalColour||''} onChange={e=>update(field,e.target.value)}><option value="">Choose colour</option><option value="yellow">Yellow</option><option value="rose">Rose</option><option value="white">White</option></select>:type==='boolean'?<input type="checkbox" checked={Boolean(data[field])} onChange={e=>update(field,e.target.checked)}/>:<span className="product-input-row"><input required={field==='name'} type={type==='url'?'url':type==='text'?'text':'number'} min={type==='number'||type==='paise'||type==='decimal'?'0':undefined} step={type==='decimal'?'0.000001':type==='number'||type==='paise'?'1':'any'} value={field==='sku'?data[field]||'':data[field]??''} readOnly={field==='sku'&&editing} onChange={e=>update(field,type==='text'||type==='url'?e.target.value:type==='decimal'?e.target.value:Number(e.target.value))}/>{field==='sku'&&!editing&&<button type="button" className="button secondary" onClick={async()=>{try{const r=await api.get('/products/admin/sku');update('sku',r.data.data.sku)}catch(err){setFeedback(apiError(err))}}}>Generate Code</button>}</span>}</label>)}</div></FormCard>)}
- <FormCard title="Product Images (1:1 reference)" ><label>Upload product images<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload}/></label><div className="product-media-grid">{(data.images||[]).map((image,index)=>{const asset=assets.find(a=>a._id===image.asset);return <div key={`${image.asset}-${index}`}><img src={asset?src(asset):`${api.defaults.baseURL}/assets/${image.asset}/s`} alt={image.alt||''}/><input aria-label={`Image alt text ${index+1}`} value={image.alt||''} onChange={e=>setData(d=>({...d,images:d.images.map((im,i)=>i===index?{...im,alt:e.target.value}:im)}))}/><button type="button" className="button secondary" onClick={()=>setData(d=>({...d,images:d.images.filter((_,i)=>i!==index).map((im,i)=>({...im,order:i}))}))}>Remove</button>{index>0&&<button type="button" className="button secondary" onClick={()=>setData(d=>{const a=[...d.images];[a[index-1],a[index]]=[a[index],a[index-1]];return {...d,images:a.map((im,i)=>({...im,order:i}))}})}>Move up</button>}</div>})}</div><label>Thumbnail<select value={data.thumbnail||''} onChange={e=>update('thumbnail',e.target.value)}><option value="">Choose thumbnail</option>{assets.filter(a=>['product_image','product_thumbnail'].includes(a.assetType)).map(a=><option key={a._id} value={a._id}>{a.filename}</option>)}</select></label><label>Meta Image<select value={data.metaImage||''} onChange={e=>update('metaImage',e.target.value)}><option value="">Choose meta image</option>{assets.filter(a=>a.mimeType?.startsWith('image/')).map(a=><option key={a._id} value={a._id}>{a.filename}</option>)}</select></label></FormCard>
+ <FormCard title="Product Images (1:1 reference)" >{mediaStatus === 'loading' && <p role="status">Loading images...</p>}{mediaStatus === 'error' && <p role="alert">Image library unavailable. Reload to try again.</p>}<label>Upload product images<input disabled={mediaStatus === 'loading'} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload}/></label><div className="product-media-grid">{(data.images||[]).map((image,index)=>{const asset=assets.find(a=>a._id===image.asset);return <div key={`${image.asset}-${index}`}><img src={asset?src(asset):`${api.defaults.baseURL}/assets/${image.asset}/s`} alt={image.alt||''}/><input aria-label={`Image alt text ${index+1}`} value={image.alt||''} onChange={e=>setData(d=>({...d,images:d.images.map((im,i)=>i===index?{...im,alt:e.target.value}:im)}))}/><button type="button" className="button secondary" onClick={()=>setData(d=>({...d,images:d.images.filter((_,i)=>i!==index).map((im,i)=>({...im,order:i}))}))}>Remove</button>{index>0&&<button type="button" className="button secondary" onClick={()=>setData(d=>{const a=[...d.images];[a[index-1],a[index]]=[a[index],a[index-1]];return {...d,images:a.map((im,i)=>({...im,order:i}))}})}>Move up</button>}</div>})}</div><label>Thumbnail<select disabled={mediaStatus === 'loading'} value={data.thumbnail||''} onChange={e=>update('thumbnail',e.target.value)}><option value="">Choose thumbnail</option>{assets.filter(a=>['product_image','product_thumbnail'].includes(a.assetType)).map(a=><option key={a._id} value={a._id}>{a.filename}</option>)}</select></label><label>Meta Image<select disabled={mediaStatus === 'loading'} value={data.metaImage||''} onChange={e=>update('metaImage',e.target.value)}><option value="">Choose meta image</option>{assets.filter(a=>a.mimeType?.startsWith('image/')).map(a=><option key={a._id} value={a._id}>{a.filename}</option>)}</select></label></FormCard>
  <FormCard title="Product State"><p>Final selling price and formula-derived gold/diamond components remain unavailable until their inputs and pricing rules are verified. Ambiguous cent, total weight, VA, HUID and jewellery charge fields are not calculated here.</p>{editing&&<><p>Price (paise): {data.priceVerification==='verified'?data.pricePaise:'Unavailable'} · {data.priceVerification}</p>{hasPermission('product.verify')&&<button type="button" className="button secondary" onClick={()=>action('verification',{kind:'product',verified:data.verification!=='verified'})}>Toggle product verification</button>}{hasPermission('product.price_approve')&&<button type="button" className="button secondary" onClick={()=>action('verification',{kind:'price',verified:data.priceVerification!=='verified'})}>Toggle price verification</button>}{hasPermission('product.publish')&&<button type="button" className="button" onClick={()=>action('publish',{})}>Publish</button>}</>}</FormCard>
  {feedback&&<p role="status">{feedback}</p>}<div className="product-form-actions"><button type="submit" className="button" disabled={saving}>{saving?'Saving…':'Save Draft'}</button><Link className="button secondary" to="/admin/product/list/in_house">Cancel</Link></div></form></main>;
 }
 
 export function ProductManagementPage(){return <ProductList/>}
-export function ProductFormPage(){return <ProductForm/>}
+export function ProductFormPage(){const { id } = useParams(); return <ProductForm key={id}/> }
 
 export function ProductDetailsPage(){const {id}=useParams();const {hasPermission}=useAuth();const [product,setProduct]=useState(null),[error,setError]=useState('');useEffect(()=>{api.get(`/products/admin/${id}`).then(r=>setProduct(r.data.data)).catch(e=>setError(apiError(e)))},[id]);if(error)return <main className="admin-page"><PageHeader title="Product Details"/><ErrorState message={error}/></main>;if(!product)return <main className="admin-page"><PageHeader title="Product Details"/><LoadingState/></main>;return <main className="admin-page"><PageHeader title="Product Details" subtitle={`${product.name} · ${product.sku} · ${product.status} · ${product.verification} / price ${product.priceVerification}`}>{hasPermission('product.update')&&<Link className="button" to={`/admin/product/edit/${id}`}>Edit Product</Link>}</PageHeader><FormCard title={product.name}><dl className="product-details">{[['Category',product.category?.name],['Brand',product.brand?.name],['Slug',product.slug],['Selling price',product.priceVerification==='verified'?`₹${money(product.pricePaise)}`:'Unavailable'],['Gold Karat',product.goldKarat],['Gold Weight (g)',decimalValue(product.goldWeightG)],['Diamond Weight (ct)',decimalValue(product.diamondWeightCt)],['Active',product.isActive?'Yes':'No']].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??'—'}</dd></div>)}</dl>{product.descriptionHtml&&<div><h3>Description</h3><div>{product.descriptionHtml.replace(/<[^>]*>/g,' ')}</div></div>}</FormCard></main>}

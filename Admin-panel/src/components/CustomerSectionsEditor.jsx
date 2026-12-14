@@ -1,3 +1,4 @@
+import { UploadImage } from './StoreImages.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
@@ -24,10 +25,16 @@ export default function CustomerSectionsEditor() {
     try {
       const { data } = await api.get(endpoint);
       setContent(data.data);
-    } catch (err) { setError(err.message); }
+    } catch (err) {
+      if (err.status === 404) setContent({ readOnly: true });
+      else setError(err.message);
+    }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(load, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const setField = (key, value) => setContent((current) => ({ ...current, [key]: value }));
   const changeRow = (key, index, field, value) => setField(key, content[key].map((row, i) => i === index ? { ...row, [field]: value } : row));
@@ -55,7 +62,8 @@ export default function CustomerSectionsEditor() {
       {error && <ErrorState message={error} onRetry={load} />}
       {message && <p role="status">{message}</p>}
       {!content && !error && <LoadingState />}
-      {content && (
+      {content?.readOnly && <p>Review, reel and FAQ editing is unavailable on this server.</p>}
+      {content && !content.readOnly && (
         <form className="content-form" onSubmit={save}>
           <fieldset className="customer-content-fields" disabled={!canEdit || saving}>
             <legend>Review and social links</legend>
@@ -79,6 +87,10 @@ export default function CustomerSectionsEditor() {
                     {content.posterAssets.map(({ _id, originalFilename, filename }) => <option key={_id} value={_id}>{originalFilename || filename}</option>)}
                   </select>
                 </label>
+                <UploadImage label="Upload reel cover" type="video_thumbnail" action="Use as cover" apply={asset => {
+                  setField('posterAssets', [asset, ...content.posterAssets.filter(item => item._id !== asset._id)]);
+                  changeRow('videos', index, 'poster', asset._id);
+                }} />
                 <label>Caption<input required maxLength={160} value={reel.caption || ''} onChange={(event) => changeRow('videos', index, 'caption', event.target.value)} /></label>
                 <button type="button" className="button secondary" onClick={() => removeRow('videos', index)}>Remove reel</button>
               </div>

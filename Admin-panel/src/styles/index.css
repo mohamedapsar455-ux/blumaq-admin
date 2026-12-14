@@ -458,6 +458,17 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .commerce-detail::backdrop { background: rgba(15,23,42,0.4); }
 
 /* ── Content form ──────────────────────────────────────── */
+.banner-preview {
+  display: grid;
+  width: 136px;
+  height: 76px;
+  overflow: hidden;
+  background: #eef3f8;
+  border-radius: var(--radius-sm);
+}
+.banner-preview img { grid-area: 1 / 1; width: 136px; height: 76px; object-fit: contain; }
+.banner-preview img:not(:only-child):first-child { object-fit: cover; }
+.form-card-body video { max-width: 100%; }
 .content-form { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
 .content-form label { display: grid; gap: 4px; min-width: 160px; font-size: 12px; font-weight: 600; }
 .content-form input, .content-form select, .content-form textarea {
@@ -587,3 +598,11 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .forbidden-page h1 { margin-bottom: 4px; font-size: 20px; }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
 @media (max-width: 480px) { .login-card { padding: 24px 20px; } }
+
+.image-group { margin: 8px 0; white-space: normal; }
+.image-group summary { cursor: pointer; font-weight: 600; color: #0065a8; padding: 8px 0; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)); gap: 12px; }
+.slot-upload { display: grid; gap: 8px; min-width: 190px; max-width: 300px; padding: 12px; border: 1px solid #dce5ed; border-radius: 8px; margin: 6px 0; }
+.slot-upload img { object-fit: contain; border-radius: 6px; }
+.slot-upload label, .slot-upload input { display: block; width: 100%; min-width: 0; }
+.slot-upload input { margin-top: 6px; }
