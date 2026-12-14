@@ -1,3 +1,4 @@
+import { StaffAccess } from './StaffAccess.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import api from '../api/client.js';
@@ -58,7 +59,7 @@ export function ProtectedRoute({ permission, children }) {
   const location = useLocation();
   if (localAdminBypass) return children;
   if (auth.loading) return <main className="auth-loading" aria-label="Checking Admin session"><span /></main>;
-  if (!auth.user) return <Navigate to="/admin/auth/login" replace state={{ from: location.pathname }} />;
+  if (!auth.user) return <StaffAccess />;
   if (auth.user.mustChangePassword && location.pathname !== '/admin/change-password') return <Navigate to="/admin/change-password" replace state={{ from: location.pathname }} />;
   if (permission && !auth.hasPermission(permission)) return <main className="forbidden-page" role="alert"><h1>Access denied</h1><p>Your staff role does not allow this page.</p></main>;
   return children;
