@@ -623,6 +623,10 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .custom-editor-list-row input { flex: 1; }
 .custom-editor-field small { color: #64748b; font-weight: 400; }
 .custom-asset-preview { width: 100%; max-width: 180px; max-height: 100px; margin-top: 4px; border-radius: 6px; object-fit: cover; }
+.custom-media-select { display: grid; gap: 7px; }
+.custom-media-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.custom-media-actions .button { position: relative; display: inline-flex; align-items: center; min-height: 34px; }
+.custom-upload-error { color: #b42318; }
 .custom-color-input { display: flex; gap: 8px; }
 .custom-color-input input[type=color] { width: 42px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 5px; }
 .custom-color-input input:not([type=color]) { width: 90px; min-height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: 5px; }

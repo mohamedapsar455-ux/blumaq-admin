@@ -34,18 +34,40 @@ const blankRow = (section, path) => {
   return section === 'options' ? blankChoice() : {};
 };
 
-function MediaSelect({ value, assets, onChange, label, unavailable }) {
-  return <label className="custom-editor-field"><span>{title(label)}</span>
-    <select value={assetId(value)} onChange={(event) => onChange(event.target.value || null)}>
+function MediaSelect({ value, assets, onChange, label, unavailable, canUpload, onUpload }) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  async function upload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setUploadError('Choose a JPEG, PNG, or WebP image up to 10 MB.');
+      return;
+    }
+    setUploading(true); setUploadError('');
+    try {
+      const asset = await onUpload(file);
+      onChange(asset._id);
+    } catch (error) { setUploadError(error.message || 'Image upload failed.'); }
+    finally { setUploading(false); }
+  }
+  return <div className="custom-editor-field custom-media-select"><span>{title(label)}</span>
+    <select aria-label={title(label)} value={assetId(value)} onChange={(event) => onChange(event.target.value || null)}>
       <option value="">No image selected</option>
       {assets.map((item) => <option key={item._id} value={item._id}>{item.originalFilename || item.filename || item._id}</option>)}
+      {value && !assets.some((item) => item._id === assetId(value)) && <option value={assetId(value)}>Current image</option>}
     </select>
-    {value && <img className="custom-asset-preview" src={`${assetBase}${assetId(value)}/s`} alt="Selected media" />}
-    {unavailable && <small>Media list unavailable. Grant Asset View access to choose images.</small>}
-  </label>;
+    <div className="custom-media-actions">
+      {canUpload && <label className="button secondary">{uploading ? 'Uploading…' : 'Upload image'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploading} onChange={upload} /></label>}
+      {value && <img className="custom-asset-preview" src={`${assetBase}${assetId(value)}/s`} alt="Selected media preview" />}
+    </div>
+    {unavailable && <small>To select an existing image, your role needs Asset View access.</small>}
+    {uploadError && <small className="custom-upload-error" role="alert">{uploadError}</small>}
+  </div>;
 }
 
-function SettingNode({ value, name, path, section, onChange, onRemove, onMove, assets, noAssets }) {
+function SettingNode({ value, name, path, section, onChange, onRemove, onMove, assets, noAssets, canUpload, onUpload }) {
   const label = title(name || section);
   if (Array.isArray(value) && (value.length === 0 && (path.endsWith('applicableCategorySlugs') || path.endsWith('.values')) || typeof value[0] === 'string')) return <fieldset className="custom-editor-array">
     <legend>{label}</legend>
@@ -65,7 +87,7 @@ function SettingNode({ value, name, path, section, onChange, onRemove, onMove, a
           <button className="button danger" type="button" aria-label={`Remove ${label}`} onClick={() => onRemove(path, itemIndex)}><Trash2 size={15} /></button>
         </div>
       </div>
-      <SettingNode value={item} name={`${name} item`} path={`${path}.${itemIndex}`} section={section} onChange={onChange} onRemove={onRemove} onMove={onMove} assets={assets} noAssets={noAssets} />
+      <SettingNode value={item} name={`${name} item`} path={`${path}.${itemIndex}`} section={section} onChange={onChange} onRemove={onRemove} onMove={onMove} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={onUpload} />
     </article>)}
     <button className="button secondary" type="button" onClick={() => {
       if (path.endsWith('fields')) {
@@ -79,21 +101,23 @@ function SettingNode({ value, name, path, section, onChange, onRemove, onMove, a
     }} disabled={path.endsWith('fields') && !['goldPurity', 'goldColour', 'productSize', 'typeGauge', 'diamondSize', 'sampleDesign', 'budget', 'requirements'].some((key) => !value.some((field) => field.key === key))}><Plus size={15} /> Add {title(name).replace(/s$/, '')}</button>
   </fieldset>;
 
-  if (value && typeof value === 'object') return <fieldset className="custom-editor-object">
-    {path !== section && <legend>{label}</legend>}
-    <div className="custom-editor-grid">{Object.entries(value).map(([childName, child]) => <SettingNode key={`${path}.${childName}`} value={child} name={childName} path={`${path}.${childName}`} section={section} onChange={onChange} onRemove={onRemove} onMove={onMove} assets={assets} noAssets={noAssets} />)}</div>
-  </fieldset>;
+  if (value && typeof value === 'object') {
+    const fields = Object.entries(value).map(([childName, child]) => <SettingNode key={`${path}.${childName}`} value={child} name={childName} path={`${path}.${childName}`} section={section} onChange={onChange} onRemove={onRemove} onMove={onMove} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={onUpload} />);
+    if (/\.\d+$/.test(path)) return <div className="custom-editor-grid custom-editor-item-fields">{fields}</div>;
+    return <fieldset className="custom-editor-object">{path !== section && <legend>{label}</legend>}<div className="custom-editor-grid">{fields}</div></fieldset>;
+  }
 
   const change = (next) => onChange(path, next);
   if (typeof value === 'boolean') return <label className="custom-editor-check"><input type="checkbox" checked={value} onChange={(event) => change(event.target.checked)} /><span>{label}</span></label>;
-  if (/(?:image|Image)$/.test(name)) return <MediaSelect value={value} assets={assets} onChange={change} label={name} unavailable={noAssets} />;
+  if (/(?:image|Image)$/.test(name)) return <MediaSelect value={value} assets={assets} onChange={change} label={name} unavailable={noAssets} canUpload={canUpload} onUpload={onUpload} />;
   if (/(?:startsAt|endsAt)$/.test(name)) {
     const dateValue = value ? new Date(value).toISOString().slice(0, 16) : '';
     return <label className="custom-editor-field"><span>{label}</span><input type="datetime-local" value={dateValue} onChange={(event) => change(event.target.value ? new Date(event.target.value).toISOString() : null)} /></label>;
   }
   if (typeof value === 'number') {
     const money = /(?:Paise)$/.test(name);
-    return <label className="custom-editor-field"><span>{label}{money ? ' (₹)' : ''}</span><input type="number" min={money ? 0 : undefined} step={money ? '0.01' : 'any'} value={money ? value / 100 : value} onChange={(event) => change(event.target.value === '' ? 0 : money ? Math.round(Number(event.target.value) * 100) : Number(event.target.value))} /></label>;
+    const fieldLabel = money ? `${title(name.replace(/Paise$/, ''))} (₹)` : label;
+    return <label className="custom-editor-field"><span>{fieldLabel}</span><input type="number" min={money ? 0 : undefined} step={money ? '0.01' : 'any'} value={money ? value / 100 : value} onChange={(event) => change(event.target.value === '' ? 0 : money ? Math.round(Number(event.target.value) * 100) : Number(event.target.value))} /></label>;
   }
   if (/(?:Color|Colour)$/.test(name) && /^#[\da-f]{6}$/i.test(value)) return <label className="custom-editor-field"><span>{label}</span><span className="custom-color-input"><input type="color" value={value} onChange={(event) => change(event.target.value)} /><input value={value} maxLength={7} onChange={(event) => change(event.target.value)} /></span></label>;
   if (value === null) return <label className="custom-editor-field"><span>{label}</span><input value="" onChange={(event) => change(event.target.value || null)} /></label>;
@@ -121,6 +145,7 @@ function Preview({ section, value }) {
 export function CustomJewellerySettingsPage() {
   const { hasPermission } = useAuth();
   const canEdit = hasPermission('custom_order_settings.update');
+    const canUpload = canEdit && hasPermission('asset.upload');
   const [settings, setSettings] = useState(null);
   const [savedSections, setSavedSections] = useState(null);
   const [assets, setAssets] = useState([]);
@@ -130,6 +155,17 @@ export function CustomJewellerySettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  async function uploadAsset(file) {
+    const response = await api.post('/assets/admin/upload', file, { headers: {
+      'Content-Type': 'application/octet-stream', 'X-Asset-Type': 'banner',
+      'X-Asset-Filename': encodeURIComponent(file.name),
+    } });
+    const asset = response.data?.data;
+    if (!asset?._id) throw new Error('The uploaded image could not be selected.');
+    setAssets((current) => [asset, ...current.filter((item) => item._id !== asset._id)]);
+    return asset;
+  }
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -201,7 +237,7 @@ export function CustomJewellerySettingsPage() {
       <div className="custom-settings-layout">
         <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
           <p className="custom-settings-help">Changes are saved to the shared settings service and take effect when saved.</p>
-          <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} />
+          <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={uploadAsset} />
           {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}
           <div className="custom-settings-actions"><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button><span>Version {settings.__v}</span></div>
         </FormCard>
