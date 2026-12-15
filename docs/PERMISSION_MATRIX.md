@@ -5,7 +5,7 @@
 ## Model
 
 - **Deny by default.** Every data-bearing admin route declares `requirePermission('<module>.<action>')`. The backend route coverage test checks every currently mounted category/product administration route.
-- The role form shows 8 **modules** (spec §28). Each module expands to a fixed set of fine-grained **permissions**. Ticking a module grants all of its permissions. Finer per-action editing is a proposed extension and is not shown in the reference form.
+- The role form shows the original 8 **modules** plus `custom_jewellery_management`. Each module expands to a fixed set of fine-grained **permissions**. Ticking a module grants all of its permissions. Finer per-action editing is a proposed extension and is not shown in the reference form.
 - `isSuperAdmin` bypasses checks, except where re-authentication is required. It can only be set by `Backend/scripts/create-super-admin.js` or by another super admin.
 - **No self-escalation:** a staff member cannot edit their own role, cannot assign a role holding permissions they lack, and cannot create or modify super admins.
 - For Phase 4.3, permissions are resolved from the active role on every protected request without a role cache. Permission changes apply on the next request without re-login. Staff status, role status, session revocation and token version are checked on each request.
@@ -70,6 +70,7 @@ Rate and media view/write permissions use the existing pricing and asset permiss
 | Reports & Analytics | *(no confirmed sidebar items)* | `reports.view` (reserved; dashboard export later) |
 | User Management | Customers › Customer List; Employees › Employee Role Setup, Employees | `customer.view/update_status/export`, `role.view/create/update/delete/export`, `employee.view/create/update/update_status` |
 | System Settings | Business Setup, 3rd party, Pages & Media (Pages, Social Media Links), System Setup | `settings.business`, `settings.maintenance`, `settings.integrations` (non-secret fields), `page.view/update/publish`, `social.manage`, `system.sitemap`, `system.analytics`, `system.currency`, `system.language`, `system.environment_view` |
+| Custom Jewellery Management | Settings and Orders pages (settings API implemented; UI/orders are later phases) | `custom_order_settings.view/update`, `custom_order.view/update/export` |
 
 ## Super-admin-only actions (even with System Settings)
 

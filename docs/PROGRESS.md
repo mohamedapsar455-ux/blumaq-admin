@@ -1366,3 +1366,25 @@ MONGODB_URI="mongodb+srv://..." node scripts/import-products.js
 #    - Admin login works
 #    - Gold rate ticker visible in navbar
 ```
+
+## 2026-12-15 — Custom Jewellery Phase 1 audit
+
+Completed the requested Phase 1 repository analysis and implementation plan in `docs/CUSTOM_JEWELLERY_PLAN.md`. No application source code was changed and no tests were run. The repo was clean at `f18423c` before documentation updates.
+
+Key findings and blockers: categories, Admin RBAC/CSRF/audit patterns, shared Admin components, homepage sections and GridFS are reusable. The supplied default diamond guide image is missing. Existing IntegrationConfig only lists Razorpay and Admin exposes read-only provider status; there is no payment SDK/adapter, order creation, signature verification or webhook. Existing public asset streaming does not enforce private visibility, so custom design assets require a protected stream route. No email/notification sender exists.
+
+**Next step:** owner reviews/approves `docs/CUSTOM_JEWELLERY_PLAN.md` before Phase 2 source changes. Confirm payment provider and supply/configure provider test credentials and webhook secret before payment implementation; supply the approved chart image before enabling its default Guide content. No push or deployment was performed.
+
+## 2026-12-15 — Custom Jewellery Phase 2 complete locally
+
+**Completed:** added `CustomOrderSettings`, `CustomOrder`, and `CustomOrderSequence` models; safe default settings and an idempotent seed command; public, date-filtered settings reads; staff-protected, permission/CSRF-guarded, versioned, audited section updates; active category/public image validation and transactional asset usage; new custom jewellery role permissions; race-safe yearly `BQ-CUST-YYYY-NNNN` reference allocation. Budget and advance defaults remain disabled pending business-approved amounts. Guide remains disabled because the required chart file is missing. The broad asset endpoint still streams private files without checking visibility, so custom design files must wait for the dedicated authenticated stream route in Phase 6.
+
+**Files created:** `Backend/src/models/CustomOrderSettings.js`, `Backend/src/models/CustomOrder.js`, `Backend/src/models/CustomOrderSequence.js`, `Backend/src/config/custom-order-defaults.js`, `Backend/src/services/custom-order.service.js`, `Backend/src/routes/custom-jewellery.js`, `Backend/scripts/seed-custom-order-settings.js`.
+
+**Files modified:** `Backend/src/models/Role.js`, `Backend/src/models/index.js`, `Backend/src/middleware/auth.js`, `Backend/src/routes/index.js`, `Backend/package.json`, `Backend/tests/api.test.js`, `Backend/tests/schemas.test.js`, `docs/CUSTOM_JEWELLERY_PLAN.md`, `docs/PROGRESS.md`, `docs/API_DOCUMENTATION.md`, `docs/DATABASE_SCHEMA.md`, `docs/PERMISSION_MATRIX.md`.
+
+**Verification:** `npm.cmd test -- tests/api.test.js tests/schemas.test.js` passed **121/121**. This includes active-date filtering, essential-field/budget validation, authenticated audited updates, stale-version rejection, and 20 concurrent reference allocations. `node --check` passed for the new backend JavaScript files; `git diff --check` passed. No lint script exists in Backend; Admin-panel and User-site were not changed or built. `npm ci` installed the locked backend dependencies; npm reported five existing dependency advisories (2 moderate, 3 critical), and no dependency versions were changed.
+
+**Remaining / blockers:** Admin settings UI, customer homepage promo, popup, upload and Guide, payment, Admin order management, and end-to-end review are pending their later phases. Confirm/configure a test payment gateway and webhook secret before Phase 7; supply the approved diamond chart before enabling Guide. Email/notification delivery is unavailable and remains a documented TODO. No production database, payment, or deployment was used for this phase.
+
+**Exact next step:** owner reviews the Phase 2 checkpoint and approves Phase 3. After approval, build the four-tab Admin Custom Order Settings interface against the implemented settings API and verify it locally, then stop for approval before Phase 4.

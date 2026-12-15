@@ -1,6 +1,6 @@
 # Database Schema (MongoDB + Mongoose) — DESIGN
 
-> Status: **designed in Phase 1, implemented in Phase 2B.** All 34 Mongoose models are in `Backend/src/models/`. Update this file whenever a schema changes.
+> Status: **designed in Phase 1, implemented in Phase 2B and extended for Custom Jewellery in Phase 2.** All 37 Mongoose models are in `Backend/src/models/`. Update this file whenever a schema changes.
 > Conventions: all collections use `timestamps: true` (`createdAt`, `updatedAt`); money is stored as **integer paise** (`Number`, safe-integer validated) or `Decimal128` for rates (see §Money); soft delete uses `archivedAt: Date|null` + `archivedBy`; every importable record has `legacyId` (MySQL) and/or `sourceRef` (static site) for idempotent migration.
 
 ## Serverless connection lifecycle
@@ -36,7 +36,7 @@
 | legacyId | String sparse | |
 
 ### roles
-`name` (unique, case-insensitive collation), `modules: [enum dashboard, order_management, product_management, promotion_management, help_support, reports_analytics, user_management, system_settings]`, `permissions: [String]` (fine-grained, e.g. `product.update`; see PERMISSION_MATRIX.md), `status`, `createdBy`, `isSystem` (cannot delete). Index `{name:1}` unique.
+`name` (unique, case-insensitive collation), `modules: [enum dashboard, order_management, product_management, promotion_management, help_support, reports_analytics, user_management, system_settings, custom_jewellery_management]`, `permissions: [String]` (fine-grained, e.g. `product.update`; see PERMISSION_MATRIX.md), `status`, `createdBy`, `isSystem` (cannot delete). Index `{name:1}` unique.
 
 ### users (customers)
 `name`, `email` (unique, sparse, lowercase), `phone` (unique sparse), `passwordHash` (select:false, optional when OTP-only), `emailVerifiedAt`, `phoneVerifiedAt`, `avatar`→assets(private), `status` active/blocked/deleted, `addresses: [{label, name, phone, line1, line2, city, state, pincode, country, isDefault}]` (embedded, max 10), `tokenVersion`, `marketingConsent {whatsapp, email, push, at}`, `legacyId`.
@@ -103,6 +103,12 @@ Indexes: `{orderNo:1}` unique, `{createdAt:-1}`, `{user:1, createdAt:-1}`, `{sta
 
 ### payments
 `order`, `provider` (razorpay/cod/…), `providerOrderId`, `providerPaymentId` (unique sparse), `amountPaise`, `status`, `signatureVerified`, `webhookEvents: [{id (unique), type, receivedAt}]`, `raw` (redacted). Index `{provider:1, providerPaymentId:1}` unique sparse.
+
+### custom_order_settings (singleton)
+Four versioned sections (`banner`, `form`, `options`, `guide`) hold scheduled homepage slides, editable popup text/field and step configuration, selectable product options, upload/budget/advance policy, and guide chart asset references. The public settings API filters disabled and out-of-window slides. First read seeds defaults with `$setOnInsert`, which does not overwrite administrator changes. Monetary limits use integer paise. Budget and advance are disabled until approved amounts are configured; guide is disabled until chart assets exist.
+
+### custom_orders / custom_order_sequences
+`custom_orders` stores a unique immutable `BQ-CUST-YYYY-NNNN` reference, settings version, customer details, selection and label snapshots, private design Asset IDs, integer-paise budget/advance snapshots, verified-only payment state, order status/history, admin notes, and draft expiry. Admin design-media streaming and order APIs are not mounted in Phase 2. `custom_order_sequences` atomically allocates a yearly reference counter; the custom order unique index remains the final duplicate guard.
 
 ### carts
 `user` (unique sparse) or `guestId` (unique sparse), `items: [{product, purity, colour, diamondQuality, size, qty, addedAt}]` (**no prices stored**), `coupon`, `giftMessage`, `expiresAt` (TTL for guest carts).

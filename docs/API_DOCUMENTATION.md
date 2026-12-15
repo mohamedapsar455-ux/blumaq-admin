@@ -86,6 +86,16 @@ Repeat `cat`, `price`, `metal`, or `tag` to select several values in a group. Pr
 | System | `GET /system/environment` (redacted, read-only) · `POST /system/sitemap` · `GET /system/sitemap` · `GET/PUT /system/analytics` · `GET/POST/PATCH /system/currencies` · `GET/POST/PATCH /system/languages` · `POST /system/cleanup?dryRun=true` · `POST /system/cleanup/execute` (super admin + re-auth + confirmation token) | `system.*` |
 | Audit | `GET /audit-logs?entity&actor&from&to` | super admin |
 
+### Custom jewellery (Phase 2 implemented)
+
+| Scope | Endpoint | Permission / behavior |
+|---|---|---|
+| Public settings | `GET /api/custom-jewellery/settings` | Returns only promo slides active in their date window, popup/form configuration, enabled options and guide configuration; safe defaults are initialized on first read. |
+| Admin settings | `GET /api/admin/custom-jewellery/settings` | `custom_order_settings.view`; staff/session authorization. |
+| Admin section save | `PUT /api/admin/custom-jewellery/settings/{banner\|form\|options\|guide}` | `custom_order_settings.update` + session CSRF; strict validation, optimistic version and audited transactional save. Image references must resolve to active public image assets; category rules must reference active category slugs. |
+
+The Phase 2 schemas and race-safe reference allocator are in place for custom orders, but order submission, payment, webhook, protected customer-design media, and Admin order APIs are intentionally deferred to their later approved phases.
+
 ## Upload limits (initial proposal)
 
 Images: jpeg/png/webp/gif, ≤ 5 MB, ≤ 6000 px, verified by magic bytes. Videos: mp4/webm, ≤ 100 MB. Favicon: png/ico ≤ 512 KB. Files are streamed into GridFS (`openUploadStream`), never written to disk, and given sanitized filenames. Responsive variants (s 560 / m 900 / l 1300 / original) are generated with `sharp`.
