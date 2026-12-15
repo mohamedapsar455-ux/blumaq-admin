@@ -627,6 +627,14 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .custom-media-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .custom-media-actions .button { position: relative; display: inline-flex; align-items: center; min-height: 34px; }
 .custom-upload-error { color: #b42318; }
+.custom-request-list { display: grid; gap: 12px; }
+.custom-request-card { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
+.custom-request-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.custom-request-card > header > div { display: grid; gap: 3px; }
+.custom-request-card > header small, .custom-request-card > p { color: #64748b; font-size: 12px; }
+.custom-request-card > header > span { padding: 4px 8px; border-radius: 999px; background: #edf4f8; color: #31506b; font-size: 11px; text-transform: capitalize; }
+.custom-request-card pre { overflow: auto; margin: 12px 0; padding: 12px; border-radius: 6px; background: #f7f9fb; color: #334257; font: 12px/1.6 var(--sans); white-space: pre-wrap; }
+.custom-settings-empty { padding: 28px; border: 1px dashed var(--border); border-radius: 8px; color: #64748b; text-align: center; }
 .custom-color-input { display: flex; gap: 8px; }
 .custom-color-input input[type=color] { width: 42px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 5px; }
 .custom-color-input input:not([type=color]) { width: 90px; min-height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: 5px; }

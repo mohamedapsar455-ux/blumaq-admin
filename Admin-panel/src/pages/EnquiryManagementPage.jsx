@@ -29,9 +29,9 @@ export function EnquiryManagementPage() {
         <div>
           {row.sampleFile && (
             <div>
-              <a href={api.getUri({ url: '/admin/enquiries/product/' + row._id + '/sample' })}
+              <a href={api.getUri({ url: `/admin/enquiries/${type}/${row._id}/sample` })}
                 target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>
-                View sample
+                View customer image
               </a>
             </div>
           )}

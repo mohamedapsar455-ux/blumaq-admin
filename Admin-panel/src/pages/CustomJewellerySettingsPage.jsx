@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Save, Settings2, Trash2 } from 'lucide-react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
-import { ErrorState, FormCard, LoadingState, PageHeader } from '../components/AdminComponents.jsx';
+import { ErrorState, FormCard, LoadingState, PageHeader, Pagination } from '../components/AdminComponents.jsx';
 
 const tabs = [
   ['banner', 'Banner & Promo'], ['form', 'Form'], ['options', 'Options & Pricing'], ['guide', 'Guide'],
@@ -11,8 +11,10 @@ const assetBase = `${api.defaults.baseURL.replace(/\/+$/, '')}/assets/`;
 const assetId = (value) => typeof value === 'string' ? value : value?._id || value?.id || '';
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const title = (value) => String(value).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
+const apiBase = api.defaults.baseURL.replace(/\/+$/, '');
 
 function normalize(value, key = '') {
+  if (key === 'purities' && Array.isArray(value)) return value.filter((item) => String(item.key).trim() !== '14' && !/\b14\s*kt\b/i.test(item.label)).map((item) => normalize(item));
   if (Array.isArray(value)) return value.map((item) => normalize(item));
   if (!value || typeof value !== 'object') return value;
   if (/(?:image|Image)$/.test(key)) return assetId(value) || null;
@@ -37,6 +39,7 @@ const blankRow = (section, path) => {
 function MediaSelect({ value, assets, onChange, label, unavailable, canUpload, onUpload }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const uploadLabel = /desktopImage|tabletImage|mobileImage|popupImage/i.test(label) ? 'Upload banner image' : /image/i.test(label) ? 'Upload guide image' : 'Upload image';
   async function upload(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -59,7 +62,7 @@ function MediaSelect({ value, assets, onChange, label, unavailable, canUpload, o
       {value && !assets.some((item) => item._id === assetId(value)) && <option value={assetId(value)}>Current image</option>}
     </select>
     <div className="custom-media-actions">
-      {canUpload && <label className="button secondary">{uploading ? 'Uploading…' : 'Upload image'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploading} onChange={upload} /></label>}
+      {canUpload && <label className="button secondary">{uploading ? 'Uploading…' : uploadLabel}<input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={uploading} onChange={upload} /></label>}
       {value && <img className="custom-asset-preview" src={`${assetBase}${assetId(value)}/s`} alt="Selected media preview" />}
     </div>
     {unavailable && <small>To select an existing image, your role needs Asset View access.</small>}
@@ -142,6 +145,35 @@ function Preview({ section, value }) {
   return <div className="custom-settings-summary"><strong>Guide preview</strong><p>{value.enabled ? value.buttonText : 'Guide is disabled'}</p><small>{value.images?.length || 0} chart image(s) configured</small></div>;
 }
 
+function CustomerRequestsPanel() {
+  const [rows, setRows] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(0);
+  const [state, setState] = useState('loading');
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    setState('loading'); setError('');
+    try {
+      const response = await api.get('/admin/enquiries/general', { params: { q: 'Custom jewellery request', page, limit: 25 } });
+      setRows(response.data?.data || []); setPages(response.data?.pagination?.pages || 0); setState('ready');
+    } catch (requestError) { setError(requestError.message || 'Customer requests could not be loaded.'); setState('error'); }
+  }, [page]);
+  useEffect(() => { const timer = window.setTimeout(load, 0); return () => window.clearTimeout(timer); }, [load]);
+
+  return <FormCard title="Customer customization requests" className="custom-settings-card">
+    <p className="custom-settings-help">Review each customer’s design choices, contact details, and uploaded reference image.</p>
+    {state === 'loading' && <LoadingState message="Loading customer requests..." />}
+    {state === 'error' && <ErrorState message={error} onRetry={load} />}
+    {state === 'ready' && !rows.length && <p className="custom-settings-empty">No custom jewellery requests yet.</p>}
+    {state === 'ready' && !!rows.length && <><div className="custom-request-list">{rows.map((row) => <article className="custom-request-card" key={row._id}>
+      <header><div><strong>{row.name}</strong><small>{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</small></div><span>{row.status?.replace('_', ' ') || 'new'}</span></header>
+      <p>{[row.phone, row.email, row.location].filter(Boolean).join(' · ')}</p>
+      <pre>{row.message}</pre>
+      {row.sampleFile && <a className="button secondary" href={`${apiBase}/admin/enquiries/general/${row._id}/sample`} target="_blank" rel="noopener noreferrer">View uploaded design</a>}
+    </article>)}</div><Pagination page={page} pages={pages} onPage={setPage} /></>}
+  </FormCard>;
+}
+
 export function CustomJewellerySettingsPage() {
   const { hasPermission } = useAuth();
   const canEdit = hasPermission('custom_order_settings.update');
@@ -155,6 +187,7 @@ export function CustomJewellerySettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [showRequests, setShowRequests] = useState(false);
 
   async function uploadAsset(file) {
     const response = await api.post('/assets/admin/upload', file, { headers: {
@@ -226,17 +259,21 @@ export function CustomJewellerySettingsPage() {
 
   return <main className="custom-settings-page">
     <PageHeader title="Custom Order Settings" subtitle="Manage customer-facing bespoke jewellery settings. Each section saves independently." icon={Settings2} />
-    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => <button type="button" key={key} aria-current={section === key ? 'page' : undefined} className={section === key ? 'active' : ''} onClick={() => {
+    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => <button type="button" key={key} aria-current={!showRequests && section === key ? 'page' : undefined} className={!showRequests && section === key ? 'active' : ''} onClick={() => {
       if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
-      setSection(key);
-    }}>{label}</button>)}</nav>
+      setSection(key); setShowRequests(false);
+    }}>{label}</button>)}{hasPermission('enquiry.view') && <button type="button" aria-current={showRequests ? 'page' : undefined} className={showRequests ? 'active' : ''} onClick={() => {
+      if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
+      setShowRequests(true);
+    }}>Customer Requests</button>}</nav>
     {error && <ErrorState message={error} onRetry={load} />}
     {notice && <p className="custom-settings-notice" role="status">{notice}</p>}
-    {loading && <LoadingState message="Loading custom jewellery settings…" />}
-    {!loading && settings && <>
+    {showRequests && <CustomerRequestsPanel />}
+    {!showRequests && loading && <LoadingState message="Loading custom jewellery settings…" />}
+    {!showRequests && !loading && settings && <>
       <div className="custom-settings-layout">
         <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
-          <p className="custom-settings-help">Changes are saved to the shared settings service and take effect when saved.</p>
+          <p className="custom-settings-help">{section === 'banner' ? 'Upload the desktop banner image in a slide, then save Banner & Promo to update the customer site.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
           <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={uploadAsset} />
           {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}
           <div className="custom-settings-actions"><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button><span>Version {settings.__v}</span></div>
