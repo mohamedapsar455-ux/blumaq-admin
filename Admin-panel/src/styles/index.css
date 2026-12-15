@@ -489,10 +489,20 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .rate-delete-button { color: #b42318; border-color: #f0b9b5; }
 .rate-delete-button:hover:not(:disabled) { background: #fff1f0; }
 .rate-feedback { padding: 10px 14px; border-radius: 8px; background: #f2f7fb; color: #24364b; }
+.role-form { align-items: start; }
+.role-form > .role-name-field { flex: 1 1 100%; max-width: 420px; }
+.role-permissions { flex: 1 1 100%; min-width: 0; margin: 4px 0; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: #fbfcfe; }
+.role-permissions > legend { padding: 0 7px; color: #24364b; font-size: 14px; font-weight: 700; }
+.role-module-grid, .role-permission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.role-permissions .check-row { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 42px; margin: 0; padding: 8px 10px; border: 1px solid #e3e9f1; border-radius: 7px; background: #fff; color: #34445a; font-size: 13px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
+.role-permissions .check-row input[type="checkbox"] { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: #087bb8; }
+.role-permissions .check-row:has(input:checked) { border-color: #6bb3d4; background: #f0f8fc; }
 @media (max-width: 620px) {
   .banner-editor-card .content-form > label,
   .banner-editor-card .content-form > .slot-upload { flex-basis: 100%; }
   .banner-advanced-settings > label { width: 100%; margin-inline: 0; }
+  .role-permissions { padding: 12px; }
+  .role-module-grid, .role-permission-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .content-form label { display: grid; gap: 4px; min-width: 160px; font-size: 12px; font-weight: 600; }
 .content-form input, .content-form select, .content-form textarea {
