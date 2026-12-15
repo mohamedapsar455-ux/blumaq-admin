@@ -5,13 +5,12 @@ import { useAuth } from '../auth/auth-context.js';
 import { ErrorState, FormCard, LoadingState, PageHeader, Pagination } from '../components/AdminComponents.jsx';
 
 const tabs = [
-  ['banner', 'Banner & Promo'], ['form', 'Form'], ['options', 'Options & Pricing'], ['guide', 'Guide'],
+  ['banner', 'Banner & Promo'], ['guide', 'Guide'],
 ];
 const assetBase = `${api.defaults.baseURL.replace(/\/+$/, '')}/assets/`;
 const assetId = (value) => typeof value === 'string' ? value : value?._id || value?.id || '';
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const title = (value) => String(value).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
-const apiBase = api.defaults.baseURL.replace(/\/+$/, '');
 
 function normalize(value, key = '') {
   if (key === 'purities' && Array.isArray(value)) return value.filter((item) => String(item.key).trim() !== '14' && !/\b14\s*kt\b/i.test(item.label)).map((item) => normalize(item));
@@ -133,16 +132,32 @@ function SettingNode({ value, name, path, section, onChange, onRemove, onMove, a
 function Preview({ section, value }) {
   if (!value) return null;
   if (section === 'banner') {
-    const image = value.slides?.find((slide) => slide.enabled)?.desktopImage;
-    const id = assetId(image);
     return <aside className="custom-settings-preview" style={{ '--custom-start': value.backgroundStart, '--custom-end': value.backgroundEnd, '--custom-text': value.textColor, '--custom-cta': value.ctaColor }}>
-      {id && <img className="custom-settings-preview-image" src={`${assetBase}${id}/m`} alt="" />}
       <div><small>{value.eyebrow}</small><h2>{value.heading}</h2><p>{value.tagline}</p><p>{value.description}</p><button type="button">{value.ctaText}</button><ul>{(value.trustPoints || []).map((point, index) => <li key={`${point.text}-${index}`}>{point.text}</li>)}</ul></div>
     </aside>;
   }
   if (section === 'form') return <div className="custom-settings-summary"><strong>{value.popupHeading}</strong><p>{value.subtitle}</p><ol>{(value.steps || []).map((step) => <li key={step.key}>{step.label}</li>)}</ol><small>{(value.fields || []).filter((field) => field.enabled).length} active fields configured</small></div>;
   if (section === 'options') return <div className="custom-settings-summary"><strong>Options preview</strong><p>{(value.purities || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No purity options enabled'}</p><p>{(value.goldColours || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No gold colours enabled'}</p><small>{value.budget?.enabled ? `Budget range: ₹${(value.budget.minPaise / 100).toLocaleString('en-IN')} – ₹${(value.budget.maxPaise / 100).toLocaleString('en-IN')}` : 'Budget selection disabled'}</small></div>;
   return <div className="custom-settings-summary"><strong>Guide preview</strong><p>{value.enabled ? value.buttonText : 'Guide is disabled'}</p><small>{value.images?.length || 0} chart image(s) configured</small></div>;
+}
+
+function CustomerRequestCard({ row }) {
+  const [imageUrl, setImageUrl] = useState('');
+  useEffect(() => {
+    if (!row.sampleFile) return undefined;
+    let current = true;
+    let objectUrl = '';
+    api.get(`/admin/enquiries/general/${row._id}/sample`, { responseType: 'blob' })
+      .then((response) => { const nextUrl = URL.createObjectURL(response.data); if (current) { objectUrl = nextUrl; setImageUrl(nextUrl); } else URL.revokeObjectURL(nextUrl); })
+      .catch(() => {});
+    return () => { current = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [row._id, row.sampleFile]);
+
+  return <article className="custom-request-card">
+    <header><div><strong>{row.name}</strong><small>{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</small></div><span>{row.status?.replace('_', ' ') || 'new'}</span></header>
+    <p>{[row.phone, row.email, row.location].filter(Boolean).join(' · ')}</p>
+    <div className="custom-request-card-details"><pre>{row.message}</pre>{imageUrl && <a href={imageUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${row.name}'s uploaded design`}><img src={imageUrl} alt={`${row.name}'s uploaded design reference`} /></a>}</div>
+  </article>;
 }
 
 function CustomerRequestsPanel() {
@@ -165,12 +180,7 @@ function CustomerRequestsPanel() {
     {state === 'loading' && <LoadingState message="Loading customer requests..." />}
     {state === 'error' && <ErrorState message={error} onRetry={load} />}
     {state === 'ready' && !rows.length && <p className="custom-settings-empty">No custom jewellery requests yet.</p>}
-    {state === 'ready' && !!rows.length && <><div className="custom-request-list">{rows.map((row) => <article className="custom-request-card" key={row._id}>
-      <header><div><strong>{row.name}</strong><small>{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</small></div><span>{row.status?.replace('_', ' ') || 'new'}</span></header>
-      <p>{[row.phone, row.email, row.location].filter(Boolean).join(' · ')}</p>
-      <pre>{row.message}</pre>
-      {row.sampleFile && <a className="button secondary" href={`${apiBase}/admin/enquiries/general/${row._id}/sample`} target="_blank" rel="noopener noreferrer">View uploaded design</a>}
-    </article>)}</div><Pagination page={page} pages={pages} onPage={setPage} /></>}
+    {state === 'ready' && !!rows.length && <><div className="custom-request-list">{rows.map((row) => <CustomerRequestCard row={row} key={row._id} />)}</div><Pagination page={page} pages={pages} onPage={setPage} /></>}
   </FormCard>;
 }
 
