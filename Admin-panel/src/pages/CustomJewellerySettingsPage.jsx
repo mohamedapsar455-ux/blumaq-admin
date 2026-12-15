@@ -1,0 +1,212 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, Plus, Save, Settings2, Trash2 } from 'lucide-react';
+import api from '../api/client.js';
+import { useAuth } from '../auth/auth-context.js';
+import { ErrorState, FormCard, LoadingState, PageHeader } from '../components/AdminComponents.jsx';
+
+const tabs = [
+  ['banner', 'Banner & Promo'], ['form', 'Form'], ['options', 'Options & Pricing'], ['guide', 'Guide'],
+];
+const assetBase = `${api.defaults.baseURL.replace(/\/+$/, '')}/assets/`;
+const assetId = (value) => typeof value === 'string' ? value : value?._id || value?.id || '';
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const title = (value) => String(value).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
+
+function normalize(value, key = '') {
+  if (Array.isArray(value)) return value.map((item) => normalize(item));
+  if (!value || typeof value !== 'object') return value;
+  if (/(?:image|Image)$/.test(key)) return assetId(value) || null;
+  return Object.fromEntries(Object.entries(value).filter(([name]) => name !== '_id' && name !== 'id')
+    .map(([name, item]) => [name, normalize(item, name)]));
+}
+
+const blankChoice = () => ({ key: `option-${Date.now()}`, label: 'New option', enabled: true, displayOrder: 0 });
+const blankRow = (section, path) => {
+  if (path.endsWith('trustPoints')) return { text: 'New trust point', icon: 'sparkles', displayOrder: 0 };
+  if (path.endsWith('slides')) return { enabled: true, displayOrder: 0, startsAt: null, endsAt: null, focalPosition: 'center', desktopImage: null, tabletImage: null, mobileImage: null, popupImage: null };
+  if (path.endsWith('steps')) return { key: `step-${Date.now()}`, label: 'New step', displayOrder: 0 };
+  if (path.endsWith('fields')) return { key: 'requirements', enabled: true, label: 'New field', placeholder: '', helperText: '', required: false, displayOrder: 0, step: 1, applicableCategorySlugs: [] };
+  if (path.endsWith('sizeRules')) return { categorySlug: '', field: 'ringSize', label: 'Size', options: [] };
+  if (path.endsWith('solitaireSizes')) return { key: `size-${Date.now()}`, label: 'New size', carat: 0.5, approximateMm: 5.2, enabled: true, displayOrder: 0 };
+  if (path.endsWith('images')) return { image: null, caption: '', displayOrder: 0 };
+  if (path.endsWith('.options')) return blankChoice();
+  if (path.endsWith('purities') || path.endsWith('goldColours') || path.endsWith('typeGauge') || path.endsWith('diamondTypes')) return blankChoice();
+  return section === 'options' ? blankChoice() : {};
+};
+
+function MediaSelect({ value, assets, onChange, label, unavailable }) {
+  return <label className="custom-editor-field"><span>{title(label)}</span>
+    <select value={assetId(value)} onChange={(event) => onChange(event.target.value || null)}>
+      <option value="">No image selected</option>
+      {assets.map((item) => <option key={item._id} value={item._id}>{item.originalFilename || item.filename || item._id}</option>)}
+    </select>
+    {value && <img className="custom-asset-preview" src={`${assetBase}${assetId(value)}/s`} alt="Selected media" />}
+    {unavailable && <small>Media list unavailable. Grant Asset View access to choose images.</small>}
+  </label>;
+}
+
+function SettingNode({ value, name, path, section, onChange, onRemove, onMove, assets, noAssets }) {
+  const label = title(name || section);
+  if (Array.isArray(value) && (value.length === 0 && (path.endsWith('applicableCategorySlugs') || path.endsWith('.values')) || typeof value[0] === 'string')) return <fieldset className="custom-editor-array">
+    <legend>{label}</legend>
+    {value.map((item, itemIndex) => <div className="custom-editor-list-row" key={`${path}-${itemIndex}`}>
+      <input aria-label={`${label} ${itemIndex + 1}`} value={item} onChange={(event) => onChange(`${path}.${itemIndex}`, event.target.value)} />
+      <button className="button danger" type="button" aria-label={`Remove ${label} ${itemIndex + 1}`} onClick={() => onRemove(path, itemIndex)}><Trash2 size={15} /></button>
+    </div>)}
+    <button className="button secondary" type="button" onClick={() => onChange(path, [...value, ''])}><Plus size={15} /> Add {title(name).replace(/s$/, '')}</button>
+  </fieldset>;
+  if (Array.isArray(value)) return <fieldset className="custom-editor-array">
+    <legend>{label}</legend>
+    {value.map((item, itemIndex) => <article className="custom-editor-item" key={`${path}-${itemIndex}`}>
+      <div className="custom-editor-item-head"><strong>{title(name)} {itemIndex + 1}</strong>
+        <div className="custom-editor-row-actions">
+          <button className="button secondary" type="button" aria-label={`Move ${label} up`} disabled={itemIndex === 0} onClick={() => onMove(path, itemIndex, -1)}><ArrowUp size={15} /></button>
+          <button className="button secondary" type="button" aria-label={`Move ${label} down`} disabled={itemIndex === value.length - 1} onClick={() => onMove(path, itemIndex, 1)}><ArrowDown size={15} /></button>
+          <button className="button danger" type="button" aria-label={`Remove ${label}`} onClick={() => onRemove(path, itemIndex)}><Trash2 size={15} /></button>
+        </div>
+      </div>
+      <SettingNode value={item} name={`${name} item`} path={`${path}.${itemIndex}`} section={section} onChange={onChange} onRemove={onRemove} onMove={onMove} assets={assets} noAssets={noAssets} />
+    </article>)}
+    <button className="button secondary" type="button" onClick={() => {
+      if (path.endsWith('fields')) {
+        const keys = ['goldPurity', 'goldColour', 'productSize', 'typeGauge', 'diamondSize', 'sampleDesign', 'budget', 'requirements'];
+        const nextKey = keys.find((key) => !value.some((field) => field.key === key));
+        if (!nextKey) return;
+        onChange(path, [...value, { key: nextKey, enabled: true, label: title(nextKey), placeholder: '', helperText: '', required: false, displayOrder: value.length, step: 1, applicableCategorySlugs: [] }]);
+        return;
+      }
+      onChange(path, [...value, blankRow(section, path)]);
+    }} disabled={path.endsWith('fields') && !['goldPurity', 'goldColour', 'productSize', 'typeGauge', 'diamondSize', 'sampleDesign', 'budget', 'requirements'].some((key) => !value.some((field) => field.key === key))}><Plus size={15} /> Add {title(name).replace(/s$/, '')}</button>
+  </fieldset>;
+
+  if (value && typeof value === 'object') return <fieldset className="custom-editor-object">
+    {path !== section && <legend>{label}</legend>}
+    <div className="custom-editor-grid">{Object.entries(value).map(([childName, child]) => <SettingNode key={`${path}.${childName}`} value={child} name={childName} path={`${path}.${childName}`} section={section} onChange={onChange} onRemove={onRemove} onMove={onMove} assets={assets} noAssets={noAssets} />)}</div>
+  </fieldset>;
+
+  const change = (next) => onChange(path, next);
+  if (typeof value === 'boolean') return <label className="custom-editor-check"><input type="checkbox" checked={value} onChange={(event) => change(event.target.checked)} /><span>{label}</span></label>;
+  if (/(?:image|Image)$/.test(name)) return <MediaSelect value={value} assets={assets} onChange={change} label={name} unavailable={noAssets} />;
+  if (/(?:startsAt|endsAt)$/.test(name)) {
+    const dateValue = value ? new Date(value).toISOString().slice(0, 16) : '';
+    return <label className="custom-editor-field"><span>{label}</span><input type="datetime-local" value={dateValue} onChange={(event) => change(event.target.value ? new Date(event.target.value).toISOString() : null)} /></label>;
+  }
+  if (typeof value === 'number') {
+    const money = /(?:Paise)$/.test(name);
+    return <label className="custom-editor-field"><span>{label}{money ? ' (₹)' : ''}</span><input type="number" min={money ? 0 : undefined} step={money ? '0.01' : 'any'} value={money ? value / 100 : value} onChange={(event) => change(event.target.value === '' ? 0 : money ? Math.round(Number(event.target.value) * 100) : Number(event.target.value))} /></label>;
+  }
+  if (/(?:Color|Colour)$/.test(name) && /^#[\da-f]{6}$/i.test(value)) return <label className="custom-editor-field"><span>{label}</span><span className="custom-color-input"><input type="color" value={value} onChange={(event) => change(event.target.value)} /><input value={value} maxLength={7} onChange={(event) => change(event.target.value)} /></span></label>;
+  if (value === null) return <label className="custom-editor-field"><span>{label}</span><input value="" onChange={(event) => change(event.target.value || null)} /></label>;
+  const longText = /description|subtitle|consentText|successMessage|helperText|placeholder/i.test(name);
+  return <label className="custom-editor-field"><span>{label}</span>{longText
+    ? <textarea rows={3} value={value ?? ''} onChange={(event) => change(event.target.value)} />
+    : <input value={value ?? ''} onChange={(event) => change(event.target.value)} />}</label>;
+}
+
+function Preview({ section, value }) {
+  if (!value) return null;
+  if (section === 'banner') {
+    const image = value.slides?.find((slide) => slide.enabled)?.desktopImage;
+    const id = assetId(image);
+    return <aside className="custom-settings-preview" style={{ '--custom-start': value.backgroundStart, '--custom-end': value.backgroundEnd, '--custom-text': value.textColor, '--custom-cta': value.ctaColor }}>
+      {id && <img className="custom-settings-preview-image" src={`${assetBase}${id}/m`} alt="" />}
+      <div><small>{value.eyebrow}</small><h2>{value.heading}</h2><p>{value.tagline}</p><p>{value.description}</p><button type="button">{value.ctaText}</button><ul>{(value.trustPoints || []).map((point, index) => <li key={`${point.text}-${index}`}>{point.text}</li>)}</ul></div>
+    </aside>;
+  }
+  if (section === 'form') return <div className="custom-settings-summary"><strong>{value.popupHeading}</strong><p>{value.subtitle}</p><ol>{(value.steps || []).map((step) => <li key={step.key}>{step.label}</li>)}</ol><small>{(value.fields || []).filter((field) => field.enabled).length} active fields configured</small></div>;
+  if (section === 'options') return <div className="custom-settings-summary"><strong>Options preview</strong><p>{(value.purities || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No purity options enabled'}</p><p>{(value.goldColours || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No gold colours enabled'}</p><small>{value.budget?.enabled ? `Budget range: ₹${(value.budget.minPaise / 100).toLocaleString('en-IN')} – ₹${(value.budget.maxPaise / 100).toLocaleString('en-IN')}` : 'Budget selection disabled'}</small></div>;
+  return <div className="custom-settings-summary"><strong>Guide preview</strong><p>{value.enabled ? value.buttonText : 'Guide is disabled'}</p><small>{value.images?.length || 0} chart image(s) configured</small></div>;
+}
+
+export function CustomJewellerySettingsPage() {
+  const { hasPermission } = useAuth();
+  const canEdit = hasPermission('custom_order_settings.update');
+  const [settings, setSettings] = useState(null);
+  const [savedSections, setSavedSections] = useState(null);
+  const [assets, setAssets] = useState([]);
+  const [noAssets, setNoAssets] = useState(false);
+  const [section, setSection] = useState('banner');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const response = await api.get('/admin/custom-jewellery/settings');
+      const normalized = normalize(response.data?.data);
+      setSettings(normalized);
+      setSavedSections(Object.fromEntries(tabs.map(([key]) => [key, JSON.stringify(normalized[key])])));
+      setLoading(false);
+    } catch (err) { setError(err.message || 'Custom jewellery settings could not be loaded.'); setLoading(false); }
+  }, []);
+  useEffect(() => { const timer = window.setTimeout(load, 0); return () => window.clearTimeout(timer); }, [load]);
+  useEffect(() => {
+    api.get('/assets/admin/list', { params: { page: 1, limit: 100 } })
+      .then((response) => setAssets((response.data?.data || []).filter((item) => (item.mimeType || '').startsWith('image/'))))
+      .catch(() => setNoAssets(true));
+  }, []);
+  const dirty = useMemo(() => Boolean(settings && savedSections && tabs.some(([key]) => savedSections[key] !== JSON.stringify(settings[key]))), [settings, savedSections]);
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (event) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  function update(path, next) {
+    const parts = path.split('.');
+    setSettings((current) => {
+      const updated = clone(current);
+      let cursor = updated;
+      for (let index = 0; index < parts.length - 1; index += 1) cursor = cursor[parts[index]];
+      cursor[parts.at(-1)] = next;
+      return updated;
+    });
+    setNotice('');
+  }
+  function remove(path, index) { const list = path.split('.').reduce((at, key) => at[key], settings); update(path, list.filter((_, i) => i !== index)); }
+  function move(path, index, direction) {
+    const list = path.split('.').reduce((at, key) => at[key], settings).slice();
+    const target = index + direction;
+    if (target < 0 || target >= list.length) return;
+    [list[index], list[target]] = [list[target], list[index]];
+    list.forEach((item, order) => { if (item && typeof item === 'object' && 'displayOrder' in item) item.displayOrder = order; });
+    update(path, list);
+  }
+  async function save() {
+    if (!canEdit || !settings) return;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const response = await api.put(`/admin/custom-jewellery/settings/${section}`, { version: settings.__v, data: settings[section] });
+      const fresh = normalize(response.data?.data);
+      setSettings(fresh);
+      setSavedSections(Object.fromEntries(tabs.map(([key]) => [key, JSON.stringify(fresh[key])])));
+      setNotice(`${tabs.find(([key]) => key === section)?.[1]} saved.`);
+    } catch (err) { setError(err.message || 'Settings could not be saved. Review the values and try again.'); }
+    finally { setSaving(false); }
+  }
+
+  return <main className="custom-settings-page">
+    <PageHeader title="Custom Order Settings" subtitle="Manage customer-facing bespoke jewellery settings. Each section saves independently." icon={Settings2} />
+    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => <button type="button" key={key} aria-current={section === key ? 'page' : undefined} className={section === key ? 'active' : ''} onClick={() => {
+      if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
+      setSection(key);
+    }}>{label}</button>)}</nav>
+    {error && <ErrorState message={error} onRetry={load} />}
+    {notice && <p className="custom-settings-notice" role="status">{notice}</p>}
+    {loading && <LoadingState message="Loading custom jewellery settings…" />}
+    {!loading && settings && <>
+      <div className="custom-settings-layout">
+        <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
+          <p className="custom-settings-help">Changes are saved to the shared settings service and take effect when saved.</p>
+          <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} />
+          {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}
+          <div className="custom-settings-actions"><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button><span>Version {settings.__v}</span></div>
+        </FormCard>
+        <FormCard title="Live preview" className="custom-settings-preview-card"><Preview section={section} value={settings[section]} /></FormCard>
+      </div>
+    </>}
+  </main>;
+}

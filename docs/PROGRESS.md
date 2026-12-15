@@ -1388,3 +1388,23 @@ Key findings and blockers: categories, Admin RBAC/CSRF/audit patterns, shared Ad
 **Remaining / blockers:** Admin settings UI, customer homepage promo, popup, upload and Guide, payment, Admin order management, and end-to-end review are pending their later phases. Confirm/configure a test payment gateway and webhook secret before Phase 7; supply the approved diamond chart before enabling Guide. Email/notification delivery is unavailable and remains a documented TODO. No production database, payment, or deployment was used for this phase.
 
 **Exact next step:** owner reviews the Phase 2 checkpoint and approves Phase 3. After approval, build the four-tab Admin Custom Order Settings interface against the implemented settings API and verify it locally, then stop for approval before Phase 4.
+
+## 2026-12-15 — Custom Jewellery Phase 3 Admin settings
+
+Added the Custom Order Settings Admin page at `/admin/custom-jewellery/settings`, linked under Custom Jewellery Management and protected with the existing `custom_order_settings.view` / `custom_order_settings.update` permissions. It exposes four independently saved configuration sections: Banner & Promo, Form, Options & Pricing, and Guide. Editors cover nested settings, ordered arrays, date windows, color values, asset references from the shared GridFS Media Library, and money inputs displayed in rupees while retaining integer paise in the API. A local preview reflects unsaved settings. Writes continue through the existing CSRF-protected, versioned, audited endpoint.
+
+**Files changed:** `Admin-panel/src/App.jsx`, `Admin-panel/src/routes/catalog.js`, `Admin-panel/src/pages/CustomJewellerySettingsPage.jsx`, `Admin-panel/src/styles/index.css`, `docs/CUSTOM_JEWELLERY_PLAN.md`, and `docs/PROGRESS.md`.
+
+**Verification:** targeted ESLint for the changed Admin JS files passed; `npm.cmd run build` passed. Full Admin lint was also run and still fails on the pre-existing unused `mkdir` import in `Admin-panel/tests/foundation.spec.mjs`; the new page produced no lint errors. Phase 2 API tests previously passed 121/121. `git diff --check` passed. No browser database-save test was run, and no production database was used.
+
+**Remaining:** no changes were made to the customer homepage or popup. The Guide remains disabled until the approved chart image is supplied. Phase 4 requires owner approval. No deployment was performed.
+
+## 2026-12-15 — Custom Jewellery Phase 4 homepage promo
+
+Added `CustomJewelleryPromo` below the homepage’s existing collection poster strip in both customer-site source trees. It fetches banner settings from the public custom-jewellery API, renders only the enabled banner and date-active slides, supports the three responsive image slots and focal positioning, and applies Admin-managed copy, colors, gradient, overlay, and trust points. Multiple slides rotate every 6.5 seconds with manual dots; rotation pauses for hover, focus, and touch and is disabled for reduced-motion users. The heading and CTA open the existing customization panel. Phase 5 will replace that legacy panel with the settings-driven accessible multi-step form.
+
+**Files changed in this phase:** `User-site/src/pages/HomePage.jsx`, `User-site/src/components/home/CustomJewelleryPromo.jsx`, `User-site/src/components/home/CustomJewelleryPromo.css`, `User-site/src/components/home/CustomJewelleryPromo.test.jsx`, plus identical additions in `blumaq-usersite/src/` (`src/pages/HomePage.jsx` and the component, CSS, and test files).
+
+**Verification:** monorepo User-site lint passed, production build passed, and full Vitest suite passed **123/123**. Both repos’ targeted lint and focused promo tests passed **2/2**; standalone User-site production build passed. Standalone full lint reports pre-existing unused `settings` and synchronous effect state updates in `src/pages/ProductPage.jsx`; standalone full tests report two existing rolling-rate test failures in `tests/components.test.jsx` (the rendered rolling digits split the `Gold 22K` text and the overflow assertion does not pass). Admin changed-file lint and build passed; full Admin lint has the pre-existing unused `mkdir` in `tests/foundation.spec.mjs`. No production backend or website was used.
+
+**Remaining:** Phase 5 popup, Phase 6 uploads/Guide, Phase 7 verified payment, Phase 8 Admin order queue, and Phase 9 integration remain. The chart image and provider setup blockers are unchanged. No deployment was performed.

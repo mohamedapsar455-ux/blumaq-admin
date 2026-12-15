@@ -11,7 +11,8 @@ import {
   Globe,
   KeyRound,
   PanelsTopLeft,
-  Tags
+  Tags,
+  Settings2
 } from 'lucide-react';
 import {
   BarChartIcon,
@@ -53,6 +54,13 @@ export const menu = [
         page('All', '/orders/list/all', 'All Orders')
       ])
     ]
+  ],
+
+  [
+    'Custom Jewellery Management',
+    [group('Custom Jewellery', Settings2, [
+      page('Custom Order Settings', '/custom-jewellery/settings')
+    ])]
   ],
 
   [
@@ -333,6 +341,7 @@ export function pageTabs(path) {
 }
 
 export function requiredPermission(path) {
+  if (path.startsWith('/admin/custom-jewellery/settings')) return 'custom_order_settings.view';
   if (path === '/admin') return 'dashboard.view';
   if (path.startsWith('/admin/category/')) return 'category.view';
   if (path.startsWith('/admin/media')) return 'asset.view';

@@ -1,6 +1,6 @@
 ﻿# Customize Your Diamond Jewellery — Implementation Plan
 
-**Status:** Phase 2 implementation and focused verification complete locally. Awaiting owner approval before Phase 3. No deployment has occurred.
+**Status:** Phases 2–4 implementation and local verification complete. Popup, upload, payment, order management, and final integration phases remain. No deployment has occurred.
 
 ## Scope and phase gates
 
@@ -45,6 +45,21 @@ Each phase should update `docs/PROGRESS.md` with changed files, actual verificat
 - Added a race-safe reference allocator and backend role permission group. The Admin UI and order submission/payment routes remain later phases.
 - Verification: `npm.cmd test -- tests/api.test.js tests/schemas.test.js` passed 121/121. Backend source `node --check` and `git diff --check` passed. No production database was used.
 - **Next step:** owner reviews Phase 2 and approves Phase 3 (Admin Custom Order Settings). Then add its four tabbed UI and test settings saves through the APIs.
+
+## Phase 3 Admin settings checkpoint
+
+- Added the `Custom Order Settings` Admin route under Custom Jewellery Management, protected by `custom_order_settings.view`; save actions also require `custom_order_settings.update` and use the existing session CSRF/versioned/audited API.
+- Added four independently saved sections: Banner & Promo, Form, Options & Pricing, and Guide. Nested values, ordered lists, image references, colors, schedule dates and rupee-denominated paise settings can be edited. Image selection uses the existing shared GridFS Media Library. The right-hand preview updates as values change. Guide remains disabled until the approved chart is available.
+- Verification: targeted ESLint for the route, app, and settings page passed; Admin production build passed; `git diff --check` passed. Full Admin lint reports one existing unrelated error in `tests/foundation.spec.mjs` (`mkdir` unused); no new settings-page lint errors remain. API behavior was covered by the Phase 2 focused backend suite (121/121); no browser save against a database was run in this phase.
+- No customer homepage or popup changes were made. Stop here for approval before Phase 4.
+
+## Phase 4 customer homepage promo checkpoint
+
+- Added an API-driven promo section immediately after the existing collection poster strip. It uses only banner settings and active, date-filtered slides from `GET /api/custom-jewellery/settings`; no copy, business image, or pricing data is hardcoded as a fallback.
+- Added responsive desktop/tablet/mobile image variants, image focal positioning, configurable gradient/colors/overlay, text and trust points, an auto-rotating multi-slide image rail, manual slide controls, pause on hover/focus/touch, and reduced-motion handling. Clicking the heading or CTA opens the existing customization panel. The configurable multi-step popup remains Phase 5.
+- The component, styles, homepage import, and focused tests are synchronized to the standalone `blumaq-usersite` repository and the `User-site/` app in the `blumaq-admin` monorepo.
+- Verification: both customer-site copies pass the focused new component tests (2/2); the monorepo User-site suite passes 123/123 and its lint/build pass. The standalone User-site build and changed-file lint pass; its full lint/test commands also expose pre-existing issues in `ProductPage.jsx` and two rolling-rate tests in `components.test.jsx` respectively. Admin changed-file lint and build pass; full lint still reports the pre-existing unused `mkdir` import in `tests/foundation.spec.mjs`.
+- The popup redesign/form, design uploads, Guide lightbox, payment, Admin order queue, and final end-to-end suite remain pending. The required chart asset and payment integration remain blockers for their phases.
 
 ## Blockers and owner inputs before implementation
 
