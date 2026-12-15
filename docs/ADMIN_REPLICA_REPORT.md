@@ -77,6 +77,15 @@ Initial source review found bundled fallback data referenced by storefront compo
 
 **Verification:** Admin ESLint and production build passed after the page update. The local reference screenshot inventory does not include this route, and no browser capture has been generated. The public Vercel page could not be loaded by the browser inspection tool, so the deployed release could not be compared directly.
 
+## Banner management reference
+
+- Reworked the banner list around the supplied screenshot: Banner Table count, search, Add banner, 4:1 image thumbnails, Published toggles, and edit/delete icon actions.
+- Reworked the create/edit form to show a large image preview, image upload, Small Title, Big Title, Button 1 and Button 2 labels/links, Reset, and Update/Save. Description, banner type, order, theme, and optional mobile image remain available under More banner settings or the optional upload.
+- Added version-checked publish/unpublish and delete API actions with staff permissions, CSRF enforcement, audit events, and asset usage cleanup. Banner search now matches banner type as well as text.
+- Publishing requires an active public banner image. The public homepage API already returns only published banners, so toggle changes flow to the User-site on refresh.
+
+**Verification:** Backend Phase 5 content tests cover publish/unpublish, search, delete, permissions, CSRF, version checks, homepage visibility, and asset reference cleanup. Admin lint/build is run after this change. The supplied screenshots are the visual reference; no automated browser screenshot comparison is available in this workspace.
+
 
 | Area | Status |
 |---|---|

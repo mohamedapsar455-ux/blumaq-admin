@@ -1,11 +1,12 @@
 import OurStoryEditor from '../components/OurStoryEditor.jsx';
-import { SectionImages, BannerImages, UploadImage } from '../components/StoreImages.jsx';
+import { SectionImages, UploadImage } from '../components/StoreImages.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
 import CustomerSectionsEditor from '../components/CustomerSectionsEditor.jsx';
-import { DataTable, EmptyState, ErrorState, FormCard, LoadingState, PageHeader, Pagination, SearchBar } from '../components/AdminComponents.jsx';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { DataTable, EmptyState, ErrorState, FormCard, LoadingState, PageHeader, Pagination, SearchBar, StatusToggle } from '../components/AdminComponents.jsx';
 
 const LIMIT = 20;
 const BANNER_TYPES = ['hero', 'promo_duo', 'poster', 'education', 'listing', 'campaign'];
@@ -13,6 +14,7 @@ const assetId = (asset) => typeof asset === 'string' ? asset : asset?._id || '';
 const errorText = (error) => error?.response?.data?.error?.message || error?.message || 'The request could not be completed.';
 const assetBase = api.defaults.baseURL.replace(/\/+$/, '') + '/assets/';
 const assetUrl = asset => assetId(asset) ? assetBase + assetId(asset) + '/s' : '';
+const assetLargeUrl = asset => assetId(asset) ? assetBase + assetId(asset) + '/m' : '';
 
 function BannerPreview({ row }) {
   const background = assetUrl(row.layout?.scatterImage);
@@ -103,50 +105,45 @@ function BrandVideoSetup() {
 function BannerSetup() {
   const { hasPermission } = useAuth();
   const [rows, setRows] = useState([]);
-  const [assets, setAssets] = useState([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(0);
   const [total, setTotal] = useState(0);
   const [term, setTerm] = useState('');
   const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [busyRows, setBusyRows] = useState({});
   const [editing, setEditing] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ type: 'hero', image: '', mobileImage: '', smallTitle: '', bigTitle: '', description: '', button1Name: '', button1Link: '', button2Name: '', button2Link: '', displayOrder: 0, theme: 'navy' });
+  const emptyForm = () => ({ type: 'hero', image: '', mobileImage: '', smallTitle: '', bigTitle: '', description: '', button1Name: '', button1Link: '', button2Name: '', button2Link: '', displayOrder: 0, theme: 'navy' });
+  const [form, setForm] = useState(emptyForm);
 
   const load = useCallback(async () => {
     setState('loading'); setError('');
     try {
       const list = await api.get('/admin/content/banners', {
-        params: { page, limit: LIMIT, q: query || undefined, type: typeFilter || undefined },
+        params: { page, limit: LIMIT, q: query || undefined },
       });
       setRows(list.data.data || []); setTotal(list.data.pagination?.total || 0); setPages(list.data.pagination?.pages || 0);
       setState('ready');
     } catch (err) { setError(errorText(err)); setState('error'); }
-  }, [page, query, typeFilter]);
+  }, [page, query]);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
 
-  useEffect(() => {
-    if (!formOpen) return;
-    let active = true;
-    api.get('/assets/admin/list', { params: { assetType: 'banner', limit: 100 } })
-      .then(media => { if (active) setAssets(media.data.data || []); })
-      .catch(err => { if (active) setMessage(errorText(err)); });
-    return () => { active = false; };
-  }, [formOpen]);
-
-  const startCreate = () => { setEditing(null); setFormOpen(true); setForm({ type: 'hero', image: '', mobileImage: '', smallTitle: '', bigTitle: '', description: '', button1Name: '', button1Link: '', button2Name: '', button2Link: '', displayOrder: total, theme: 'navy' }); setMessage(''); };
+  const startCreate = () => { setEditing(null); setFormOpen(true); setForm({ ...emptyForm(), displayOrder: total }); setMessage(''); };
   const startEdit = (row) => { setEditing(row); setFormOpen(true); setForm({ type: row.type, image: assetId(row.image), mobileImage: assetId(row.mobileImage), smallTitle: row.smallTitle || '', bigTitle: row.bigTitle || '', description: row.description || '', button1Name: row.button1?.name || '', button1Link: row.button1?.link || '', button2Name: row.button2?.name || '', button2Link: row.button2?.link || '', displayOrder: row.displayOrder || 0, theme: row.layout?.theme || 'navy' }); setMessage(''); };
   const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
+  const resetForm = () => {
+    if (!editing) { setForm({ ...emptyForm(), displayOrder: total }); return; }
+    setForm({ type: editing.type, image: assetId(editing.image), mobileImage: assetId(editing.mobileImage), smallTitle: editing.smallTitle || '', bigTitle: editing.bigTitle || '', description: editing.description || '', button1Name: editing.button1?.name || '', button1Link: editing.button1?.link || '', button2Name: editing.button2?.name || '', button2Link: editing.button2?.link || '', displayOrder: editing.displayOrder || 0, theme: editing.layout?.theme || 'navy' });
+  };
 
   const save = async (event) => {
     event.preventDefault(); setMessage('');
-    if (Boolean(form.button1Name.trim()) !== Boolean(form.button1Link.trim())) {
-      setMessage('Enter both the button text and its destination, or leave both blank.');
+    if ([1, 2].some((number) => Boolean(form[`button${number}Name`].trim()) !== Boolean(form[`button${number}Link`].trim()))) {
+      setMessage('For each button, enter both its label and link, or leave both blank.');
       return;
     }
     setSaving(true);
@@ -161,53 +158,63 @@ function BannerSetup() {
     try {
       if (editing) await api.put(`/admin/content/banners/${editing._id}`, { ...payload, version: editing.__v });
       else await api.post('/admin/content/banners', payload);
-      setMessage('Banner draft saved. Publication and scheduling are not available.'); setEditing(null); setFormOpen(false); await load();
+      setMessage(editing ? 'Banner updated.' : 'Banner created as a draft.'); setEditing(null); setFormOpen(false); await load();
     } catch (err) { setMessage(errorText(err)); }
     finally { setSaving(false); }
   };
 
+  async function setPublished(row, published) {
+    setBusyRows((current) => ({ ...current, [row._id]: true }));
+    setMessage('');
+    try {
+      await api.put(`/admin/content/banners/${row._id}/publication`, { published, version: row.__v });
+      setMessage(published ? 'Banner published on the storefront.' : 'Banner unpublished from the storefront.');
+      await load();
+    } catch (err) { setMessage(errorText(err)); }
+    finally { setBusyRows((current) => ({ ...current, [row._id]: false })); }
+  }
+
+  async function deleteBanner(row) {
+    if (!window.confirm(`Delete “${row.bigTitle || row.smallTitle || 'this banner'}”? This cannot be undone.`)) return;
+    setBusyRows((current) => ({ ...current, [row._id]: true }));
+    try {
+      await api.delete(`/admin/content/banners/${row._id}`, { data: { version: row.__v } });
+      setMessage('Banner deleted.');
+      if (rows.length === 1 && page > 1) setPage((current) => current - 1);
+      else await load();
+    } catch (err) { setMessage(errorText(err)); }
+    finally { setBusyRows((current) => ({ ...current, [row._id]: false })); }
+  }
+
   const columns = [
+    { key: 'sl', label: 'SL', render: (row) => (page - 1) * LIMIT + rows.indexOf(row) + 1 },
     { key: 'image', label: 'Image', render: row => <BannerPreview row={row} /> },
-    { key: 'type', label: 'Type' }, { key: 'title', label: 'Title', render: (row) => row.bigTitle || row.smallTitle || '—' },
-    { key: 'order', label: 'Display order', render: (row) => row.displayOrder ?? 0 },
-    { key: 'publication', label: 'State', render: (row) => row.published ? 'Published' : 'Draft' },
-    { key: 'actions', label: 'Actions', render: row => hasPermission('banner.update') && <>
-      <BannerImages row={row} reload={load} />
-      {!row.published && <button type="button" className="button secondary" onClick={() => startEdit(row)}>Edit draft</button>}
-    </> },
+    { key: 'published', label: 'Published', render: (row) => <StatusToggle checked={row.published} disabled={!hasPermission('banner.publish') || busyRows[row._id]} label={`${row.published ? 'Unpublish' : 'Publish'} ${row.bigTitle || row.smallTitle || 'banner'}`} onChange={(published) => setPublished(row, published)} /> },
+    { key: 'action', label: 'Action', render: row => <span className="banner-row-actions">
+      <button type="button" className="button secondary banner-icon-button" aria-label={`Edit ${row.bigTitle || row.smallTitle || 'banner'}`} disabled={!hasPermission('banner.update') || busyRows[row._id]} onClick={() => startEdit(row)}><Pencil size={15} /></button>
+      <button type="button" className="button danger banner-icon-button" aria-label={`Delete ${row.bigTitle || row.smallTitle || 'banner'}`} disabled={!hasPermission('banner.delete') || busyRows[row._id]} onClick={() => deleteBanner(row)}><Trash2 size={15} /></button>
+    </span> },
   ];
 
-  return <main className="admin-page"><PageHeader title="Homepage banners" subtitle="Update the images customers see on the home page. Product and category photos have their own quick links on Dashboard."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
-    {message && <p role="status">{message}</p>}
-    {formOpen && <FormCard title={editing ? 'Edit homepage banner' : 'Create homepage banner'} className="banner-editor-card"><form className="content-form" onSubmit={save}>
-      <p className="banner-editor-intro">Add the image and message customers will see. A separate mobile image is optional.</p>
-      <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
-      {['image', 'mobileImage'].map(field => <UploadImage key={field} label={field === 'image' ? 'Upload main image' : 'Upload mobile image'}
-        action="Use in draft" apply={asset => {
-          setAssets(list => [asset, ...list.filter(item => item._id !== asset._id)]);
-          setField(field, asset._id);
-        }} />)}
-      <label>Main image<select value={form.image} onChange={(event) => setField('image', event.target.value)}><option value="">No image</option>{assets.map((asset) => <option key={asset._id} value={asset._id}>{asset.filename}</option>)}</select></label>
-      <label>Mobile image<select value={form.mobileImage} onChange={(event) => setField('mobileImage', event.target.value)}><option value="">Use main image / no mobile image</option>{assets.map((asset) => <option key={asset._id} value={asset._id}>{asset.filename}</option>)}</select></label>
-      <label>Small title<input maxLength={120} value={form.smallTitle} onChange={(event) => setField('smallTitle', event.target.value)} /></label>
-      <label>Title<input maxLength={180} value={form.bigTitle} onChange={(event) => setField('bigTitle', event.target.value)} /></label>
-      <label>Description<textarea maxLength={1000} value={form.description} onChange={(event) => setField('description', event.target.value)} /></label>
-      <section className="banner-cta-settings" aria-labelledby="banner-cta-title">
-        <div><h3 id="banner-cta-title">Banner button and destination</h3><p>Customers see this button on the banner. Add a site path such as <code>/shop?tag=Bridal</code>; clicking it opens that page.</p></div>
-        <label>Button text<input maxLength={80} placeholder="Explore bridal" value={form.button1Name} onChange={(event) => setField('button1Name', event.target.value)} /></label>
-        <label>Destination page or URL<input maxLength={500} type="text" placeholder="/shop?tag=Bridal" value={form.button1Link} onChange={(event) => setField('button1Link', event.target.value)} /></label>
-      </section>
-      <details className="content-editor-section banner-advanced-settings"><summary>Optional settings</summary>
-      <label>Display order<input type="number" min="0" max="100" value={form.displayOrder} onChange={(event) => setField('displayOrder', event.target.value)} /></label>
-      <label>Theme<select value={form.theme} onChange={(event) => setField('theme', event.target.value)}><option value="navy">Navy</option><option value="teal">Teal</option><option value="photo">Photo</option></select></label>
-      <label>Button 2 label<input maxLength={80} value={form.button2Name} onChange={(event) => setField('button2Name', event.target.value)} /></label>
-      <label>Button 2 link<input maxLength={500} value={form.button2Link} onChange={(event) => setField('button2Link', event.target.value)} /></label>
-      </details>
-      <button className="button" disabled={saving || (editing ? !hasPermission('banner.update') : !hasPermission('banner.create'))}>{saving ? 'Saving…' : 'Save draft'}</button>
-      <button className="button secondary" type="button" onClick={() => { setEditing(null); setFormOpen(false); }}>Cancel</button>
+  return <main className="admin-page banner-management"><PageHeader title="Banner" />
+    {message && <p className="banner-feedback" role="status">{message}</p>}
+    {formOpen && <FormCard title={editing ? 'Banner Update Form' : 'Banner Form'} className="banner-editor-card"><form className="banner-reference-form" onSubmit={save}>
+      <div className="banner-reference-image">
+        <div className="banner-image-preview">{form.image ? <img src={assetLargeUrl(form.image)} alt="Selected banner preview" /> : <span aria-hidden="true">▧</span>}</div>
+        <div className="banner-upload-label"><span>Image (Ratio 4:1)</span><UploadImage label="Choose image file" image={form.image} action="Use image" apply={asset => setField('image', asset._id)} /></div>
+        <div className="banner-mobile-upload-label"><span>Mobile image (optional)</span><UploadImage label="Choose mobile image" image={form.mobileImage} action="Use image" apply={asset => setField('mobileImage', asset._id)} /></div>
+      </div>
+      <div className="banner-reference-fields">
+        <label>Small Title<input maxLength={120} value={form.smallTitle} onChange={(event) => setField('smallTitle', event.target.value)} /></label>
+        <label>Big Title<input maxLength={180} value={form.bigTitle} onChange={(event) => setField('bigTitle', event.target.value)} /></label>
+        {[1, 2].map(number => <fieldset className="banner-button-fields" key={number}><legend>Button {number}</legend><label>Button Name<input maxLength={80} value={form[`button${number}Name`]} onChange={(event) => setField(`button${number}Name`, event.target.value)} /></label><label>Button Link<input maxLength={500} value={form[`button${number}Link`]} onChange={(event) => setField(`button${number}Link`, event.target.value)} /></label></fieldset>)}
+        <details className="banner-extra-fields"><summary>More banner settings</summary><label>Description<textarea maxLength={1000} value={form.description} onChange={(event) => setField('description', event.target.value)} /></label><label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label><label>Display order<input type="number" min="0" max="100" value={form.displayOrder} onChange={(event) => setField('displayOrder', event.target.value)} /></label><label>Theme<select value={form.theme} onChange={(event) => setField('theme', event.target.value)}><option value="navy">Navy</option><option value="teal">Teal</option><option value="photo">Photo</option></select></label></details>
+      </div>
+      {message && <p className="banner-form-error" role="alert">{message}</p>}
+      <div className="banner-form-actions"><button className="button secondary" type="button" onClick={resetForm} disabled={saving}>Reset</button><button className="button secondary" type="button" onClick={() => { setEditing(null); setFormOpen(false); setMessage(''); }}>Cancel</button><button className="button" disabled={saving || (editing ? !hasPermission('banner.update') : !hasPermission('banner.create'))}>{saving ? 'Saving…' : editing ? 'Update' : 'Save'}</button></div>
     </form></FormCard>}
-    <FormCard title={`Banners (${total})`}><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={(value) => { setQuery(value.trim()); setPage(1); }} label="Search banner text"/><select aria-label="Banner type filter" value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}><option value="">All types</option>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}</select></div>
-      {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <><DataTable label="Banner management" columns={columns} rows={rows} rowKey={(row) => row._id} empty={<EmptyState message="No banners match this search." />} /><Pagination page={page} pages={pages} onPage={setPage} /></>}
+    <FormCard title={<span>Banner Table <span className="banner-count">{total}</span></span>}><div className="banner-list-toolbar"><SearchBar value={term} onChange={setTerm} onSearch={(value) => { setQuery(value.trim()); setPage(1); }} label="Search by Banner Type"/><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}><Plus size={17} /> Add banner</button></div>
+      {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <><DataTable label="Banner management" columns={columns} rows={rows} rowKey={(row) => row._id} empty={<EmptyState message="No banners to show." />} /><Pagination page={page} pages={pages} onPage={setPage} /></>}
     </FormCard>
     <details className="content-editor-section"><summary>Storefront section images</summary><p>Update artwork for category stories, promotional sections, and the diamond education area.</p><SectionImages /></details>
     <details className="content-editor-section"><summary>Our story images</summary><p>Change the images displayed on the Our Story page.</p><OurStoryEditor /></details>
