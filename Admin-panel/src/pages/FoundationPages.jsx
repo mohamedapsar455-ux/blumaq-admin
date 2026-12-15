@@ -1,6 +1,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api/client.js';
+import { useAuth } from '../auth/auth-context.js';
 import {
   BadgeCheck,
   ChartNoAxesCombined,
@@ -23,6 +25,7 @@ import {
 import { pageTabs } from '../routes/catalog.js';
 
 export function Dashboard() {
+  const { hasPermission } = useAuth();
   const [state, setState] = useState({ status: 'loading', metrics: null, error: null });
   const requestMetrics = useCallback(() => api.get('/admin/dashboard/analytics'), []);
   const retry = useCallback(() => {
@@ -43,10 +46,19 @@ export function Dashboard() {
     return () => { active = false; };
   }, [requestMetrics]);
   const metric = (value) => value?.availability === 'available' && Number.isFinite(value.value) ? value.value : null;
+  const editingLinks = [
+    { title: 'Homepage banners', description: 'Replace desktop and mobile banner images.', path: '/admin/banner/list', permission: 'banner.view' },
+    { title: 'Product photos', description: 'Upload, reorder, or remove product images.', path: '/admin/product/list/in_house', permission: 'product.view' },
+    { title: 'Category images', description: 'Update category tiles and category banners.', path: '/admin/category/view', permission: 'category.view' },
+    { title: 'Offer strip', description: 'Edit and activate the announcement shown on the site.', path: '/admin/business-settings/announcement', permission: 'promotion.announcement' },
+    { title: 'Media library', description: 'Find and manage images used across the storefront.', path: '/admin/media', permission: 'asset.view' },
+  ].filter((item) => hasPermission(item.permission));
 
   return (
     <>
-      <PageHeader title="Dashboard" />
+      <PageHeader title="Dashboard" subtitle="Use these shortcuts to update the main content customers see." />
+
+      {!!editingLinks.length && <FormCard title="Storefront quick edits"><div className="dashboard-shortcuts">{editingLinks.map((item) => <Link key={item.path} to={item.path} className="dashboard-shortcut"><strong>{item.title}<span aria-hidden="true">â†’</span></strong><small>{item.description}</small></Link>)}</div></FormCard>}
 
       <FormCard
         title="Business Analytics"

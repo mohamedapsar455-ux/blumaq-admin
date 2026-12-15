@@ -86,9 +86,8 @@ export function SectionImages() {
   </FormCard>;
 }
 
-export function HeroImages({ row, reload }) {
-  if (row.type !== 'hero') return null;
-  const layered = row.displayOrder < 2;
+export function BannerImages({ row, reload }) {
+  const layered = row.type === 'hero' && row.displayOrder < 2;
   const fields = layered ? [['gemImage', 'Jewellery'], ['scatterImage', 'Background']] : [['image', 'Desktop']];
   fields.push(['mobileImage', 'Mobile']);
   return <details className="image-group">

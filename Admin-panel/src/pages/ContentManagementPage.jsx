@@ -1,5 +1,5 @@
 import OurStoryEditor from '../components/OurStoryEditor.jsx';
-import { SectionImages, HeroImages, UploadImage } from '../components/StoreImages.jsx';
+import { SectionImages, BannerImages, UploadImage } from '../components/StoreImages.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/client.js';
@@ -167,12 +167,12 @@ function BannerSetup() {
     { key: 'order', label: 'Display order', render: (row) => row.displayOrder ?? 0 },
     { key: 'publication', label: 'State', render: (row) => row.published ? 'Published' : 'Draft' },
     { key: 'actions', label: 'Actions', render: row => hasPermission('banner.update') && <>
-      <HeroImages row={row} reload={load} />
+      <BannerImages row={row} reload={load} />
       {!row.published && <button type="button" className="button secondary" onClick={() => startEdit(row)}>Edit draft</button>}
     </> },
   ];
 
-  return <main className="admin-page"><PageHeader title="Banner" subtitle="Replace existing hero images or prepare a draft. New drafts stay unpublished."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
+  return <main className="admin-page"><PageHeader title="Homepage banners" subtitle="Update the images customers see on the home page. Product and category photos have their own quick links on Dashboard."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
     {message && <p role="status">{message}</p>}
     {formOpen && <FormCard title={editing ? 'Edit Banner Draft' : 'Create Banner Draft'}><form className="content-form" onSubmit={save}>
       <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
@@ -198,10 +198,10 @@ function BannerSetup() {
     <FormCard title={`Banners (${total})`}><div className="product-filters"><SearchBar value={term} onChange={setTerm} onSearch={(value) => { setQuery(value.trim()); setPage(1); }} label="Search banner text"/><select aria-label="Banner type filter" value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setPage(1); }}><option value="">All types</option>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}</select></div>
       {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <><DataTable label="Banner management" columns={columns} rows={rows} rowKey={(row) => row._id} empty={<EmptyState message="No banners match this search." />} /><Pagination page={page} pages={pages} onPage={setPage} /></>}
     </FormCard>
-    <OurStoryEditor />
-    <SectionImages />
-    <BrandVideoSetup />
-    <CustomerSectionsEditor />
+    <details className="content-editor-section"><summary>Storefront section images</summary><p>Update artwork for category stories, promotional sections, and the diamond education area.</p><SectionImages /></details>
+    <details className="content-editor-section"><summary>Our story images</summary><p>Change the images displayed on the Our Story page.</p><OurStoryEditor /></details>
+    <details className="content-editor-section"><summary>Homepage video</summary><p>Choose the video shown in the homepage video banner.</p><BrandVideoSetup /></details>
+    <details className="content-editor-section"><summary>Homepage reviews, reels, and FAQs</summary><p>Update social links, video cards, and customer help content.</p><CustomerSectionsEditor /></details>
   </main>;
 }
 

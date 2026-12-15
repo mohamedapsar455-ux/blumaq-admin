@@ -72,6 +72,7 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .promo .pi.out{opacity:0;transform:translateY(-100%)}
 .promo b{color:var(--gold2);font-weight:500}
 @media(max-width:600px){.promo{height:42px;font-size:12px;letter-spacing:.015em}.promo .pi{width:100%;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.account-pan-note{display:block;margin:-6px 0 12px;color:var(--mute2);font-size:11px;line-height:1.5}
 
 /* ---------- header ---------- */
 .hdr{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 0 var(--line);transition:box-shadow .3s}
