@@ -485,6 +485,10 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .banner-advanced-settings { flex: 1 1 100%; margin-top: 4px; }
 .banner-advanced-settings > label { margin: 12px 8px 4px 0; }
 .banner-editor-card .content-form > button { min-height: 42px; }
+.rate-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.rate-delete-button { color: #b42318; border-color: #f0b9b5; }
+.rate-delete-button:hover:not(:disabled) { background: #fff1f0; }
+.rate-feedback { padding: 10px 14px; border-radius: 8px; background: #f2f7fb; color: #24364b; }
 @media (max-width: 620px) {
   .banner-editor-card .content-form > label,
   .banner-editor-card .content-form > .slot-upload { flex-basis: 100%; }
