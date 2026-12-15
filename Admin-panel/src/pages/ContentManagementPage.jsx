@@ -174,7 +174,8 @@ function BannerSetup() {
 
   return <main className="admin-page"><PageHeader title="Homepage banners" subtitle="Update the images customers see on the home page. Product and category photos have their own quick links on Dashboard."><button type="button" className="button" disabled={!hasPermission('banner.create')} onClick={startCreate}>Create banner draft</button></PageHeader>
     {message && <p role="status">{message}</p>}
-    {formOpen && <FormCard title={editing ? 'Edit Banner Draft' : 'Create Banner Draft'}><form className="content-form" onSubmit={save}>
+    {formOpen && <FormCard title={editing ? 'Edit homepage banner' : 'Create homepage banner'} className="banner-editor-card"><form className="content-form" onSubmit={save}>
+      <p className="banner-editor-intro">Add the image and message customers will see. A separate mobile image is optional.</p>
       <label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label>
       {['image', 'mobileImage'].map(field => <UploadImage key={field} label={field === 'image' ? 'Upload main image' : 'Upload mobile image'}
         action="Use in draft" apply={asset => {
@@ -186,12 +187,14 @@ function BannerSetup() {
       <label>Small title<input maxLength={120} value={form.smallTitle} onChange={(event) => setField('smallTitle', event.target.value)} /></label>
       <label>Title<input maxLength={180} value={form.bigTitle} onChange={(event) => setField('bigTitle', event.target.value)} /></label>
       <label>Description<textarea maxLength={1000} value={form.description} onChange={(event) => setField('description', event.target.value)} /></label>
+      <details className="content-editor-section banner-advanced-settings"><summary>Optional settings</summary>
       <label>Display order<input type="number" min="0" max="100" value={form.displayOrder} onChange={(event) => setField('displayOrder', event.target.value)} /></label>
       <label>Theme<select value={form.theme} onChange={(event) => setField('theme', event.target.value)}><option value="navy">Navy</option><option value="teal">Teal</option><option value="photo">Photo</option></select></label>
       <label>Button 1 label<input maxLength={80} value={form.button1Name} onChange={(event) => setField('button1Name', event.target.value)} /></label>
       <label>Button 1 link<input maxLength={500} value={form.button1Link} onChange={(event) => setField('button1Link', event.target.value)} /></label>
       <label>Button 2 label<input maxLength={80} value={form.button2Name} onChange={(event) => setField('button2Name', event.target.value)} /></label>
       <label>Button 2 link<input maxLength={500} value={form.button2Link} onChange={(event) => setField('button2Link', event.target.value)} /></label>
+      </details>
       <button className="button" disabled={saving || (editing ? !hasPermission('banner.update') : !hasPermission('banner.create'))}>{saving ? 'Saving…' : 'Save draft'}</button>
       <button className="button secondary" type="button" onClick={() => { setEditing(null); setFormOpen(false); }}>Cancel</button>
     </form></FormCard>}
