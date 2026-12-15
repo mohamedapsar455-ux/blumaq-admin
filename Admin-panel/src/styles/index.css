@@ -480,6 +480,12 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .form-card-body video { max-width: 100%; }
 .content-form { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
 .banner-editor-intro { flex-basis: 100%; margin: 0 0 4px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.banner-cta-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; flex: 1 1 100%; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; }
+.banner-cta-settings > div { grid-column: 1 / -1; }
+.banner-cta-settings h3 { margin: 0 0 4px; color: #24364b; font-size: 15px; }
+.banner-cta-settings p { margin: 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.banner-cta-settings code { color: #765626; }
+.banner-cta-settings label { min-width: 0; }
 .banner-editor-card .content-form > label { flex: 1 1 240px; min-width: min(100%, 220px); }
 .banner-editor-card .content-form > .slot-upload { flex: 1 1 240px; min-width: min(100%, 220px); }
 .banner-advanced-settings { flex: 1 1 100%; margin-top: 4px; }
@@ -501,6 +507,8 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
   .banner-editor-card .content-form > label,
   .banner-editor-card .content-form > .slot-upload { flex-basis: 100%; }
   .banner-advanced-settings > label { width: 100%; margin-inline: 0; }
+  .banner-cta-settings { grid-template-columns: minmax(0, 1fr); }
+  .banner-cta-settings > div { grid-column: auto; }
   .role-permissions { padding: 12px; }
   .role-module-grid, .role-permission-grid { grid-template-columns: minmax(0, 1fr); }
 }

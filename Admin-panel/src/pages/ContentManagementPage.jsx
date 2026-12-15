@@ -144,7 +144,12 @@ function BannerSetup() {
   const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
 
   const save = async (event) => {
-    event.preventDefault(); setSaving(true); setMessage('');
+    event.preventDefault(); setMessage('');
+    if (Boolean(form.button1Name.trim()) !== Boolean(form.button1Link.trim())) {
+      setMessage('Enter both the button text and its destination, or leave both blank.');
+      return;
+    }
+    setSaving(true);
     const payload = {
       type: form.type,
       ...(form.image ? { image: form.image } : {}), ...(form.mobileImage ? { mobileImage: form.mobileImage } : {}),
@@ -187,11 +192,14 @@ function BannerSetup() {
       <label>Small title<input maxLength={120} value={form.smallTitle} onChange={(event) => setField('smallTitle', event.target.value)} /></label>
       <label>Title<input maxLength={180} value={form.bigTitle} onChange={(event) => setField('bigTitle', event.target.value)} /></label>
       <label>Description<textarea maxLength={1000} value={form.description} onChange={(event) => setField('description', event.target.value)} /></label>
+      <section className="banner-cta-settings" aria-labelledby="banner-cta-title">
+        <div><h3 id="banner-cta-title">Banner button and destination</h3><p>Customers see this button on the banner. Add a site path such as <code>/shop?tag=Bridal</code>; clicking it opens that page.</p></div>
+        <label>Button text<input maxLength={80} placeholder="Explore bridal" value={form.button1Name} onChange={(event) => setField('button1Name', event.target.value)} /></label>
+        <label>Destination page or URL<input maxLength={500} type="text" placeholder="/shop?tag=Bridal" value={form.button1Link} onChange={(event) => setField('button1Link', event.target.value)} /></label>
+      </section>
       <details className="content-editor-section banner-advanced-settings"><summary>Optional settings</summary>
       <label>Display order<input type="number" min="0" max="100" value={form.displayOrder} onChange={(event) => setField('displayOrder', event.target.value)} /></label>
       <label>Theme<select value={form.theme} onChange={(event) => setField('theme', event.target.value)}><option value="navy">Navy</option><option value="teal">Teal</option><option value="photo">Photo</option></select></label>
-      <label>Button 1 label<input maxLength={80} value={form.button1Name} onChange={(event) => setField('button1Name', event.target.value)} /></label>
-      <label>Button 1 link<input maxLength={500} value={form.button1Link} onChange={(event) => setField('button1Link', event.target.value)} /></label>
       <label>Button 2 label<input maxLength={80} value={form.button2Name} onChange={(event) => setField('button2Name', event.target.value)} /></label>
       <label>Button 2 link<input maxLength={500} value={form.button2Link} onChange={(event) => setField('button2Link', event.target.value)} /></label>
       </details>
