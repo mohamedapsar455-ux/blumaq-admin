@@ -25,12 +25,16 @@ function createRouter(env) {
 
   router.get('/analytics', requireStaff(env.JWT_STAFF_SECRET, { localAdminAuthBypass: env.LOCAL_ADMIN_AUTH_BYPASS === 'true' }), requirePermission('dashboard.view'), validate(dashboardQuerySchema), async (_req, res) => {
     try {
-      const [totalProducts, totalCustomers, orderGroups] = await Promise.all([
+      const [totalProducts, totalCustomers, orderGroups, paidSales] = await Promise.all([
         Product.countDocuments({ status: { $ne: 'archived' }, archivedAt: null }).maxTimeMS(MAX_ANALYTICS_QUERY_MS),
         User.countDocuments({ status: 'active' }).maxTimeMS(MAX_ANALYTICS_QUERY_MS),
         Order.aggregate([
           { $match: { status: { $in: DASHBOARD_ORDER_STATUSES } } },
           { $group: { _id: '$status', value: { $sum: 1 } } },
+        ]).option({ maxTimeMS: MAX_ANALYTICS_QUERY_MS }),
+        Order.aggregate([
+          { $match: { paymentStatus: 'paid', currency: 'INR' } },
+          { $group: { _id: null, value: { $sum: { $ifNull: ['$totals.grandTotal', 0] } } } },
         ]).option({ maxTimeMS: MAX_ANALYTICS_QUERY_MS }),
       ]);
       const orderCounts = Object.fromEntries(DASHBOARD_ORDER_STATUSES.map((status) => [status, 0]));
@@ -40,11 +44,7 @@ function createRouter(env) {
         asOf: new Date().toISOString(),
         period: { kind: 'all_time_snapshot' },
         metrics: {
-          totalSale: {
-            availability: 'unavailable',
-            value: null,
-            reason: 'financial_rules_deferred',
-          },
+          totalSale: { availability: 'available', value: paidSales[0]?.value || 0, currency: 'INR', unit: 'paise' },
           totalProducts: { availability: 'available', value: totalProducts },
           totalCustomers: { availability: 'available', value: totalCustomers },
           orders: Object.fromEntries(DASHBOARD_ORDER_STATUSES.map((status) => [status, {

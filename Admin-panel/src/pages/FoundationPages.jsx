@@ -44,6 +44,12 @@ export function Dashboard() {
     return () => { active = false; };
   }, [requestMetrics]);
   const metric = (value) => value?.availability === 'available' && Number.isFinite(value.value) ? value.value : null;
+  const salePaise = metric(state.metrics?.totalSale);
+  const totalSale = salePaise == null ? null : new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: state.metrics?.totalSale?.currency || 'INR',
+    maximumFractionDigits: 2,
+  }).format(salePaise / 100);
   return (
     <>
       <PageHeader title="Dashboard" subtitle="Welcome message." />
@@ -60,8 +66,8 @@ export function Dashboard() {
         <div className="headline-stats">
           <StatsCard
             label="Total Sale"
-            value={metric(state.metrics?.totalSale)}
-            unavailableReason="Sales totals are unavailable while financial reporting rules are being defined."
+            value={totalSale}
+            unavailableReason="Paid sales totals are unavailable."
             icon={SaleIcon}
             color="#ec727b"
           />

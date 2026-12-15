@@ -371,6 +371,11 @@ describe('Admin Dashboard Analytics API', () => {
     const baselineCustomers = await User.countDocuments({ status: 'active' });
     const beforeOrders = await Order.aggregate([{ $match: { status: { $in: ['pending', 'confirmed', 'processing', 'delivered'] } } }, { $group: { _id: '$status', value: { $sum: 1 } } }]);
     const orderBaseline = Object.fromEntries(beforeOrders.map(({ _id, value }) => [_id, value]));
+    const paidSaleBaseline = await Order.aggregate([
+      { $match: { paymentStatus: 'paid', currency: 'INR' } },
+      { $group: { _id: null, value: { $sum: { $ifNull: ['$totals.grandTotal', 0] } } } },
+    ]);
+    const saleFixturePaise = 125000;
     await Product.create([
       { sku: `${prefix}-D`, slug: `${prefix}-draft`, name: 'Draft fixture', category: category._id, status: 'draft', isActive: false },
       { sku: `${prefix}-P`, slug: `${prefix}-published`, name: 'Published fixture', category: category._id, status: 'published' },
@@ -382,12 +387,15 @@ describe('Admin Dashboard Analytics API', () => {
       { name: 'Blocked customer fixture', email: `${prefix}-blocked@example.test`, status: 'blocked' },
       { name: 'Deleted customer fixture', email: `${prefix}-deleted@example.test`, status: 'deleted' },
     ]);
-    await Order.create(['pending', 'confirmed', 'processing', 'delivered', 'out_for_delivery', 'cancelled', 'returned'].map((status, index) => ({ orderNo: `${prefix}-${index}`, status })));
+    await Order.create(['pending', 'confirmed', 'processing', 'delivered', 'out_for_delivery', 'cancelled', 'returned'].map((status, index) => ({
+      orderNo: `${prefix}-${index}`, status, paymentStatus: index === 0 ? 'paid' : 'pending', currency: 'INR',
+      totals: { grandTotal: index === 0 ? saleFixturePaise : 0 },
+    })));
 
     const beforeCounts = await Promise.all([Product.countDocuments(), User.countDocuments(), Order.countDocuments()]);
     const response = await req('/api/admin/dashboard/analytics', { cookie: await loginAsAdmin() });
     expect(response.status).toBe(200);
-    expect(response.json.data.metrics.totalSale).toEqual({ availability: 'unavailable', value: null, reason: 'financial_rules_deferred' });
+    expect(response.json.data.metrics.totalSale).toEqual({ availability: 'available', value: (paidSaleBaseline[0]?.value || 0) + saleFixturePaise, currency: 'INR', unit: 'paise' });
     expect(response.json.data.metrics.totalProducts).toEqual({ availability: 'available', value: baselineProducts + 2 });
     expect(response.json.data.metrics.totalCustomers).toEqual({ availability: 'available', value: baselineCustomers + 1 });
     for (const status of ['pending', 'confirmed', 'processing', 'delivered']) {
@@ -413,6 +421,7 @@ describe('Admin Dashboard Analytics API', () => {
     expect(zeroed.status).toBe(200);
     expect(zeroed.json.data.metrics.totalProducts).toEqual({ availability: 'available', value: 0 });
     expect(zeroed.json.data.metrics.totalCustomers).toEqual({ availability: 'available', value: 0 });
+    expect(zeroed.json.data.metrics.totalSale).toEqual({ availability: 'available', value: 0, currency: 'INR', unit: 'paise' });
     expect(zeroed.json.data.metrics.orders.pending).toEqual({ availability: 'available', value: 0 });
     productSpy.mockRestore(); userSpy.mockRestore(); orderSpy.mockRestore();
 

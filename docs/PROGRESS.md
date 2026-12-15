@@ -1183,6 +1183,10 @@ Final local verification: backend 123/123, Admin Playwright 19/19, User-site 93/
 
 Phase 4.4 local functional acceptance passed. The project is not production-ready; all nine production security requirements remain outstanding. Phase 4.5 has not started and awaits further approval. The reference PDF could not be independently rendered during planning, so no fresh pixel-perfect equivalence is claimed.
 
+## 2026-12-15 Dashboard paid-sales follow-up
+
+The owner confirmed the dashboard should use current MongoDB data only and define Total Sale as the sum of paid order totals. `GET /api/admin/dashboard/analytics` now sums `totals.grandTotal` for `paymentStatus: paid` and INR orders (amounts are integer paise), returns a legitimate zero for an empty paid-order aggregate, and the Admin formats the value as INR. Products, active customers, and order status counts continue to use the existing current MongoDB queries. No legacy MySQL data is read or migrated. Updated the existing backend and Admin fixture expectations. Admin build and lint, backend syntax, and diff checks passed; regression suites were not run. No production database was accessed.
+
 ## 2026-12-09 Phase 4.5 Category Management planning only
 
 Reviewed the category model, admin/public category routes, product-category references, asset metadata and GridFS upload helper, Admin route and shared components, User-site category field consumption, permission matrix, acceptance checklist, and the visually rendered Category Setup reference (PDF pp. 3–5). Drafted [the Phase 4.5 implementation plan](PHASE_4_5_IMPLEMENTATION_PLAN.md) and recorded proposed API/permission contracts and A06 planning status. The reference shows a 1:1 Category Logo input and a Home Category Status switch; that switch corresponds to `showOnHome`, while the model's separate `status` controls public category visibility. User-site category cards use `thumbImage`, but the reference does not establish whether “logo” maps to that field or `logo`.

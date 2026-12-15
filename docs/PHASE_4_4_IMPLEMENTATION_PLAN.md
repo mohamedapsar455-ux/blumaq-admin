@@ -8,7 +8,7 @@
 
 The owner approved the implementation and local functional acceptance. This section resolves the draft options below for this phase:
 
-- **Total Sale:** always unavailable (`financial_rules_deferred`) until financial reporting rules are approved. It is not reported as zero.
+- **Total Sale (updated 2026-12-15):** sum `totals.grandTotal` for orders with `paymentStatus === 'paid'` and `currency === 'INR'`. Values remain integer paise in the API and are formatted as INR in Admin. An empty successful aggregate is zero.
 - **Total Products:** count records with `status !== 'archived'` and `archivedAt == null`; drafts, published products, and inactive products are included. The Product model has no deleted flag.
 - **Total Customers:** count only registered `User` records with `status === 'active'`. Blocked/deleted users and separate staff records are excluded; there are no guest customer records in this model.
 - **Order tiles:** count the current exact status values `pending`, `confirmed`, `processing`, and `delivered`; each is available even when zero. Other statuses, including `out_for_delivery`, are not merged into a tile. The Order model has no archive/delete fields.
@@ -51,7 +51,7 @@ All values are current snapshots, not date-filtered totals, because page 1 has n
 
 | Metric | Proposed source/calculation | Status filters and date behavior | Availability / unresolved decision |
 | --- | --- | --- | --- |
-| **Total Sale** | Not queried; returned unavailable with `value: null` and reason `financial_rules_deferred`. | Current snapshot; no date range. | Deferred until payment, refund, currency, and sale recognition rules are approved. It is never represented as zero in this phase. |
+| **Total Sale** | Sum `Order.totals.grandTotal` where `paymentStatus === 'paid'` and `currency === 'INR'`. | Current all-time snapshot; no date range. | Stored and returned in integer paise; Admin formats as INR. Other currencies are excluded rather than combined without conversion. |
 | **Total Products** | Count `Product` records matching `status !== 'archived'` and `archivedAt == null`. | Current snapshot; drafts, published, and inactive records are included. | The Product model has no deleted flag. Archived records or records with non-null `archivedAt` are excluded. |
 | **Total Customers** | Count registered `User` records where `status === 'active'`. | Current snapshot; no date range. | Blocked/deleted users and separate Staff records are excluded. There are no guest customer records in this model. |
 | **Pending orders** | Count `Order` records grouped by current `status`. | `status === 'pending'`; all-time current-state snapshot, not order-created-in-range. | Model supports the status; no seeded/live order data was examined. |
@@ -68,7 +68,7 @@ Canceled, returned, out-for-delivery, and other statuses have no tile in the app
 3. Customer inclusion is approved as implemented above; any future guest-account model needs a separate decision.
 4. Exact current-state order statuses are approved and implemented above.
 
-Until approved, Total Sale is returned as unavailable, not zero. For count metrics, only a successful query returning no matching records may be displayed as zero. A request/database failure is an error state, not an unavailable business metric or zero.
+For every metric, a successful query returning no matching records may be displayed as zero. A request/database failure is an error state, not an unavailable business metric or zero.
 
 ## 5. Implemented dashboard API
 
@@ -93,11 +93,7 @@ Implemented response shape:
     "asOf": "<server-generated ISO timestamp>",
     "period": { "kind": "all_time_snapshot" },
     "metrics": {
-      "totalSale": {
-        "availability": "unavailable",
-        "value": null,
-        "reason": "financial_rules_deferred"
-      },
+      "totalSale": { "availability": "available", "value": 125000, "currency": "INR", "unit": "paise" },
       "totalProducts": { "availability": "available", "value": 0 },
       "totalCustomers": { "availability": "available", "value": 0 },
       "orders": {
@@ -111,7 +107,7 @@ Implemented response shape:
 }
 ```
 
-The zero values above show the response type only; they are not claimed project counts. `totalSale` remains unavailable until its financial rules and source data are approved.
+The zero values above show the response type only; they are not claimed project counts. The paid-sale value is a synthetic response example, not a claimed project total.
 
 **Errors:** `401 UNAUTHORIZED` for absent/invalid staff session; `403 FORBIDDEN` for missing `dashboard.view`; `400 INVALID_QUERY` for unsupported/invalid parameters; existing `429 RATE_LIMIT` when throttled; and a redacted `503 ANALYTICS_UNAVAILABLE` (or existing service-unavailable envelope) if required aggregation fails. Keep public catalogue APIs and responses unchanged. Use `Cache-Control: private, no-store`; do not cache protected values across staff sessions.
 
@@ -145,7 +141,7 @@ Use `mongodb-memory-server` and deterministic synthetic fixtures only. Never loa
 - Assert no business write occurs on success or denial; dashboard query is read-only. Assert response omits customer/payment/order detail and secrets.
 - Product fixtures across draft, published, inactive, archived, and inconsistent archive fields prove the approved product definition. Customer active/blocked/deleted fixtures prove the approved customer definition.
 - Order fixtures for each dashboard status plus `out_for_delivery`, cancelled, returned, and differing payment states prove current-status mapping and exclusions. Empty collections return available zero counts.
-- Test Total Sale only after the owner rules are approved: each eligible/ineligible order/payment status, signature verification if relevant, full/partial refunds, mixed currency behavior, paise precision, and no unrelated payment detail. Before that, assert explicit unavailable state rather than a fabricated amount.
+- Test Total Sale against paid versus unpaid orders, missing totals, INR filtering, paise precision, empty collections, and no unrelated payment detail. The rule is a paid-order total snapshot; it does not independently reconcile payment-provider settlement or partial refunds.
 - Test strict query validation. Since v1 has no date range, confirm unsupported `from`/`to` are rejected. If a future date range is approved, add invalid order, maximum span, timezone/day-boundary, start-inclusive/end-exclusive, and DST tests before enabling it.
 - Test database aggregation failure returns redacted service-unavailable response, not zero. Check index query plans on representative fixtures as a non-flaky performance review, not a hard-coded wall-clock test.
 
@@ -156,7 +152,7 @@ Use `mongodb-memory-server` and deterministic synthetic fixtures only. Never loa
 
 ## 10. Dependencies and implementation order
 
-1. Owner approves this plan and confirms the metric semantics above, particularly Total Sale. Keep Total Sale visibly unavailable if its financial rule is still pending.
+1. Owner approved the INR paid-order total rule on 2026-12-15; do not merge totals across currencies without an approved conversion rule.
 2. Confirm the chosen product/customer count rules and current Order status vocabulary. Treat lack of migrated data as no evidence, not a fabricated value.
 3. Implement the protected read-only backend endpoint, query validation, aggregations, any justified indexes, and synthetic backend tests.
 4. Integrate the endpoint into the existing Dashboard cards and add loading/zero/unavailable/error/session states without redesign.
@@ -167,7 +163,7 @@ Later checkout/payment and order-management work is required for reliable, popul
 
 ## 11. Acceptance checklist
 
-- [x] Owner approved Phase 4.4 implementation and functional acceptance on 2026-12-09; Total Sale remains deferred.
+- [x] Owner approved Phase 4.4 implementation and functional acceptance on 2026-12-09; updated Total Sale semantics approved on 2026-12-15.
 - [x] `GET /api/admin/dashboard/analytics` uses active staff/session and `dashboard.view`; request is read-only.
 - [x] Seven values use the approved filters; unavailable metrics and legitimate zero values are distinct.
 - [x] Response contains aggregate counts only, with no customer/order/payment records.

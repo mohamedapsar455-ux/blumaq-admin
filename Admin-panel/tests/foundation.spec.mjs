@@ -1,7 +1,7 @@
 
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { routes } from '../src/routes/catalog.js';
 import { createAdminApi } from '../src/api/client.js';
 
@@ -29,7 +29,7 @@ test.beforeEach(async ({ page, baseURL }) => {
       }
       if (dashboardPageUrl.includes('dashboardDelay=1')) await new Promise((resolve) => setTimeout(resolve, 350));
       const metrics = {
-        totalSale: { availability: 'unavailable', value: null, reason: 'financial_rules_deferred' },
+        totalSale: { availability: 'available', value: 125000, currency: 'INR', unit: 'paise' },
         totalProducts: { availability: 'available', value: 18 },
         totalCustomers: { availability: 'available', value: 3 },
         orders: { pending: { availability: 'available', value: 1 }, confirmed: { availability: 'available', value: 2 }, processing: { availability: 'available', value: 0 }, delivered: { availability: 'available', value: 4 } },
@@ -702,10 +702,10 @@ test('shared components handle search, date bounds, toggles, paging, dialog and 
 });
 
 // TEST 6 — Reference desktop layout
-test('loads dashboard analytics and shows only the deferred sale metric as unavailable', async ({ page }) => {
+test('loads dashboard analytics and formats the paid sale total as INR', async ({ page }) => {
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  await expect(page.getByLabel(/Unavailable: Sales totals/)).toBeVisible();
+  await expect(page.locator('.headline-stats')).toContainText('₹1,250.00');
   await expect(page.locator('.headline-stats')).toContainText('18');
   await expect(page.locator('.headline-stats')).toContainText('3');
   await expect(page.locator('.status-stats')).toContainText('0');
@@ -714,7 +714,7 @@ test('loads dashboard analytics and shows only the deferred sale metric as unava
 test('shows the dashboard loading state while analytics are in flight', async ({ page }) => {
   await page.goto('/admin?dashboardDelay=1');
   await expect(page.getByRole('status')).toContainText('Loading dashboard analytics');
-  await expect(page.getByLabel(/Unavailable: Sales totals/)).toBeVisible();
+  await expect(page.locator('.headline-stats')).toContainText('₹1,250.00');
 });
 
 test('shows an API permission denial without hiding unrelated dashboard context', async ({ page }) => {
@@ -730,7 +730,7 @@ test('shows a retry action after analytics failure and recovers on retry', async
   await expect(page.getByRole('alert')).toContainText('temporarily unavailable');
   await page.evaluate(() => globalThis.history.replaceState({}, '', '/admin'));
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(page.getByLabel(/Unavailable: Sales totals/)).toBeVisible();
+  await expect(page.locator('.headline-stats')).toContainText('₹1,250.00');
   expect(attempts).toBeGreaterThanOrEqual(2);
 });
 test('captures desktop shell at reference raster dimensions', async ({ page }) => {
