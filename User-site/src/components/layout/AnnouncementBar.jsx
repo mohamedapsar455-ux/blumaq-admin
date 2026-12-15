@@ -1,32 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function AnnouncementBar({ items }) {
+export default function AnnouncementBar({ items, ticker }) {
   const [idx, setIdx] = useState(0);
   const [exiting, setExiting] = useState(null);
   const current = useRef(0);
+  const managed = ticker !== null && ticker !== undefined;
+  const messages = managed ? (ticker.messages || []).filter((item) => item.enabled && item.text?.trim()).sort((a, b) => a.displayOrder - b.displayOrder) : [];
+  const activeItems = managed ? messages.map((item) => item.text) : items;
+  const intervalMs = managed ? (ticker.intervalMs || 4000) : 3800;
 
   useEffect(() => {
-    const count = items?.length || 0;
+    const count = activeItems?.length || 0;
     if (count <= 1 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    current.current %= count;
+    setIdx(current.current);
     let transition;
     const interval = setInterval(() => {
       setExiting(current.current);
       current.current = (current.current + 1) % count;
       setIdx(current.current);
       transition = setTimeout(() => setExiting(null), 700);
-    }, 3800);
+    }, intervalMs);
     return () => { clearInterval(interval); clearTimeout(transition); };
-  }, [items?.length]);
+  }, [activeItems?.length, intervalMs]);
 
-  if (!items || items.length === 0) return null;
+  if ((managed && !ticker.enabled) || !activeItems || activeItems.length === 0) return null;
 
   return (
     <div className="promo">
-      {items.map((item, i) => (
+      {activeItems.map((item, i) => (
         <div
           key={i}
           className={`pi${i === idx ? ' on' : ''}${i === exiting ? ' out' : ''}`}
-          dangerouslySetInnerHTML={{ __html: item }}
+          {...(managed ? { children: item } : { dangerouslySetInnerHTML: { __html: item } })}
         />
       ))}
     </div>

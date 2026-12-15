@@ -5,7 +5,7 @@ import { useAuth } from '../auth/auth-context.js';
 import { ErrorState, FormCard, LoadingState, PageHeader, Pagination } from '../components/AdminComponents.jsx';
 
 const tabs = [
-  ['banner', 'Banner & Promo'], ['guide', 'Guide'],
+  ['banner', 'Banner & Promo'], ['guide', 'Guide'], ['ticker', 'Offers ticker'],
 ];
 const assetBase = `${api.defaults.baseURL.replace(/\/+$/, '')}/assets/`;
 const assetId = (value) => typeof value === 'string' ? value : value?._id || value?.id || '';
@@ -30,6 +30,7 @@ const blankRow = (section, path) => {
   if (path.endsWith('sizeRules')) return { categorySlug: '', field: 'ringSize', label: 'Size', options: [] };
   if (path.endsWith('solitaireSizes')) return { key: `size-${Date.now()}`, label: 'New size', carat: 0.5, approximateMm: 5.2, enabled: true, displayOrder: 0 };
   if (path.endsWith('images')) return { image: null, caption: '', displayOrder: 0 };
+  if (path.endsWith('messages')) return { text: 'New offer message', enabled: true, displayOrder: 0 };
   if (path.endsWith('.options')) return blankChoice();
   if (path.endsWith('purities') || path.endsWith('goldColours') || path.endsWith('typeGauge') || path.endsWith('diamondTypes')) return blankChoice();
   return section === 'options' ? blankChoice() : {};
@@ -283,7 +284,7 @@ export function CustomJewellerySettingsPage() {
     {!showRequests && !loading && settings && <>
       <div className="custom-settings-layout">
         <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
-          <p className="custom-settings-help">{section === 'banner' ? 'Upload the desktop banner image in a slide, then save Banner & Promo to update the customer site.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
+          <p className="custom-settings-help">{section === 'banner' ? 'Upload the desktop banner image in a slide, then save Banner & Promo to update the customer site.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : section === 'ticker' ? 'Enable the rolling announcement strip, choose its speed, and manage up to 20 offer messages.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
           <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={uploadAsset} />
           {section === 'guide' && <section className="custom-guide-included"><div><strong>Included customer guides</strong><small>These two diamond guides are available to customers in the Guide popup.</small></div><div className="custom-guide-included-grid"><figure><img src="/assets/b/4c-cut.webp" alt="Diamond cut grade guide" /><figcaption>Diamond cut grade</figcaption></figure><figure><img src="/assets/b/4c-carat.webp" alt="Diamond carat and size guide" /><figcaption>Diamond carat and size</figcaption></figure></div></section>}
           {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}

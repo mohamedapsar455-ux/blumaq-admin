@@ -71,6 +71,7 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .promo .pi.on{opacity:1;transform:none}
 .promo .pi.out{opacity:0;transform:translateY(-100%)}
 .promo b{color:var(--gold2);font-weight:500}
+@media(max-width:600px){.promo{height:30px;font-size:10px;letter-spacing:.015em}.promo .pi{width:100%;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 /* ---------- header ---------- */
 .hdr{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 0 var(--line);transition:box-shadow .3s}
