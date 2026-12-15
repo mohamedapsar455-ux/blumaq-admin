@@ -1,17 +1,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import api from '../api/client.js';
-import { useAuth } from '../auth/auth-context.js';
-import {
-  BadgeCheck,
-  ChartNoAxesCombined,
-  ClipboardList,
-  Package,
-  PackageCheck,
-  PieChart,
-  UsersRound,
-} from 'lucide-react';
 
 import {
   FormCard,
@@ -24,8 +13,17 @@ import {
 
 import { pageTabs } from '../routes/catalog.js';
 
+const DashboardEmoji = ({ children, className, ...props }) => <span {...props} className={`${className || ''} dashboard-emoji`}>{children}</span>;
+const AnalyticsIcon = (props) => <DashboardEmoji {...props}>🎊</DashboardEmoji>;
+const SaleIcon = (props) => <DashboardEmoji {...props}>💰</DashboardEmoji>;
+const ProductIcon = (props) => <DashboardEmoji {...props}>👕</DashboardEmoji>;
+const CustomerIcon = (props) => <DashboardEmoji {...props}>👥</DashboardEmoji>;
+const PendingIcon = (props) => <DashboardEmoji {...props}>🕒</DashboardEmoji>;
+const ConfirmedIcon = (props) => <DashboardEmoji {...props}>✅</DashboardEmoji>;
+const ProcessingIcon = (props) => <DashboardEmoji {...props}>📦</DashboardEmoji>;
+const DeliveredIcon = (props) => <DashboardEmoji {...props}>🚚</DashboardEmoji>;
+
 export function Dashboard() {
-  const { hasPermission } = useAuth();
   const [state, setState] = useState({ status: 'loading', metrics: null, error: null });
   const requestMetrics = useCallback(() => api.get('/admin/dashboard/analytics'), []);
   const retry = useCallback(() => {
@@ -46,23 +44,14 @@ export function Dashboard() {
     return () => { active = false; };
   }, [requestMetrics]);
   const metric = (value) => value?.availability === 'available' && Number.isFinite(value.value) ? value.value : null;
-  const editingLinks = [
-    { title: 'Homepage banners', description: 'Replace desktop and mobile banner images.', path: '/admin/banner/list', permission: 'banner.view' },
-    { title: 'Product photos', description: 'Upload, reorder, or remove product images.', path: '/admin/product/list/in_house', permission: 'product.view' },
-    { title: 'Category images', description: 'Update category tiles and category banners.', path: '/admin/category/view', permission: 'category.view' },
-    { title: 'Offer strip', description: 'Edit and activate the announcement shown on the site.', path: '/admin/business-settings/announcement', permission: 'promotion.announcement' },
-    { title: 'Media library', description: 'Find and manage images used across the storefront.', path: '/admin/media', permission: 'asset.view' },
-  ].filter((item) => hasPermission(item.permission));
-
   return (
     <>
-      <PageHeader title="Dashboard" subtitle="Use these shortcuts to update the main content customers see." />
-
-      {!!editingLinks.length && <FormCard title="Storefront quick edits"><div className="dashboard-shortcuts">{editingLinks.map((item) => <Link key={item.path} to={item.path} className="dashboard-shortcut"><strong>{item.title}<span aria-hidden="true">â†’</span></strong><small>{item.description}</small></Link>)}</div></FormCard>}
+      <PageHeader title="Dashboard" subtitle="Welcome message." />
 
       <FormCard
         title="Business Analytics"
-        icon={PieChart}
+        icon={AnalyticsIcon}
+        className="dashboard-analytics"
       >
         {state.status === 'loading' && <LoadingState message="Loading dashboard analytics…" />}
         {state.status === 'error' && <ErrorState message={state.error?.status === 503 ? 'Dashboard analytics are temporarily unavailable.' : 'Unable to load dashboard analytics.'} onRetry={retry} />}
@@ -73,21 +62,21 @@ export function Dashboard() {
             label="Total Sale"
             value={metric(state.metrics?.totalSale)}
             unavailableReason="Sales totals are unavailable while financial reporting rules are being defined."
-            icon={ChartNoAxesCombined}
+            icon={SaleIcon}
             color="#ec727b"
           />
 
           <StatsCard
             label="Total Products"
             value={metric(state.metrics?.totalProducts)}
-            icon={Package}
+            icon={ProductIcon}
             color="#ad752b"
           />
 
           <StatsCard
             label="Total Customers"
             value={metric(state.metrics?.totalCustomers)}
-            icon={UsersRound}
+            icon={CustomerIcon}
             color="#658ac6"
           />
         </div>
@@ -97,7 +86,7 @@ export function Dashboard() {
             compact
             label="Pending"
             value={metric(state.metrics?.orders?.pending)}
-            icon={ClipboardList}
+            icon={PendingIcon}
             color="#0076bc"
           />
 
@@ -105,7 +94,7 @@ export function Dashboard() {
             compact
             label="Confirmed"
             value={metric(state.metrics?.orders?.confirmed)}
-            icon={BadgeCheck}
+            icon={ConfirmedIcon}
             color="#0c9872"
           />
 
@@ -113,7 +102,7 @@ export function Dashboard() {
             compact
             label="Processing"
             value={metric(state.metrics?.orders?.processing)}
-            icon={Package}
+            icon={ProcessingIcon}
             color="#b64949"
           />
 
@@ -121,7 +110,7 @@ export function Dashboard() {
             compact
             label="Delivered"
             value={metric(state.metrics?.orders?.delivered)}
-            icon={PackageCheck}
+            icon={DeliveredIcon}
             color="#0076bc"
           />
         </div>
