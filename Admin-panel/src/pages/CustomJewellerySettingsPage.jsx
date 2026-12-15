@@ -129,7 +129,7 @@ function SettingNode({ value, name, path, section, onChange, onRemove, onMove, a
     : <input value={value ?? ''} onChange={(event) => change(event.target.value)} />}</label>;
 }
 
-function Preview({ section, value }) {
+export function Preview({ section, value }) {
   if (!value) return null;
   if (section === 'banner') {
     return <aside className="custom-settings-preview" style={{ '--custom-start': value.backgroundStart, '--custom-end': value.backgroundEnd, '--custom-text': value.textColor, '--custom-cta': value.ctaColor }}>
@@ -285,10 +285,10 @@ export function CustomJewellerySettingsPage() {
         <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
           <p className="custom-settings-help">{section === 'banner' ? 'Upload the desktop banner image in a slide, then save Banner & Promo to update the customer site.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
           <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={uploadAsset} />
+          {section === 'guide' && <section className="custom-guide-included"><div><strong>Included customer guides</strong><small>These two diamond guides are available to customers in the Guide popup.</small></div><div className="custom-guide-included-grid"><figure><img src="/assets/b/4c-cut.webp" alt="Diamond cut grade guide" /><figcaption>Diamond cut grade</figcaption></figure><figure><img src="/assets/b/4c-carat.webp" alt="Diamond carat and size guide" /><figcaption>Diamond carat and size</figcaption></figure></div></section>}
           {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}
           <div className="custom-settings-actions"><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button><span>Version {settings.__v}</span></div>
         </FormCard>
-        <FormCard title="Live preview" className="custom-settings-preview-card"><Preview section={section} value={settings[section]} /></FormCard>
       </div>
     </>}
   </main>;
