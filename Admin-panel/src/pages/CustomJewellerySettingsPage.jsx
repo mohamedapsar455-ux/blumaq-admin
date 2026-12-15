@@ -5,7 +5,7 @@ import { useAuth } from '../auth/auth-context.js';
 import { ErrorState, FormCard, LoadingState, PageHeader, Pagination } from '../components/AdminComponents.jsx';
 
 const tabs = [
-  ['banner', 'Banner & Promo'], ['guide', 'Guide'], ['ticker', 'Offers ticker'],
+  ['banner', 'Banner & Promo'], ['form', 'Form & fields'], ['options', 'Options & pricing'], ['guide', 'Guide'], ['ticker', 'Offers ticker'],
 ];
 const assetBase = `${api.defaults.baseURL.replace(/\/+$/, '')}/assets/`;
 const assetId = (value) => typeof value === 'string' ? value : value?._id || value?.id || '';
@@ -130,16 +130,20 @@ function SettingNode({ value, name, path, section, onChange, onRemove, onMove, a
     : <input value={value ?? ''} onChange={(event) => change(event.target.value)} />}</label>;
 }
 
-export function Preview({ section, value }) {
+export function Preview({ section, value, assets = [] }) {
   if (!value) return null;
   if (section === 'banner') {
+    const slide = value.slides?.find((item) => item.enabled) || value.slides?.[0];
+    const image = assets.find((asset) => asset._id === assetId(slide?.desktopImage));
     return <aside className="custom-settings-preview" style={{ '--custom-start': value.backgroundStart, '--custom-end': value.backgroundEnd, '--custom-text': value.textColor, '--custom-cta': value.ctaColor }}>
+      {image && <img className="custom-settings-preview-image" src={`${assetBase}${image._id}/m`} alt="Selected banner preview" />}
       <div><small>{value.eyebrow}</small><h2>{value.heading}</h2><p>{value.tagline}</p><p>{value.description}</p><button type="button">{value.ctaText}</button><ul>{(value.trustPoints || []).map((point, index) => <li key={`${point.text}-${index}`}>{point.text}</li>)}</ul></div>
     </aside>;
   }
-  if (section === 'form') return <div className="custom-settings-summary"><strong>{value.popupHeading}</strong><p>{value.subtitle}</p><ol>{(value.steps || []).map((step) => <li key={step.key}>{step.label}</li>)}</ol><small>{(value.fields || []).filter((field) => field.enabled).length} active fields configured</small></div>;
-  if (section === 'options') return <div className="custom-settings-summary"><strong>Options preview</strong><p>{(value.purities || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No purity options enabled'}</p><p>{(value.goldColours || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No gold colours enabled'}</p><small>{value.budget?.enabled ? `Budget range: ₹${(value.budget.minPaise / 100).toLocaleString('en-IN')} – ₹${(value.budget.maxPaise / 100).toLocaleString('en-IN')}` : 'Budget selection disabled'}</small></div>;
-  return <div className="custom-settings-summary"><strong>Guide preview</strong><p>{value.enabled ? value.buttonText : 'Guide is disabled'}</p><small>{value.images?.length || 0} chart image(s) configured</small></div>;
+  if (section === 'form') return <div className="custom-settings-summary"><strong>{value.popupHeading}</strong><p>{value.subtitle}</p><ol>{(value.steps || []).map((step) => <li key={step.key}>{step.label}</li>)}</ol><div className="custom-preview-fields">{(value.fields || []).filter((field) => field.enabled).map((field) => <span key={field.key}>{field.label}{field.required ? ' *' : ''}</span>)}</div></div>;
+  if (section === 'options') return <div className="custom-settings-summary"><strong>Customer choices</strong><p><b>Gold purity</b><br />{(value.purities || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No purity options enabled'}</p><p><b>Gold colour</b><br />{(value.goldColours || []).filter((item) => item.enabled).map((item) => item.label).join(' · ') || 'No gold colours enabled'}</p><small>{value.budget?.enabled ? `Budget range: ₹${(value.budget.minPaise / 100).toLocaleString('en-IN')} – ₹${(value.budget.maxPaise / 100).toLocaleString('en-IN')}` : 'Budget selection disabled'}</small></div>;
+  if (section === 'guide') return <div className="custom-settings-summary"><strong>Guide preview</strong><p>{value.enabled ? value.buttonText : 'Guide is disabled'}</p><small>{value.images?.length || 0} chart image(s) configured</small></div>;
+  return <div className="custom-settings-summary"><strong>{value.enabled ? 'Offers ticker is active' : 'Offers ticker is paused'}</strong><p>Message interval: {(value.intervalMs || 0) / 1000} seconds</p><ul>{(value.messages || []).filter((message) => message.enabled).map((message, index) => <li key={`${message.text}-${index}`}>{message.text}</li>)}</ul></div>;
 }
 
 function CustomerRequestCard({ row }) {
@@ -290,6 +294,7 @@ export function CustomJewellerySettingsPage() {
           {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}
           <div className="custom-settings-actions"><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button><span>Version {settings.__v}</span></div>
         </FormCard>
+        <FormCard title="Live customer preview" className="custom-settings-preview-card"><Preview section={section} value={settings[section]} assets={assets} /></FormCard>
       </div>
     </>}
   </main>;

@@ -1,0 +1,37 @@
+:root {
+  --admin-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --admin-font-size: 14px;
+  --admin-line-height: 1.5;
+  --admin-text: #334257;
+  --admin-muted: #64748b;
+  --admin-page: #f8f9fb;
+  --admin-surface: #ffffff;
+
+  --sidebar-blue: #063a75;
+  --nav-text: #d4e4f7;
+  --nav-muted: #b1c9e3;
+  --nav-active: #adffbe;
+  --primary: #0076bc;
+  --primary-hover: #0065a2;
+  --border: #e2e8f0;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0076bc;
+  --text-muted: var(--admin-muted);
+
+  --admin-sidebar-width: clamp(260px, 16.9vw, 324px);
+  --admin-header-height: 75px;
+  --admin-content-inset: clamp(28px, 2.1vw, 40px);
+  --admin-space-1: 4px;
+  --admin-space-2: 8px;
+  --admin-space-3: 12px;
+  --admin-space-4: 16px;
+  --admin-space-5: 20px;
+  --admin-space-6: 24px;
+  --admin-space-8: 32px;
+}
