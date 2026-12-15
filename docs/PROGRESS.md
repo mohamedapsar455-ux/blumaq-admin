@@ -1407,6 +1407,12 @@ Added `CustomJewelleryPromo` below the homepage’s existing collection poster s
 
 **Verification:** monorepo User-site lint passed, production build passed, and full Vitest suite passed **123/123**. Both repos’ targeted lint and focused promo tests passed **2/2**; standalone User-site production build passed. Standalone full lint reports pre-existing unused `settings` and synchronous effect state updates in `src/pages/ProductPage.jsx`; standalone full tests report two existing rolling-rate test failures in `tests/components.test.jsx` (the rendered rolling digits split the `Gold 22K` text and the overflow assertion does not pass). Admin changed-file lint and build passed; full Admin lint has the pre-existing unused `mkdir` in `tests/foundation.spec.mjs`. No production backend or website was used.
 
+## 2026-12-15 — Customer promo visual refinement
+
+Reviewed the owner’s live screenshots. The existing settings endpoint is now present in the deployed backend (unauthenticated probe of its protected Admin route returns 401, as expected), while the screenshot’s earlier Admin 404 predates that backend push. The customer promo appeared as an oversized empty gradient because default settings have no selected banner image. Refined it into a compact dark-navy/gold split composition, using existing homepage poster artwork from the homepage API as the image fallback. If both the Admin slide and poster media lack images, a faceted-gem decoration keeps the panel intentional. Applied the same change to the monorepo and standalone customer-site copies.
+
+**Verification:** both copies pass targeted ESLint and focused component tests **2/2**; both production builds pass. Existing bundle-size advisory remains. No live settings endpoint that can initialize production data was called.
+
 **Remaining:** Phase 5 popup, Phase 6 uploads/Guide, Phase 7 verified payment, Phase 8 Admin order queue, and Phase 9 integration remain. The chart image and provider setup blockers are unchanged. No deployment was performed.
 
 ## 2026-12-15 — Live-site visibility diagnosis
