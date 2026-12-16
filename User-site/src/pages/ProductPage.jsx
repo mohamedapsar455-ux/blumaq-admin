@@ -388,7 +388,7 @@ export default function ProductPage() {
               })}
             </div>
 
-            {selectedQuote && <div className="prow" style={{ marginTop: 8, flexWrap: 'wrap' }}>
+            <div className="prow" style={{ marginTop: 8, flexWrap: 'wrap' }}>
               <span>{sel.pur} price</span>{comparePricePaise > displayPricePaise && <s className="pdp-compare-price">{formatPrice(comparePricePaise)}</s>}<b style={{ fontSize: 24, color: 'var(--navy)' }}>{formatPrice(displayPricePaise)}</b>
               <button className="btn line sm" type="button" onClick={() => setShowPriceChart((visible) => !visible)}>
                 {showPriceChart ? 'Hide chart' : 'View chart'}
@@ -396,7 +396,7 @@ export default function ProductPage() {
               <button className="btn line sm" type="button" onClick={() => setShowPriceCalculation((visible) => !visible)}>
                 {showPriceCalculation ? 'Hide calculation' : 'Price calculation'}
               </button>
-            </div>}
+            </div>
             {showPriceCalculation && selectedQuote && <div className="pbox pdp-price-calculation" style={{ marginTop: 10 }}>
               <strong>How this price is calculated</strong>
               {p.grossWeightG != null && <div><span>Gross weight</span><b>{Number(p.grossWeightG).toFixed(3)} g</b></div>}

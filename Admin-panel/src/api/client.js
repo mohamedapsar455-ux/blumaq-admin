@@ -82,7 +82,9 @@ export function createAdminApi(baseURL = import.meta.env?.PROD ? '/api' : import
     }
     if (axios.isCancel(error)) throw error;
     const status = error.response?.status ?? null;
-    const message = error.response?.data?.error?.code === 'CSRF_INVALID' ? 'Session validation failed. Sign in again.' : messages[status] ?? (status === null ? 'Unable to reach the server.' :
+    const serverError = error.response?.data?.error;
+    const safeServerMessage = serverError?.code && serverError.code !== 'INTERNAL_ERROR' ? serverError.message : null;
+    const message = serverError?.code === 'CSRF_INVALID' ? 'Session validation failed. Sign in again.' : messages[status] ?? safeServerMessage ?? (status === null ? 'Unable to reach the server.' :
       status >= 500 ? 'The server could not complete the request.' : 'The request could not be completed.');
     throw Object.assign(new Error(message), { status, code: error.response?.data?.error?.code });
   });
