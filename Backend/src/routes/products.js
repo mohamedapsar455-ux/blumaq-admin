@@ -279,13 +279,16 @@ function createRouter(env) {
       const product = await Product.findOne({
         $or: [{ slug: key.toLowerCase() }, { sku: key.toUpperCase() }],
         ...await activeProductFilter(env),
-      }).select('priceChart').lean();
+      }).select('priceChart goldWeightG').lean();
       if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
       if (!product.priceChart?.length) return fail(res, 'Product price chart is not configured', 404, 'PRICE_CHART_UNAVAILABLE');
       const rate = await MetalRate.findOne({ metal: 'gold', karat: input.karat, effectiveFrom: { $lte: new Date() } })
         .sort({ effectiveFrom: -1, _id: -1 }).select('ratePerG effectiveFrom').lean();
       if (!rate) return fail(res, `Current ${input.karat} KT gold rate is unavailable`, 503, 'GOLD_RATE_UNAVAILABLE');
-      const quote = quoteProductPriceChart(product.priceChart, rate.ratePerG.toString(), input.karat);
+      const rows = product.priceChart.some((row) => row.kind === 'gold') || !product.goldWeightG
+        ? product.priceChart
+        : [{ component: `${input.karat} KT Gold`, kind: 'gold', weightG: product.goldWeightG }, ...product.priceChart];
+      const quote = quoteProductPriceChart(rows, rate.ratePerG.toString(), input.karat);
       return success(res, {
         karat: input.karat, currency: 'INR', ratePerG: Number(quote.ratePerG), rateEffectiveFrom: rate.effectiveFrom,
         rows: quote.breakdown.map((row) => ({ component: row.component, kind: row.kind,
@@ -534,7 +537,10 @@ function createRouter(env) {
             const rate = await MetalRate.findOne({ metal: 'gold', karat, effectiveFrom: { $lte: new Date() } })
               .sort({ effectiveFrom: -1, _id: -1 }).session(session).select('ratePerG').lean();
             if (!rate) throw new AppError(`Current ${karat} KT gold rate is unavailable`, 409, 'GOLD_RATE_UNAVAILABLE');
-            approvedPrice = quoteProductPriceChart(doc.priceChart, rate.ratePerG.toString(), karat).totalPaise;
+            const rows = doc.priceChart.some((row) => row.kind === 'gold') || !doc.goldWeightG
+              ? doc.priceChart
+              : [{ component: `${karat} KT Gold`, kind: 'gold', weightG: doc.goldWeightG }, ...doc.priceChart];
+            approvedPrice = quoteProductPriceChart(rows, rate.ratePerG.toString(), karat).totalPaise;
           }
           if (!Number.isInteger(approvedPrice) || approvedPrice <= 0) throw new AppError('A positive chart or manual price must be present before price verification', 409, 'PRICE_UNAVAILABLE');
           doc.pricePaise = approvedPrice;
