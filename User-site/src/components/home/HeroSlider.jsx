@@ -42,9 +42,9 @@ const SLIDES = [
 const INTERVAL = 6000;
 
 export default function HeroSlider({ banners = [] } = {}) {
-  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 700px)').matches);
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 899px)').matches);
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 700px)');
+    const query = window.matchMedia('(max-width: 899px)');
     const change = () => setMobile(query.matches);
     query.addEventListener?.('change', change);
     return () => query.removeEventListener?.('change', change);
@@ -56,8 +56,11 @@ export default function HeroSlider({ banners = [] } = {}) {
 
   const activeBanner = banners.find((item) => item.displayOrder === current);
   const activeBannerImage = mobile && (activeBanner?.mobileImage || activeBanner?.image);
-  const activeBannerHeight = activeBannerImage?.width && activeBannerImage?.height
-    ? ((100 * activeBannerImage.height / activeBannerImage.width).toFixed(3) + 'vw')
+  const activeBannerVariant = activeBannerImage?.variants?.find((variant) => variant.name === 'original') || activeBannerImage?.variants?.find((variant) => variant.name === 'l');
+  const activeBannerWidth = activeBannerImage?.width || activeBannerVariant?.width;
+  const activeBannerImageHeight = activeBannerImage?.height || activeBannerVariant?.height;
+  const activeBannerHeight = activeBannerWidth && activeBannerImageHeight
+    ? ((100 * activeBannerImageHeight / activeBannerWidth).toFixed(3) + 'vw')
     : undefined;
 
   const go = useCallback((n) => {
