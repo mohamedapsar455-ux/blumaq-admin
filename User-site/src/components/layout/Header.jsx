@@ -67,6 +67,14 @@ export default function Header({ categories = [], rates, media }) {
         </div>
       </div>
 
+      {rates?.gold22 > 0 && (
+        <div className="mobile-gold-rate" aria-label={`Gold 22 karat rate ${Math.round(rates.gold22).toLocaleString('en-IN')} rupees per gram`}>
+          <span className="mobile-gold-rate-dot" aria-hidden="true" />
+          <span><strong>Gold 22K</strong> ₹{Math.round(rates.gold22).toLocaleString('en-IN')}/g</span>
+          {rates.date && <span className="mobile-gold-rate-date">· {rates.date}</span>}
+        </div>
+      )}
+
       <MegaMenu categories={categories} rates={rates} media={media} />
     </header>
   );
