@@ -33,7 +33,18 @@ export function OfferPopupPage() {
   async function save(event) {
     event.preventDefault(); setSaving(true); setError(''); setMessage('');
     try {
-      const payload = { ...form, image: assetId(form.image) || null, delaySeconds: Number(form.delaySeconds), startsAt: utcDateTime(form.startsAt), endsAt: utcDateTime(form.endsAt) };
+      const payload = {
+        version: form.version,
+        image: assetId(form.image) || null,
+        heading: form.heading,
+        description: form.description,
+        ctaText: form.ctaText,
+        ctaLink: form.ctaLink,
+        enabled: Boolean(form.enabled),
+        delaySeconds: Number(form.delaySeconds),
+        startsAt: utcDateTime(form.startsAt),
+        endsAt: utcDateTime(form.endsAt),
+      };
       await api.put('/admin/content/offer-popup', payload);
       setMessage('Offer popup saved. The customer homepage will use the new settings.');
       await load();
