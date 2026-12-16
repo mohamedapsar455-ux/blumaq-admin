@@ -15,7 +15,6 @@ import useUiStore from '@/stores/uiStore';
 import useSiteData from '@/hooks/useSiteData';
 
 const PUR = [
-  { k: '14 KT' },
   { k: '18 KT' },
   { k: '22 KT' },
 ];
@@ -52,6 +51,8 @@ export default function ProductPage() {
   const productCode = code || searchParams.get('code') || '';
 
   const [product, setProduct] = useState(null);
+  const [priceQuotes, setPriceQuotes] = useState({});
+  const [showPriceChart, setShowPriceChart] = useState(false);
   const [loadedCode, setLoadedCode] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [recent, setRecent] = useState(null);
@@ -96,6 +97,23 @@ export default function ProductPage() {
   const buyRef = useRef(null);
   const sizeRef = useRef(null);
   const recentRef = useRef(null);
+
+  useEffect(() => {
+    if (!product?.sku) return undefined;
+    let cancelled = false;
+    setPriceQuotes({});
+    Promise.all([18, 22].map(async (karat) => {
+      try {
+        const { data } = await api.get(`/products/${encodeURIComponent(product.sku)}/price`, { params: { karat } });
+        return [karat, data?.data || null];
+      } catch {
+        return [karat, null];
+      }
+    })).then((entries) => {
+      if (!cancelled) setPriceQuotes(Object.fromEntries(entries.filter(([, quote]) => quote)));
+    });
+    return () => { cancelled = true; };
+  }, [product?.sku]);
 
   useEffect(() => {
     let cancelled = false;
@@ -222,6 +240,9 @@ export default function ProductPage() {
   const sizes = getSizes(catSlug);
   const showSize = needsSize(catSlug);
   const gold22Rate = rates?.gold22 || 0;
+  const selectedKarat = Number.parseInt(sel.pur, 10);
+  const selectedQuote = priceQuotes[selectedKarat];
+  const displayPricePaise = selectedQuote?.totalPaise ?? p.pricePaise;
 
   function scrollGallery(idx) {
     if (galleryRef.current) {
@@ -348,7 +369,8 @@ export default function ProductPage() {
             {/* Purity options */}
             <div className="pur">
               {PUR.map((x) => {
-                const pVal = p.pricePaise;
+                const purityKarat = Number.parseInt(x.k, 10);
+                const pVal = priceQuotes[purityKarat]?.totalPaise ?? p.pricePaise;
                 return (
                   <button
                     key={x.k}
@@ -362,6 +384,22 @@ export default function ProductPage() {
                 );
               })}
             </div>
+
+            {selectedQuote && <div className="prow" style={{ marginTop: 8 }}>
+              <span>{sel.pur} price</span><b style={{ fontSize: 24, color: 'var(--navy)' }}>{formatPrice(displayPricePaise)}</b>
+              <button className="btn line sm" type="button" onClick={() => setShowPriceChart((visible) => !visible)}>
+                {showPriceChart ? 'Hide chart' : 'View chart'}
+              </button>
+            </div>}
+            {showPriceChart && selectedQuote && <div className="pbox" style={{ marginTop: 10 }}>
+              {selectedQuote.breakdown.map((row, index) => <div key={`${row.component}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '5px 0' }}>
+                <span>{row.component}{row.kind === 'gold' ? ` (${row.weightG || ''} g × ₹${Number(selectedQuote.ratePerG).toLocaleString('en-IN')}/g)` : ''}</span>
+                <b>{row.kind === 'discount' ? '−' : ''}{formatPrice(row.amountPaise)}</b>
+              </div>)}
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8 }}><span>Subtotal</span><b>{formatPrice(selectedQuote.subtotalPaise)}</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 5 }}><span>GST ({selectedQuote.gstPercent}%)</span><b>{formatPrice(selectedQuote.gstPaise)}</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid #e8e2d9', marginTop: 8 }}><b>Total</b><b>{formatPrice(selectedQuote.totalPaise)}</b></div>
+            </div>}
 
             <div className="pnote">
               Price inclusive of GST · Final value confirmed against today's gold rate
@@ -538,7 +576,7 @@ export default function ProductPage() {
       <div className={`pbar${stickyShow ? ' show' : ''}`}>
         <div className="pp">
           <small>{sel.pur} · {sel.col} Gold · {sel.q}</small>
-          <b>{formatPrice(p.pricePaise)}</b>
+          <b>{formatPrice(displayPricePaise)}</b>
         </div>
         <button className="btn line sm" onClick={() => openModal('enquiry', { code: p.sku })} style={{ height: 44 }}>
           <Icon name="mail" className="s" />
@@ -554,7 +592,7 @@ export default function ProductPage() {
         </div>
         <div className="pu">
           <span>{sel.pur} · {sel.col} Gold · {sel.q}</span>
-          <b>{formatPrice(p.pricePaise)}</b>
+          <b>{formatPrice(displayPricePaise)}</b>
         </div>
         <button className="btn gold" onClick={doAdd}>Add to cart</button>
       </div>

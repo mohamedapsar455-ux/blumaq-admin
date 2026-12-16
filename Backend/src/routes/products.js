@@ -12,6 +12,8 @@ const { success, created, paginated, fail } = require('../utils/response');
 const { AppError } = require('../utils/AppError');
 const Brand = require('../models/Brand');
 const Asset = require('../models/Asset');
+const MetalRate = require('../models/MetalRate');
+const { quoteProductPriceChart } = require('../services/product-price-chart.service');
 const { randomBytes } = require('node:crypto');
 
 const decimalInput = z.string().regex(/^\d+(\.\d{1,6})?$/, 'Use a plain decimal string with up to six fractional places');
@@ -31,6 +33,15 @@ const productBody = z.object({
   taxPercent: z.number().min(0).max(100).optional(), discount: z.object({ type: z.enum(['flat','percentage']), value: z.number().nonnegative() }).strict().optional(),
   minOrderQty: z.number().int().min(1).max(100000).optional(), shippingCostPaise: z.number().int().min(0).optional(), shippingMultiplyQty: z.boolean().optional(),
   priceOverridePaise: z.number().int().min(0).optional(), compareAtPaise: z.number().int().min(0).optional(),
+  priceChart: z.array(z.object({
+    component: z.string().trim().min(1).max(100),
+    kind: z.enum(['gold', 'charge', 'discount']),
+    weightG: decimalInput.optional(),
+    valuePaise: z.number().int().min(0).optional(),
+  }).strict().superRefine((row, ctx) => {
+    if (row.kind === 'gold' && row.weightG === undefined) ctx.addIssue({ code: 'custom', path: ['weightG'], message: 'Gold rows require a weight' });
+    if (row.kind !== 'gold' && row.valuePaise === undefined) ctx.addIssue({ code: 'custom', path: ['valuePaise'], message: 'Charge and discount rows require an amount' });
+  })).max(30).optional(),
   images: z.array(z.object({ asset: z.string().min(1), order: z.number().int().min(0), alt: z.string().max(250).optional() }).strict()).max(20).optional(),
   thumbnail: z.string().optional(), youtubeUrl: z.string().url().max(500).refine((value) => value.startsWith('https://'), 'YouTube URL must use HTTPS').optional(), metaTitle: z.string().max(200).optional(),
   metaDescription: z.string().max(500).optional(), metaImage: z.string().optional(),
@@ -256,6 +267,25 @@ function createRouter(env) {
         metal: counts(facets.metal),
         tag: counts(facets.tag),
       });
+    } catch (err) { next(err); }
+  });
+
+  // ---- Public: live product price chart quote ----
+  router.get('/:slugOrCode/price', async (req, res, next) => {
+    try {
+      const input = parseRequest(z.object({ karat: z.coerce.number().int().refine((value) => [18, 22].includes(value)) }).strict(), req.query, res);
+      if (!input) return;
+      const key = req.params.slugOrCode;
+      const product = await Product.findOne({
+        $or: [{ slug: key.toLowerCase() }, { sku: key.toUpperCase() }],
+        ...await activeProductFilter(env),
+      }).select('priceChart').lean();
+      if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
+      if (!product.priceChart?.length) return fail(res, 'Product price chart is not configured', 404, 'PRICE_CHART_UNAVAILABLE');
+      const rate = await MetalRate.findOne({ metal: 'gold', karat: input.karat, effectiveFrom: { $lte: new Date() } })
+        .sort({ effectiveFrom: -1, _id: -1 }).select('ratePerG').lean();
+      if (!rate) return fail(res, `Current ${input.karat} KT gold rate is unavailable`, 503, 'GOLD_RATE_UNAVAILABLE');
+      return success(res, quoteProductPriceChart(product.priceChart, rate.ratePerG.toString(), input.karat));
     } catch (err) { next(err); }
   });
 
@@ -488,8 +518,15 @@ function createRouter(env) {
         if (!doc) return null;
         if (doc.__v !== body.version) throw new AppError('Product changed since it was loaded; reload and retry', 409, 'VERSION_CONFLICT');
         if (body.kind === 'price' && body.verified) {
-          const approvedPrice = doc.priceOverridePaise ?? doc.pricePaise;
-          if (!Number.isInteger(approvedPrice) || approvedPrice <= 0) throw new AppError('A positive manual price must be present before price verification', 409, 'PRICE_UNAVAILABLE');
+          let approvedPrice = doc.priceOverridePaise ?? doc.pricePaise;
+          if (doc.priceChart?.length) {
+            const karat = [18, 22].includes(doc.goldKarat) ? doc.goldKarat : 18;
+            const rate = await MetalRate.findOne({ metal: 'gold', karat, effectiveFrom: { $lte: new Date() } })
+              .sort({ effectiveFrom: -1, _id: -1 }).session(session).select('ratePerG').lean();
+            if (!rate) throw new AppError(`Current ${karat} KT gold rate is unavailable`, 409, 'GOLD_RATE_UNAVAILABLE');
+            approvedPrice = quoteProductPriceChart(doc.priceChart, rate.ratePerG.toString(), karat).totalPaise;
+          }
+          if (!Number.isInteger(approvedPrice) || approvedPrice <= 0) throw new AppError('A positive chart or manual price must be present before price verification', 409, 'PRICE_UNAVAILABLE');
           doc.pricePaise = approvedPrice;
         }
         doc[field] = body.verified ? 'verified' : 'pending'; doc.__v += 1; await doc.save({ session }); return doc;

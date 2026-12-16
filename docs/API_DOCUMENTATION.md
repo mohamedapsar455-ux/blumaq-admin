@@ -31,7 +31,7 @@
 | Announcement | `GET /api/announcement` |
 | Latest products | `GET /api/deal-of-day` |
 | Categories | `GET /api/categories` (active, ordered, with stats) · `GET /api/categories/:slug` |
-| Products | `GET /api/products?cat=rings&cat=earrings&price=u25&metal=…&tag=…&q=…&sort=price_asc&page=1` · `GET /api/products/facets` (catalogue-wide counts keyed by price band, metal and tag) · `GET /api/products/:sku` (or slug) · `GET /api/products/:sku/related` (planned) · `GET /api/products/:sku/price?purity=18&quality=GH-SI` (planned) |
+| Products | `GET /api/products?cat=rings&cat=earrings&price=u25&metal=…&tag=…&q=…&sort=price_asc&page=1` · `GET /api/products/facets` (catalogue-wide counts keyed by price band, metal and tag) · `GET /api/products/:sku` (or slug) · `GET /api/products/:sku/price?karat=18|22` (public verified product chart quote using the current central gold rate) · `GET /api/products/:sku/related` (planned) |
 | Search | `GET /api/search?q=&limit=5` (header dropdown) |
 | Assets | `GET /api/assets/:id` (public only; `?variant=s\|l`; `Range` supported for video; ETag/304) |
 | Blogs | `GET /api/blogs` · `GET /api/blogs/:slug` · `GET /api/blog-categories` |

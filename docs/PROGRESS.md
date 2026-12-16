@@ -24,6 +24,12 @@ Added `/our-story` and its legacy SEO alias to the main customer app, using the 
 
 ## Current phase
 
+### 2026-12-16 — Product chart pricing sync
+
+Persisted each product's admin price-chart rows, added a public backend quote for 18 KT and 22 KT using current central rates, and connected the storefront selector and View chart panel to those quotes. Gold row values are calculated from weight, so admins enter the product's weight rather than a separate 22 KT amount. Price verification now approves the calculated chart total for the product's default karat. See `PRICING_ENGINE.md` for the approved formula.
+
+**Verification:** `git diff --check` passed. No automated tests have been run. Build and remote push are pending.
+
 **Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).**
 
 ### 2026-12-11 — Production Vercel CORS 403
