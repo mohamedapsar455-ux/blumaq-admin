@@ -33,7 +33,7 @@
 | Categories | `GET /api/categories` (active, ordered, with stats) · `GET /api/categories/:slug` |
 | Products | `GET /api/products?cat=rings&cat=earrings&price=u25&metal=…&tag=…&q=…&sort=price_asc&page=1` · `GET /api/products/facets` (catalogue-wide counts keyed by price band, metal and tag) · `GET /api/products/:sku` (or slug) · `GET /api/products/:sku/price?karat=18|22` (public verified product chart quote using the current central gold rate) · `GET /api/products/:sku/related` (planned) |
 | Search | `GET /api/search?q=&limit=5` (header dropdown) |
-| Assets | `GET /api/assets/:id` (public only; `?variant=s\|l`; `Range` supported for video; ETag/304) · Admin video upload uses `POST /api/assets/admin/video-uploads`, ordered `POST /:uploadId/chunks/:index`, then `POST /:uploadId/complete`; temporary chunks and final videos are stored in GridFS. |
+| Assets | `GET /api/assets/:id` (public only; `?variant=s\|l`; `Range` supported for video; ETag/304) · Admin video upload uses `POST /api/assets/admin/video-uploads`, parallel `POST /:uploadId/chunks/:index` (up to three at a time), then `POST /:uploadId/complete`; temporary chunks and final videos are stored in GridFS. |
 | Blogs | `GET /api/blogs` · `GET /api/blogs/:slug` · `GET /api/blog-categories` |
 | Pages | `GET /api/pages/:type` (published + approved only) |
 | Social links | `GET /api/social-links` |

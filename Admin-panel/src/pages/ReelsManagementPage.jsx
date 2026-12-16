@@ -51,7 +51,8 @@ export function ReelsManagementPage() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (!['video/mp4', 'video/webm'].includes(file.type)) { setError('Choose an MP4 or WebM video.'); return; }
+    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+    if (!['video/mp4', 'video/webm'].includes(file.type) && !['mp4', 'webm'].includes(fileExtension)) { setError('Choose an MP4 or WebM video.'); return; }
     if (file.size > 50 * 1024 * 1024) { setError('Video must be 50 MB or smaller.'); return; }
     setUploadingIndex(index); setError(''); setMessage('');
     let uploadId;
@@ -59,14 +60,28 @@ export function ReelsManagementPage() {
       const started = await api.post('/assets/admin/video-uploads', { filename: file.name, size: file.size });
       ({ uploadId } = started.data.data);
       const { chunkSize, chunkCount } = started.data.data;
-      for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex += 1) {
-        const part = file.slice(chunkIndex * chunkSize, Math.min(file.size, (chunkIndex + 1) * chunkSize));
-        await api.post(`/assets/admin/video-uploads/${uploadId}/chunks/${chunkIndex}`, part, {
-          headers: { 'Content-Type': 'application/octet-stream' },
-        });
-        setProgress(`Uploading ${Math.round(((chunkIndex + 1) / chunkCount) * 100)}%`);
-      }
-      const { data } = await api.post(`/assets/admin/video-uploads/${uploadId}/complete`, {});
+      let nextChunk = 0;
+      let completedChunks = 0;
+      let workerError = null;
+      const uploadWorker = async () => {
+        while (!workerError && nextChunk < chunkCount) {
+          const chunkIndex = nextChunk;
+          nextChunk += 1;
+          const part = file.slice(chunkIndex * chunkSize, Math.min(file.size, (chunkIndex + 1) * chunkSize));
+          try {
+            await api.post(`/assets/admin/video-uploads/${uploadId}/chunks/${chunkIndex}`, part, {
+              headers: { 'Content-Type': 'application/octet-stream' }, timeout: 120000,
+            });
+          } catch (error) { workerError = error; throw error; }
+          completedChunks += 1;
+          setProgress(`Uploading ${Math.round((completedChunks / chunkCount) * 100)}%`);
+        }
+      };
+      const workerResults = await Promise.allSettled(Array.from({ length: Math.min(3, chunkCount) }, uploadWorker));
+      const failedWorker = workerResults.find((result) => result.status === 'rejected');
+      if (failedWorker) throw failedWorker.reason;
+      setProgress('Finishing upload…');
+      const { data } = await api.post(`/assets/admin/video-uploads/${uploadId}/complete`, {}, { timeout: 120000 });
       const asset = data.data;
       setContent((current) => ({
         ...current,
