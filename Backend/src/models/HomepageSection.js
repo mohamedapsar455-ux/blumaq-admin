@@ -19,6 +19,7 @@ const SECTION_KEYS = [
   'store_block',
   'seo_block',
   'our_story',
+  'offer_popup',
 ];
 
 const homepageSectionSchema = new mongoose.Schema(
@@ -31,6 +32,9 @@ const homepageSectionSchema = new mongoose.Schema(
     description: String,
     ctaText: String,
     ctaLink: String,
+    delaySeconds: { type: Number, min: 0, max: 3600 },
+    startsAt: Date,
+    endsAt: Date,
     rule: mongoose.Schema.Types.Mixed,
     items: [mongoose.Schema.Types.Mixed],
     media: { type: Map, of: { type: mongoose.Schema.Types.ObjectId, ref: 'Asset' }, default: {} },

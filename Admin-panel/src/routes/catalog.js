@@ -14,6 +14,7 @@ import {
   Tags,
   Settings2,
   Video,
+  Megaphone,
 } from 'lucide-react';
 import {
   BarChartIcon,
@@ -135,7 +136,8 @@ export const menu = [
         'Announcement Setup'
       ),
 
-      link(Video, 'Reels Videos', '/reels', 'Reels Management')
+      link(Video, 'Reels Videos', '/reels', 'Reels Management'),
+      link(Megaphone, 'Offer Popup', '/offer-popup', 'Offer Popup Setup')
     ]
   ],
 
@@ -357,7 +359,7 @@ export function requiredPermission(path) {
   if (path.startsWith('/admin/bulk/')) return 'bulk.view';
   if (path.startsWith('/admin/orders/')) return 'order.view';
   if (path.startsWith('/admin/banner/')) return 'banner.view';
-  if (path === '/admin/reels') return 'banner.view';
+  if (path === '/admin/reels' || path === '/admin/offer-popup') return 'banner.view';
   if (path.startsWith('/admin/deal/')) return 'promotion.deal_manage';
   if (path.startsWith('/admin/business-settings/announcement')) return 'promotion.announcement';
   if (path.startsWith('/admin/blog_category/')) return 'blog.view';

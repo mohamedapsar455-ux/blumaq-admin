@@ -17,6 +17,7 @@ import { EmployeeRoleManagementPage } from './pages/EmployeeRoleManagementPage.j
 import { AdminPasswordChangePage } from './pages/AdminPasswordChangePage.jsx';
 import { CustomJewellerySettingsPage } from './pages/CustomJewellerySettingsPage.jsx';
 import { ReelsManagementPage } from './pages/ReelsManagementPage.jsx';
+import { OfferPopupPage } from './pages/OfferPopupPage.jsx';
 import {
   AdminProfilePage,
   BulkProductsPage,
@@ -66,6 +67,8 @@ export default function App() {
                   ? <RateManagementPage />
                 : page.path === '/admin/reels'
                   ? <ReelsManagementPage />
+                : page.path === '/admin/offer-popup'
+                  ? <OfferPopupPage />
                 : page.path === '/admin/custom-jewellery/settings'
                   ? <CustomJewellerySettingsPage />
                 : page.path === '/admin/bulk/list'

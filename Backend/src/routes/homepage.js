@@ -25,8 +25,8 @@ function createRouter(env) {
 
   router.get('/', async (_req, res, next) => {
     try {
-      const [sections, banners, announcement, categories, rates, visibleProducts] = await Promise.all([
-        HomepageSection.find({ enabled: true })
+      const [sections, banners, announcement, categories, rates, visibleProducts, offerPopupSection] = await Promise.all([
+        HomepageSection.find({ enabled: true, key: { $ne: 'offer_popup' } })
           .populate('videos.video', 'filename mimeType variants size')
           .populate('videos.poster', 'filename mimeType variants')
           .sort({ order: 1 })
@@ -51,6 +51,9 @@ function createRouter(env) {
           { $sort: { metal: 1, karat: -1 } },
         ]),
         activeProductFilter(env),
+        HomepageSection.findOne({ key: 'offer_popup' })
+          .populate({ path: 'media.$*', select: 'filename mimeType variants width height assetType', match: { assetType: 'banner', status: 'active', visibility: 'public', mimeType: /^image\// } })
+          .lean(),
       ]);
 
       await applyPublicCategoryStats(categories, env);
@@ -61,8 +64,15 @@ function createRouter(env) {
         .limit(14)
         .lean();
 
+      const popupMedia = offerPopupSection?.media instanceof Map ? Object.fromEntries(offerPopupSection.media) : offerPopupSection?.media;
       return success(res, {
         announcement,
+        offerPopup: offerPopupSection ? {
+          _id: offerPopupSection._id, version: offerPopupSection.__v ?? 0, enabled: offerPopupSection.enabled !== false,
+          image: popupMedia?.image || null, heading: offerPopupSection.heading || '', description: offerPopupSection.description || '',
+          ctaText: offerPopupSection.ctaText || '', ctaLink: offerPopupSection.ctaLink || '', delaySeconds: offerPopupSection.delaySeconds ?? 3,
+          startsAt: offerPopupSection.startsAt || null, endsAt: offerPopupSection.endsAt || null,
+        } : null,
         banners,
         sections,
         categories,
