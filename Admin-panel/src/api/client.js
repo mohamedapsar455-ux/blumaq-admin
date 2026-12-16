@@ -7,7 +7,7 @@ const messages = {
   429: 'Too many requests. Try again shortly.',
 };
 
-export function createAdminApi(baseURL = import.meta.env?.PROD ? '/api' : import.meta.env?.VITE_API_BASE_URL || 'http://localhost:5000/api') {
+export function createAdminApi(baseURL = import.meta.env?.VITE_API_BASE_URL || (import.meta.env?.PROD ? '/api' : 'http://localhost:5000/api')) {
   const api = axios.create({ baseURL, allowAbsoluteUrls: false, withCredentials: true, timeout: 15000 });
   let csrfToken = null;
   let csrfFlight = null;
