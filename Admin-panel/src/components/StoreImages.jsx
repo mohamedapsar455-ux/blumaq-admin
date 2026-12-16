@@ -17,7 +17,7 @@ const labels = {
   hands: 'Rings and bracelets', temple: 'Diamond jhumkas',
 };
 // autoUpload: upload as soon as a file is chosen, without a separate confirm button.
-export function UploadImage({ label, image, apply, type = 'banner', action = 'Replace image', autoUpload = false }) {
+export function UploadImage({ label, image, apply, type = 'banner', action = 'Replace image', autoUpload = false, doneMessage = 'Image updated.' }) {
   const { hasPermission } = useAuth();
   const [chosenFile, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -32,7 +32,7 @@ export function UploadImage({ label, image, apply, type = 'banner', action = 'Re
           'X-Asset-Filename': encodeURIComponent(file.name) },
       });
       await apply(response.data.data);
-      setMessage('Image updated.');
+      setMessage(doneMessage);
       setFile(null);
       setInputKey(key => key + 1);
     } catch (error) {

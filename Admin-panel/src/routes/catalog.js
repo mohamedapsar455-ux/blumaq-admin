@@ -15,6 +15,7 @@ import {
   Settings2,
   Video,
   Megaphone,
+  CalendarDays,
 } from 'lucide-react';
 import {
   BarChartIcon,
@@ -76,6 +77,10 @@ export const menu = [
         )
       ]),
 
+      group('Tag Setup', Tags, [
+        page('Tags', '/tag/view', 'Tag Setup')
+      ]),
+
       group('InHouse Products', StorefrontIcon, [
         page(
           'Products',
@@ -108,7 +113,9 @@ export const menu = [
         '/coupon/add-new'
       ),
 
-      link(Scan, 'Enquiry', '/enquiry')
+      link(Scan, 'Enquiry', '/enquiry', 'Website Enquiries'),
+
+      link(CalendarDays, 'Appointments', '/enquiry/appointments', 'Book Appointment Requests')
     ]
   ],
 
@@ -348,7 +355,7 @@ export function pageTabs(path) {
 export function requiredPermission(path) {
   if (path.startsWith('/admin/custom-jewellery/settings')) return 'custom_order_settings.view';
   if (path === '/admin') return 'dashboard.view';
-  if (path.startsWith('/admin/category/')) return 'category.view';
+  if (path.startsWith('/admin/category/') || path.startsWith('/admin/tag/')) return 'category.view';
   if (path.startsWith('/admin/media')) return 'asset.view';
   if (path === '/admin/rates') return 'pricing.view';
   if (path.startsWith('/admin/product/product-enquiry')) return 'enquiry.view';

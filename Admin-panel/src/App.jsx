@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { AuthProvider, ProtectedRoute } from './auth/AuthContext.jsx';
 import { CategoryManagementPage } from './pages/CategoryManagementPage.jsx';
+import { TagManagementPage } from './pages/TagManagementPage.jsx';
 import { MediaManagementPage } from './pages/MediaManagementPage.jsx';
 import { ProductManagementPage, ProductFormPage, ProductDetailsPage } from './pages/ProductManagementPage.jsx';
 import { RateManagementPage } from './pages/RateManagementPage.jsx';
@@ -55,6 +56,8 @@ export default function App() {
                 ? <Dashboard />
                 : page.path === '/admin/category/view'
                   ? <CategoryManagementPage />
+                : page.path === '/admin/tag/view'
+                  ? <TagManagementPage />
                 : page.path === '/admin/media'
                   ? <MediaManagementPage />
                 : page.path === '/admin/product/list/in_house'
@@ -83,7 +86,7 @@ export default function App() {
                   ? <CommerceManagementPage />
                 : page.path.startsWith('/admin/coupon/')
                   ? <CouponManagementPage />
-                : page.path === '/admin/enquiry' || page.path === '/admin/product/product-enquiry'
+                : page.path === '/admin/enquiry' || page.path === '/admin/enquiry/appointments' || page.path === '/admin/product/product-enquiry'
                   ? <EnquiryManagementPage />
                 : page.path === '/admin/employee/list' || page.path === '/admin/employee/add-new' || page.path === '/admin/custom-role/create'
                   ? <EmployeeRoleManagementPage />
