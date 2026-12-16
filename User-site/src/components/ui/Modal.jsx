@@ -56,7 +56,8 @@ export default function Modal() {
               <Icon name="x" className="s" />
             </button>
             <video src={assetUrl(modalData?.video) || undefined} poster={assetUrl(modalData?.poster) || undefined}
-              autoPlay loop playsInline controls preload="auto" onCanPlay={() => setVideoState('ready')}
+              autoPlay loop playsInline controls preload="auto" fetchPriority="high" onCanPlay={() => setVideoState('ready')}
+              onLoadedData={() => setVideoState('ready')} onWaiting={() => setVideoState('loading')}
               onPlaying={() => setVideoState('ready')} onError={() => setVideoState('error')} />
             <div className={`video-load-indicator${videoState === 'ready' ? ' ready' : videoState === 'error' ? ' error' : ''}`} role="status">
               {videoState === 'error' ? 'This video could not be loaded.' : 'Loading video…'}

@@ -97,6 +97,7 @@ export default function HeroSlider({ banners = [] } = {}) {
             ? { text: banner.button2.name, href: banner.button2.link }
             : s.cta2;
           const mobileImage = mobile && banner?.mobileImage;
+          const usesDesktopImageOnMobile = Boolean(mobileImage && banner?.image && String(mobileImage._id || mobileImage) === String(banner.image._id || banner.image));
           const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
           const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
           const fb = STATIC_HERO[i] || {};
@@ -105,7 +106,7 @@ export default function HeroSlider({ banners = [] } = {}) {
             <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
               <div className="bg">
                 {mobileImage || s.bgStyle ? (
-                  <MediaImage loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={s.bgStyle || (mobile ? { objectPosition: '65% center' } : undefined)} />
+                  <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes="100vw" asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={usesDesktopImageOnMobile ? undefined : s.bgStyle} />
                 ) : (
                   <>
                     <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
