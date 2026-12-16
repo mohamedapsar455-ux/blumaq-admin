@@ -1,4 +1,3 @@
-import { assetUrl } from '@/utils/assets';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SearchBar from './SearchBar';
@@ -34,8 +33,12 @@ export default function Header({ categories = [], rates, media }) {
         </div>
 
         {/* Logo */}
-        <Link className="logo" to="/" aria-label="Blumaq Diamonds home">
-          <img src={assetUrl(media?.logo, 'm') || '/assets/img/bmd-logo.webp'} alt="Blumaq Diamonds" width="384" height="360" />
+        <Link className="logo header-logo" to="/" aria-label="Blumaq Diamonds home">
+          <img className="header-logo-mark" src="/assets/img/icon-512.png" alt="" width="512" height="512" />
+          <span className="header-logo-copy">
+            <strong>BLUMAQ DIAMONDS</strong>
+            <small>Brilliance with Quality</small>
+          </span>
         </Link>
 
         {/* Header icons (right) */}

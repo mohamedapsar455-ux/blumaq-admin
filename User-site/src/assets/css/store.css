@@ -80,6 +80,11 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 .hdr-top{height:var(--hdr);display:flex;align-items:center;gap:12px}
 .logo{display:block;height:34px;flex:none}
 .logo img{height:100%;width:auto}
+.hdr-top .header-logo{height:46px;display:flex;align-items:center;justify-self:center;gap:7px;white-space:nowrap}
+.header-logo .header-logo-mark{width:44px;height:44px;object-fit:contain;flex:none}
+.header-logo-copy{display:flex;flex-direction:column;align-items:flex-start;line-height:1.08;color:var(--navy)}
+.header-logo-copy strong{font:600 16px/1.05 var(--serif);letter-spacing:-.045em}
+.header-logo-copy small{margin-top:3px;font:italic 10px/1.05 var(--serif);letter-spacing:.015em}
 .hsearch{flex:1;display:none}
 .hicons{margin-left:auto;display:flex;align-items:center;gap:4px}
 .hi{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:40px;height:44px;justify-content:center;font-size:10.5px;color:var(--navy);border-radius:10px;transition:background .2s}
@@ -646,6 +651,10 @@ h1,h2,h3,h4{margin:0;font-weight:500}
   .toast{bottom:30px}
   .hdr-top{gap:28px}
   .logo{height:42px}
+  .hdr-top .header-logo{height:52px}
+  .header-logo .header-logo-mark{width:48px;height:48px}
+  .header-logo-copy strong{font-size:18px}
+  .header-logo-copy small{font-size:11px}
   .hsearch{display:flex;align-items:center;gap:10px;max-width:520px;height:46px;border:1px solid var(--line2);border-radius:10px;padding:0 14px;position:relative}
   .hsearch input{flex:1;border:0;outline:0;font-size:13.5px;background:none}
   .hsearch:focus-within{border-color:var(--navy)}
@@ -779,6 +788,15 @@ h1,h2,h3,h4{margin:0;font-weight:500}
 }
 @media(max-width:899px){.hide-d{display:revert}}
 @media(max-width:360px){:root{--px:12px}.hslide h1,.hslide h2{font-size:28px}.pc .pr b{font-size:14px}}
+@media(max-width:420px){
+  .hdr-top{gap:6px}
+  .hdr-top .header-logo{gap:4px}
+  .header-logo .header-logo-mark{width:36px;height:36px}
+  .header-logo-copy strong{font-size:12px;letter-spacing:-.035em}
+  .header-logo-copy small{font-size:8px}
+  .hicons{gap:0}
+  .hicons .hi{min-width:36px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}[data-up],.lgrid .pc{opacity:1;transform:none}}
 
 /* ---------- header: centred logo ---------- */
