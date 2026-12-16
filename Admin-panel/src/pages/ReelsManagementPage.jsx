@@ -11,6 +11,7 @@ export function ReelsManagementPage() {
   const { hasPermission } = useAuth();
   const canEdit = hasPermission('banner.update');
   const canUpload = hasPermission('asset.upload');
+  const canDelete = hasPermission('asset.delete');
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -86,6 +87,40 @@ export function ReelsManagementPage() {
     finally { setSaving(false); }
   }
 
+  async function deleteVideo(asset) {
+    const attached = content.videos.some((reel) => reel.video === asset._id);
+    const remainingVideos = content.videos.filter((reel) => reel.video !== asset._id);
+    if (attached && remainingVideos.length === 0) {
+      setError('Add or select another reel before deleting the last homepage video.');
+      return;
+    }
+    if (!window.confirm(`Delete “${asset.originalFilename || asset.filename}”?${attached ? ' This will also remove it from the homepage reels.' : ''}`)) return;
+
+    setSaving(true); setError(''); setMessage('');
+    try {
+      let version = content.version;
+      if (attached) {
+        const { reviewsUrl, writeReviewUrl, instagramUrl, faq } = content;
+        const { data } = await api.put(endpoint, {
+          reviewsUrl, writeReviewUrl, instagramUrl, faq, version,
+          videos: remainingVideos.map(({ video, poster, caption }) => ({ video, poster: poster || undefined, caption })),
+        });
+        version = data.data.version;
+      }
+      await api.delete(`/assets/admin/videos/${asset._id}`);
+      setContent((current) => ({
+        ...current,
+        version,
+        videos: current.videos.filter((reel) => reel.video !== asset._id),
+        videoAssets: current.videoAssets.filter((item) => item._id !== asset._id),
+      }));
+      setMessage('Video deleted. The homepage reels were updated.');
+    } catch (err) {
+      setError(err.message || 'Could not delete video. If it is used elsewhere, remove that usage first.');
+      if (attached) await load();
+    } finally { setSaving(false); }
+  }
+
   return <main className="admin-page">
     <PageHeader title="Reels Videos" subtitle="Upload and manage the short videos shown above Shop by category on the customer homepage." />
     {error && <ErrorState message={error} onRetry={load} />}
@@ -102,6 +137,10 @@ export function ReelsManagementPage() {
               <label>{`Reel ${index + 1} video`}<select required value={reel.video || ''} onChange={(event) => changeVideo(index, 'video', event.target.value)}>
                 <option value="">Select a video</option>{content.videoAssets.map((asset) => <option key={asset._id} value={asset._id}>{asset.originalFilename || asset.filename}</option>)}
               </select></label>
+              {reel.video && <button type="button" className="button secondary" disabled={!canDelete || saving || uploading} onClick={() => {
+                const asset = content.videoAssets.find((item) => item._id === reel.video);
+                if (asset) deleteVideo(asset);
+              }}>Delete video</button>}
               {reel.video && <video src={videoUrl(reel.video)} controls preload="metadata" playsInline style={{ width: 120, maxHeight: 190, objectFit: 'cover' }} />}
               <label>Cover image<select value={reel.poster || ''} onChange={(event) => changeVideo(index, 'poster', event.target.value)}>
                 <option value="">No cover image</option>{content.posterAssets.map((asset) => <option key={asset._id} value={asset._id}>{asset.originalFilename || asset.filename}</option>)}
