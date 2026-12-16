@@ -54,6 +54,12 @@ export default function HeroSlider({ banners = [] } = {}) {
   const touchRef = useRef(null);
   const openModal = useUiStore((s) => s.openModal);
 
+  const activeBanner = banners.find((item) => item.displayOrder === current);
+  const activeBannerImage = mobile && (activeBanner?.mobileImage || activeBanner?.image);
+  const activeBannerHeight = activeBannerImage?.width && activeBannerImage?.height
+    ? ((100 * activeBannerImage.height / activeBannerImage.width).toFixed(3) + 'vw')
+    : undefined;
+
   const go = useCallback((n) => {
     const idx = ((n % SLIDES.length) + SLIDES.length) % SLIDES.length;
     setCurrent(idx);
@@ -84,7 +90,7 @@ export default function HeroSlider({ banners = [] } = {}) {
   return (
     <section className="hero">
       <div
-        className="hs"
+        className={'hs' + (activeBannerImage ? ' has-mobile-photo-banner' : '')} style={activeBannerHeight ? { '--hero-banner-height': activeBannerHeight } : undefined}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -97,15 +103,16 @@ export default function HeroSlider({ banners = [] } = {}) {
             ? { text: banner.button2.name, href: banner.button2.link }
             : s.cta2;
           const mobileImage = mobile && banner?.mobileImage;
+          const hasMobilePhotoBanner = Boolean(mobile && (mobileImage || (banner?.image && banner?.layout?.theme === 'photo')));
           const usesDesktopImageOnMobile = Boolean(mobileImage && banner?.image && String(mobileImage._id || mobileImage) === String(banner.image._id || banner.image));
           const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
           const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
           const fb = STATIC_HERO[i] || {};
           const scatterSrc = scatter || fb.scatter;
           return (
-            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (usesDesktopImageOnMobile ? ' has-desktop-banner' : '')}>
+            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (hasMobilePhotoBanner ? ' has-mobile-photo-banner' : '')}>
               <div className="bg">
-                {mobileImage || s.bgStyle ? (
+                {mobileImage || banner?.image || s.bgStyle ? (
                   <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes="100vw" asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={usesDesktopImageOnMobile ? undefined : s.bgStyle} />
                 ) : (
                   <>
