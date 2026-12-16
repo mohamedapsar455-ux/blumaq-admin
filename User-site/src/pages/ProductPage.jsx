@@ -53,6 +53,7 @@ export default function ProductPage() {
   const [product, setProduct] = useState(null);
   const [priceQuotes, setPriceQuotes] = useState({});
   const [showPriceChart, setShowPriceChart] = useState(false);
+  const [showPriceCalculation, setShowPriceCalculation] = useState(false);
   const [loadedCode, setLoadedCode] = useState(null);
   const [similar, setSimilar] = useState([]);
   const [recent, setRecent] = useState(null);
@@ -243,6 +244,7 @@ export default function ProductPage() {
   const selectedKarat = Number.parseInt(sel.pur, 10);
   const selectedQuote = priceQuotes[selectedKarat];
   const displayPricePaise = selectedQuote?.grandTotalPaise ?? p.pricePaise;
+  const comparePricePaise = selectedQuote?.originalPricePaise ?? p.compareAtPaise;
 
   function scrollGallery(idx) {
     if (galleryRef.current) {
@@ -379,17 +381,31 @@ export default function ProductPage() {
                   >
                     <small>{x.k}</small>
                     <b>{formatPrice(pVal)}</b>
+                    {(priceQuotes[purityKarat]?.originalPricePaise || p.compareAtPaise) > pVal && <s>{formatPrice(priceQuotes[purityKarat]?.originalPricePaise || p.compareAtPaise)}</s>}
                     <em>Select</em>
                   </button>
                 );
               })}
             </div>
 
-            {selectedQuote && <div className="prow" style={{ marginTop: 8 }}>
-              <span>{sel.pur} price</span><b style={{ fontSize: 24, color: 'var(--navy)' }}>{formatPrice(displayPricePaise)}</b>
+            {selectedQuote && <div className="prow" style={{ marginTop: 8, flexWrap: 'wrap' }}>
+              <span>{sel.pur} price</span>{comparePricePaise > displayPricePaise && <s className="pdp-compare-price">{formatPrice(comparePricePaise)}</s>}<b style={{ fontSize: 24, color: 'var(--navy)' }}>{formatPrice(displayPricePaise)}</b>
               <button className="btn line sm" type="button" onClick={() => setShowPriceChart((visible) => !visible)}>
                 {showPriceChart ? 'Hide chart' : 'View chart'}
               </button>
+              <button className="btn line sm" type="button" onClick={() => setShowPriceCalculation((visible) => !visible)}>
+                {showPriceCalculation ? 'Hide calculation' : 'Price calculation'}
+              </button>
+            </div>}
+            {showPriceCalculation && selectedQuote && <div className="pbox pdp-price-calculation" style={{ marginTop: 10 }}>
+              <strong>How this price is calculated</strong>
+              {p.grossWeightG != null && <div><span>Gross weight</span><b>{Number(p.grossWeightG).toFixed(3)} g</b></div>}
+              {p.diamondWeightCt != null && <div><span>Diamond weight</span><b>{Number(p.diamondWeightCt).toFixed(3)} ct</b></div>}
+              {p.grossWeightG != null && <div><span>Net weight (gross − diamond weight ÷ 5)</span><b>{Number(p.netWeightG ?? (Number(p.grossWeightG) - Number(p.diamondWeightCt || 0) / 5)).toFixed(3)} g</b></div>}
+              {selectedQuote.rows.map((row, index) => <div key={`calculation-${row.component}-${index}`}><span>{row.component}{row.kind === 'gold' ? ` · ${row.weightG || ''} g × ₹${Number(selectedQuote.ratePerG).toLocaleString('en-IN')}/g` : ''}</span><b>{row.valuePaise == null ? 'On request' : row.kind === 'discount' ? `− ${formatPrice(row.valuePaise)}` : formatPrice(row.valuePaise)}</b></div>)}
+              <div><span>Taxable amount after discounts</span><b>{formatPrice(selectedQuote.subtotalPaise)}</b></div>
+              <div><span>GST ({selectedQuote.gstPercent}%)</span><b>{formatPrice(selectedQuote.gstPaise)}</b></div>
+              <div className="pdp-calculation-total"><span>Final price</span><b>{formatPrice(selectedQuote.grandTotalPaise)}</b></div>
             </div>}
             {showPriceChart && selectedQuote && <div className="pbox" style={{ marginTop: 10 }}>
               {selectedQuote.rows.map((row, index) => <div key={`${row.component}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '5px 0' }}>

@@ -9,7 +9,7 @@ function roundHalfUp(numerator, denominator) {
   return (numerator * 2n + denominator) / (2n * denominator);
 }
 
-function quoteProductPriceChart(rows, ratePerG, karat) {
+function quoteProductPriceChart(rows, ratePerG, karat, { taxPercent = 3, discount = null } = {}) {
   const rate = decimalRatio(ratePerG);
   let goldPaise = 0;
   let chargesPaise = 0;
@@ -29,10 +29,26 @@ function quoteProductPriceChart(rows, ratePerG, karat) {
     }
     return { component: row.component, kind: row.kind, weightG: row.weightG?.toString?.() ?? row.weightG, amountPaise };
   });
+  const beforeProductDiscountPaise = Math.max(0, goldPaise + chargesPaise - discountPaise);
+  let productDiscountPaise = 0;
+  if (discount?.value > 0) {
+    if (discount.type === 'percentage') {
+      const value = decimalRatio(discount.value);
+      productDiscountPaise = Number(roundHalfUp(BigInt(beforeProductDiscountPaise) * value.numerator, value.denominator * 100n));
+    } else if (discount.type === 'flat') {
+      const value = decimalRatio(discount.value);
+      productDiscountPaise = Number(roundHalfUp(value.numerator * 100n, value.denominator));
+    }
+  }
+  if (productDiscountPaise > 0) breakdown.push({ component: 'Discount', kind: 'discount', weightG: null, amountPaise: productDiscountPaise });
+  discountPaise += productDiscountPaise;
   const subtotalPaise = Math.max(0, goldPaise + chargesPaise - discountPaise);
-  const gstPaise = Number(roundHalfUp(BigInt(subtotalPaise) * 3n, 100n));
+  const tax = decimalRatio(taxPercent);
+  const gstPaise = Number(roundHalfUp(BigInt(subtotalPaise) * tax.numerator, tax.denominator * 100n));
+  const originalGstPaise = Number(roundHalfUp(BigInt(beforeProductDiscountPaise) * tax.numerator, tax.denominator * 100n));
   return { karat, ratePerG: String(ratePerG), breakdown, goldPaise, chargesPaise, discountPaise,
-    subtotalPaise, gstPercent: 3, gstPaise, totalPaise: subtotalPaise + gstPaise };
+    subtotalPaise, subtotalBeforeDiscountPaise: beforeProductDiscountPaise, originalTotalPaise: beforeProductDiscountPaise + originalGstPaise,
+    gstPercent: Number(taxPercent), gstPaise, totalPaise: subtotalPaise + gstPaise };
 }
 
 module.exports = { quoteProductPriceChart };

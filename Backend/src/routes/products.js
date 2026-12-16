@@ -23,13 +23,14 @@ const productBody = z.object({
   descriptionHtml: z.string().max(20000).optional(), shortDescription: z.string().max(500).optional(),
   category: z.string().min(1), brand: z.string().optional(), tags: z.array(z.enum(['Bestseller','New','Bridal','Signature','Gift','For Him'])).max(20).optional(),
   isBridal: z.boolean().optional(), metalLabel: z.string().max(80).optional(), metalColour: z.enum(['yellow','rose','white']).optional(),
-  goldKarat: z.number().int().refine((v) => [14,18,22,24].includes(v)).optional(), goldWeightG: decimalInput.optional(),
+  goldKarat: z.number().int().refine((v) => [14,18,22,24].includes(v)).optional(), grossWeightG: decimalInput.optional(), goldWeightG: decimalInput.optional(),
   goldRatePerG: decimalInput.optional(), goldPricePaise: z.number().int().min(0).optional(), totalGramWeight: decimalInput.optional(),
   diamondCarat: decimalInput.optional(), diamondRatePerCt: decimalInput.optional(), diamondWeightCt: decimalInput.optional(),
   diamondPricePaise: z.number().int().min(0).optional(), diamondPcs: z.number().int().min(0).max(100000).optional(),
   clarity: z.string().max(40).optional(), color: z.string().max(40).optional(), metalPurity: z.string().max(40).optional(),
   vaCharges: z.object({ type: z.enum(['flat','percent']), value: z.number().nonnegative().max(100000000) }).strict().optional(),
   huidChargesPaise: z.number().int().min(0).optional(), certificationChargesPaise: z.number().int().min(0).optional(), netWeightG: decimalInput.optional(),
+  wastagePercent: z.number().min(0).max(100).optional(), makingChargePerG: decimalInput.optional(),
   taxPercent: z.number().min(0).max(100).optional(), discount: z.object({ type: z.enum(['flat','percentage']), value: z.number().nonnegative() }).strict().optional(),
   minOrderQty: z.number().int().min(1).max(100000).optional(), shippingCostPaise: z.number().int().min(0).optional(), shippingMultiplyQty: z.boolean().optional(),
   priceOverridePaise: z.number().int().min(0).optional(), compareAtPaise: z.number().int().min(0).optional(),
@@ -94,9 +95,9 @@ function safeHtml(value = '') {
 function safePublicProduct(product) {
   if (!product) return product;
   const fields = ['_id','sku','slug','name','descriptionHtml','shortDescription','category','brand','tags','isBridal',
-    'metalLabel','metalColour','goldKarat','goldWeightG','goldPricePaise','totalGramWeight','diamondCarat',
+    'metalLabel','metalColour','goldKarat','grossWeightG','goldWeightG','goldPricePaise','totalGramWeight','diamondCarat',
     'diamondWeightCt','diamondPricePaise','diamondPcs','clarity','color','metalPurity','netWeightG',
-    'minOrderQty','shippingCostPaise','pricePaise','compareAtPaise','images','thumbnail','youtubeUrl','metaTitle','metaDescription','metaImage'];
+    'wastagePercent','makingChargePerG','taxPercent','discount','minOrderQty','shippingCostPaise','pricePaise','compareAtPaise','images','thumbnail','youtubeUrl','metaTitle','metaDescription','metaImage'];
   const output = Object.fromEntries(fields.filter((field) => Object.hasOwn(product, field)).map((field) => [field, product[field]]));
   if (output.descriptionHtml) output.descriptionHtml = safeHtml(output.descriptionHtml);
   return output;
@@ -119,6 +120,35 @@ function createRouter(env) {
   const csrf = createCsrf(env);
 
   const visibleProducts = publicProductFilter(env);
+
+function pricingRows(product, ratePerG, karat) {
+  const chart = product.priceChart || [];
+  const spreadsheetPricing = product.grossWeightG != null || product.wastagePercent != null || product.makingChargePerG != null;
+  if (!spreadsheetPricing) return chart.some((row) => row.kind === 'gold') || !product.goldWeightG
+    ? chart : [{ component: `${karat} KT Gold`, kind: 'gold', weightG: product.goldWeightG }, ...chart];
+  const gross = Number(product.grossWeightG || 0);
+  const diamondWeight = Number(product.diamondWeightCt || 0);
+  const netWeight = Number(product.netWeightG ?? (gross - diamondWeight / 5));
+  if (!Number.isFinite(netWeight) || netWeight <= 0) return [];
+  const wastagePercent = Number(product.wastagePercent || 0);
+  const makingChargePerG = Number(product.makingChargePerG || 0);
+  const diamondRatePerCt = Number(product.diamondRatePerCt || 0);
+  const rows = [{ component: `${karat} KT Gold (net weight)`, kind: 'gold', weightG: String(netWeight) }];
+  if (wastagePercent > 0) rows.push({ component: `Wastage (${wastagePercent}%)`, kind: 'charge', valuePaise: Math.round(netWeight * Number(ratePerG) * wastagePercent) });
+  if (makingChargePerG > 0) rows.push({ component: 'Making charges', kind: 'charge', valuePaise: Math.round(netWeight * makingChargePerG * 100) });
+  if (diamondWeight > 0 && diamondRatePerCt > 0) rows.push({ component: `Diamonds (${diamondWeight} ct)`, kind: 'charge', valuePaise: Math.round(diamondWeight * diamondRatePerCt * 100) });
+  rows.push(...chart.filter((row) => row.kind !== 'gold'));
+  return rows;
+}
+
+function deriveProductWeights(target, source) {
+  if (source.grossWeightG == null) return;
+  const netWeight = Number(source.grossWeightG) - Number(source.diamondWeightCt || 0) / 5;
+  if (!Number.isFinite(netWeight) || netWeight <= 0) throw new AppError('Gross weight must be greater than diamond weight divided by five', 400, 'INVALID_PRODUCT_WEIGHT');
+  const value = netWeight.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+  target.netWeightG = value;
+  target.goldWeightG = value;
+}
 
   // ---- Public: list products ----
   const listSchema = z.object({
@@ -279,22 +309,23 @@ function createRouter(env) {
       const product = await Product.findOne({
         $or: [{ slug: key.toLowerCase() }, { sku: key.toUpperCase() }],
         ...await activeProductFilter(env),
-      }).select('priceChart goldWeightG').lean();
+      }).select('priceChart goldWeightG grossWeightG netWeightG diamondWeightCt diamondRatePerCt wastagePercent makingChargePerG taxPercent discount compareAtPaise').lean();
       if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
-      if (!product.priceChart?.length) return fail(res, 'Product price chart is not configured', 404, 'PRICE_CHART_UNAVAILABLE');
+      if (!product.priceChart?.length && !product.goldWeightG && !product.grossWeightG) return fail(res, 'Product price chart is not configured', 404, 'PRICE_CHART_UNAVAILABLE');
       const rate = await MetalRate.findOne({ metal: 'gold', karat: input.karat, effectiveFrom: { $lte: new Date() } })
         .sort({ effectiveFrom: -1, _id: -1 }).select('ratePerG effectiveFrom').lean();
       if (!rate) return fail(res, `Current ${input.karat} KT gold rate is unavailable`, 503, 'GOLD_RATE_UNAVAILABLE');
-      const rows = product.priceChart.some((row) => row.kind === 'gold') || !product.goldWeightG
-        ? product.priceChart
-        : [{ component: `${input.karat} KT Gold`, kind: 'gold', weightG: product.goldWeightG }, ...product.priceChart];
-      const quote = quoteProductPriceChart(rows, rate.ratePerG.toString(), input.karat);
+      const rows = pricingRows(product, rate.ratePerG.toString(), input.karat);
+      if (!rows.length) return fail(res, 'Enter a valid net gold weight to calculate this product', 409, 'INVALID_PRODUCT_WEIGHT');
+      const quote = quoteProductPriceChart(rows, rate.ratePerG.toString(), input.karat, { taxPercent: product.taxPercent ?? 3, discount: product.discount });
       return success(res, {
         karat: input.karat, currency: 'INR', ratePerG: Number(quote.ratePerG), rateEffectiveFrom: rate.effectiveFrom,
         rows: quote.breakdown.map((row) => ({ component: row.component, kind: row.kind,
           ratePerG: row.kind === 'gold' ? Number(quote.ratePerG) : null,
           weightG: row.weightG == null ? null : Number(row.weightG), valuePaise: row.amountPaise })),
-        subtotalPaise: quote.subtotalPaise, gstPercent: quote.gstPercent, gstPaise: quote.gstPaise,
+        subtotalPaise: quote.subtotalPaise, subtotalBeforeDiscountPaise: quote.subtotalBeforeDiscountPaise,
+        originalPricePaise: product.compareAtPaise > quote.totalPaise ? product.compareAtPaise : quote.originalTotalPaise,
+        discountPaise: quote.discountPaise, gstPercent: quote.gstPercent, gstPaise: quote.gstPaise,
         grandTotalPaise: quote.totalPaise, complete: true, fixedTotal: false,
       });
     } catch (err) { next(err); }
@@ -427,6 +458,7 @@ function createRouter(env) {
   router.post('/', staffAuth, requirePermission('product.create'), csrf.session, validate(createSchema), async (req, res, next) => {
     try {
       const data = req.validated.body;
+      deriveProductWeights(data, data);
       await validateProductAssets(data);
       let product;
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -484,6 +516,7 @@ function createRouter(env) {
         const current = await Product.findOne({ _id: req.params.id, archivedAt: null }).session(session);
         if (!current) return null;
         if (version !== current.__v) throw new AppError('Product changed since it was loaded; reload and retry', 409, 'VERSION_CONFLICT');
+        deriveProductWeights(data, { ...current.toObject(), ...data });
         if (Object.hasOwn(req.body, 'category')) {
           if (!mongoose.Types.ObjectId.isValid(req.body.category)) return null;
           const category = await Category.findOneAndUpdate(
@@ -537,10 +570,15 @@ function createRouter(env) {
             const rate = await MetalRate.findOne({ metal: 'gold', karat, effectiveFrom: { $lte: new Date() } })
               .sort({ effectiveFrom: -1, _id: -1 }).session(session).select('ratePerG').lean();
             if (!rate) throw new AppError(`Current ${karat} KT gold rate is unavailable`, 409, 'GOLD_RATE_UNAVAILABLE');
-            const rows = doc.priceChart.some((row) => row.kind === 'gold') || !doc.goldWeightG
-              ? doc.priceChart
-              : [{ component: `${karat} KT Gold`, kind: 'gold', weightG: doc.goldWeightG }, ...doc.priceChart];
-            approvedPrice = quoteProductPriceChart(rows, rate.ratePerG.toString(), karat).totalPaise;
+            const rows = pricingRows(doc, rate.ratePerG.toString(), karat);
+            approvedPrice = quoteProductPriceChart(rows, rate.ratePerG.toString(), karat, { taxPercent: doc.taxPercent ?? 3, discount: doc.discount }).totalPaise;
+          } else if (doc.grossWeightG != null) {
+            const karat = [18, 22].includes(doc.goldKarat) ? doc.goldKarat : 18;
+            const rate = await MetalRate.findOne({ metal: 'gold', karat, effectiveFrom: { $lte: new Date() } })
+              .sort({ effectiveFrom: -1, _id: -1 }).session(session).select('ratePerG').lean();
+            if (!rate) throw new AppError(`Current ${karat} KT gold rate is unavailable`, 409, 'GOLD_RATE_UNAVAILABLE');
+            const rows = pricingRows(doc, rate.ratePerG.toString(), karat);
+            approvedPrice = quoteProductPriceChart(rows, rate.ratePerG.toString(), karat, { taxPercent: doc.taxPercent ?? 3, discount: doc.discount }).totalPaise;
           }
           if (!Number.isInteger(approvedPrice) || approvedPrice <= 0) throw new AppError('A positive chart or manual price must be present before price verification', 409, 'PRICE_UNAVAILABLE');
           doc.pricePaise = approvedPrice;
