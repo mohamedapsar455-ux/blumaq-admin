@@ -84,7 +84,7 @@ export function RateManagementPage() {
     if (!window.confirm(`Delete the ${label} rate effective ${new Date(row.effectiveFrom).toLocaleString()}? This cannot be undone.`)) return;
     setMessage('');
     try {
-      await api.delete(`/admin/rates/${kind === 'gold' ? 'metals' : 'diamonds'}/${row._id}`);
+      await api.delete(`/admin/rates/${kind === 'gold' ? 'metals' : 'diamonds'}/${row._id}`, { data: {} });
       setMessage('Rate deleted.');
       if (editing?.id === row._id) reset();
       await load();

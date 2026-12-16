@@ -172,7 +172,7 @@ function createRouter(env) {
   });
 
   const deleteRate = (model, route, metalOnly = false) => router.delete(`/${route}/:id`, ...write,
-    validate(z.object({ body: z.object({}).strict(), query: z.object({}).strict(), params: idParams }).strict()),
+    validate(z.object({ body: z.object({}).strict().optional().default({}), query: z.object({}).strict(), params: idParams }).strict()),
     async (req, res, next) => {
       try {
         const removed = await withAuditedMutation(req, {
