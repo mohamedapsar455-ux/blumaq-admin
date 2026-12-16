@@ -1,4 +1,4 @@
-import { UploadImage } from '../components/StoreImages.jsx';
+import { AllJewelleryBanner, UploadImage } from '../components/StoreImages.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ImagePlus, Pencil, Trash2 } from 'lucide-react';
 import api from '../api/client.js';
@@ -266,10 +266,16 @@ export function CategoryManagementPage() {
       ? <StatusToggle checked={Boolean(row.showOnHome)} disabled={Boolean(busyToggle) || row.status === 'inactive'}
           label={`Show ${row.name} on home page`} onChange={(value) => toggleHome(row, value)} />
       : <span>{row.showOnHome ? 'Shown' : 'Hidden'}</span> },
+    { key: 'banner', label: 'Page banner (1920 × 590)', render: row => canUpdate
+      ? <UploadImage label="Choose banner" image={row.bannerImage} autoUpload apply={async asset => {
+          await api.put('/categories/' + row._id, { bannerImage: asset._id, version: row.__v });
+          await loadCategories({ quiet: true });
+        }} />
+      : (row.bannerImage ? 'Set' : '—') },
     { key: 'photos', label: 'Images', render: row => canUpdate && <details className="image-group">
       <summary>Images</summary>
-      {['homeImage', 'bannerImage', 'lifestyleImage'].map(field => <UploadImage key={field}
-        label={{ homeImage: 'Homepage tile', bannerImage: 'Shop header', lifestyleImage: 'Lifestyle' }[field]}
+      {['homeImage', 'lifestyleImage'].map(field => <UploadImage key={field}
+        label={{ homeImage: 'Homepage tile', lifestyleImage: 'Lifestyle' }[field]}
         image={row[field]} apply={async asset => {
           await api.put('/categories/' + row._id, { [field]: asset._id, version: row.__v });
           await loadCategories({ quiet: true });
@@ -285,6 +291,7 @@ export function CategoryManagementPage() {
 
   return <>
     <PageHeader title="Category Setup" icon={CategorySetupIcon} />
+    <AllJewelleryBanner />
     {!canCreate && !canUpdate && <p className="category-notice" role="status">You can view categories, but your role cannot create or edit them.</p>}
     <FormCard className="category-form-card">
       <div className="category-language-tab" aria-label="Language"><span>English (EN)</span></div>

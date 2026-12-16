@@ -9,7 +9,6 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { DataTable, EmptyState, ErrorState, FormCard, LoadingState, PageHeader, Pagination, SearchBar, StatusToggle } from '../components/AdminComponents.jsx';
 
 const LIMIT = 20;
-const BANNER_TYPES = ['hero', 'promo_duo', 'poster', 'education', 'listing', 'campaign'];
 const assetId = (asset) => typeof asset === 'string' ? asset : asset?._id || '';
 const errorText = (error) => error?.response?.data?.error?.message || error?.message || 'The request could not be completed.';
 const assetBase = api.defaults.baseURL.replace(/\/+$/, '') + '/assets/';
@@ -117,8 +116,28 @@ function BannerSetup() {
   const [editing, setEditing] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const emptyForm = () => ({ type: 'hero', image: '', mobileImage: '', smallTitle: '', bigTitle: '', description: '', button1Name: '', button1Link: '', button2Name: '', button2Link: '', displayOrder: 0, theme: 'navy' });
+  const emptyForm = () => ({ type: 'hero', image: '', link: '', customLink: false, displayOrder: 0 });
   const [form, setForm] = useState(emptyForm);
+  const [categories, setCategories] = useState([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get('/categories/admin/list', { params: { page: 1, limit: 100 }, signal: controller.signal })
+      .then(({ data }) => setCategories(data.data || []))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const presetLinks = useMemo(() => [
+    { value: '/', label: 'Home page' },
+    { value: '/shop', label: 'All jewellery' },
+    ...categories.filter((category) => category.slug).map((category) => ({ value: `/category/${category.slug}`, label: `Category – ${category.name || category.slug}` })),
+    { value: '/shop?tag=Bridal', label: 'Bridal collection' },
+    { value: '/our-story', label: 'Our Story' },
+    { value: '/contact', label: 'Contact / store' },
+  ], [categories]);
+  const formFromRow = (row) => {
+    const link = row.button1?.link || '';
+    return { type: row.type, image: assetId(row.image), link, customLink: Boolean(link) && !presetLinks.some((option) => option.value === link), displayOrder: row.displayOrder || 0 };
+  };
 
   const load = useCallback(async () => {
     setState('loading'); setError('');
@@ -133,27 +152,32 @@ function BannerSetup() {
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
 
   const startCreate = () => { setEditing(null); setFormOpen(true); setForm({ ...emptyForm(), displayOrder: total }); setMessage(''); };
-  const startEdit = (row) => { setEditing(row); setFormOpen(true); setForm({ type: row.type, image: assetId(row.image), mobileImage: assetId(row.mobileImage), smallTitle: row.smallTitle || '', bigTitle: row.bigTitle || '', description: row.description || '', button1Name: row.button1?.name || '', button1Link: row.button1?.link || '', button2Name: row.button2?.name || '', button2Link: row.button2?.link || '', displayOrder: row.displayOrder || 0, theme: row.layout?.theme || 'navy' }); setMessage(''); };
+  const startEdit = (row) => { setEditing(row); setFormOpen(true); setForm(formFromRow(row)); setMessage(''); };
   const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
   const resetForm = () => {
     if (!editing) { setForm({ ...emptyForm(), displayOrder: total }); return; }
-    setForm({ type: editing.type, image: assetId(editing.image), mobileImage: assetId(editing.mobileImage), smallTitle: editing.smallTitle || '', bigTitle: editing.bigTitle || '', description: editing.description || '', button1Name: editing.button1?.name || '', button1Link: editing.button1?.link || '', button2Name: editing.button2?.name || '', button2Link: editing.button2?.link || '', displayOrder: editing.displayOrder || 0, theme: editing.layout?.theme || 'navy' });
+    setForm(formFromRow(editing));
   };
 
   const save = async (event) => {
     event.preventDefault(); setMessage('');
-    if ([1, 2].some((number) => Boolean(form[`button${number}Name`].trim()) !== Boolean(form[`button${number}Link`].trim()))) {
-      setMessage('For each button, enter both its label and link, or leave both blank.');
+    if (!form.image) {
+      setMessage('Choose a banner image before saving.');
+      return;
+    }
+    const link = form.link.trim();
+    if (link && !(/^\/(?!\/)/.test(link) || /^https:\/\/\S+$/i.test(link))) {
+      setMessage('Redirect location must be a site path like /shop or a full https:// link.');
       return;
     }
     setSaving(true);
     const payload = {
       type: form.type,
-      ...(form.image ? { image: form.image } : {}), ...(form.mobileImage ? { mobileImage: form.mobileImage } : {}),
-      smallTitle: form.smallTitle, bigTitle: form.bigTitle, description: form.description,
-      displayOrder: Number(form.displayOrder), layout: { theme: form.theme },
-      ...(form.button1Name || form.button1Link ? { button1: { name: form.button1Name, link: form.button1Link } } : {}),
-      ...(form.button2Name || form.button2Link ? { button2: { name: form.button2Name, link: form.button2Link } } : {}),
+      image: form.image,
+      // Banners are a single image plus an optional redirect; clear text saved by older versions.
+      smallTitle: '', bigTitle: '', description: '',
+      button1: { name: '', link }, button2: { name: '', link: '' },
+      displayOrder: Number(form.displayOrder), layout: { theme: 'photo' },
     };
     try {
       if (editing) await api.put(`/admin/content/banners/${editing._id}`, { ...payload, version: editing.__v });
@@ -189,6 +213,7 @@ function BannerSetup() {
   const columns = [
     { key: 'sl', label: 'SL', render: (row) => (page - 1) * LIMIT + rows.indexOf(row) + 1 },
     { key: 'image', label: 'Image', render: row => <BannerPreview row={row} /> },
+    { key: 'link', label: 'Redirect', render: row => row.button1?.link || '—' },
     { key: 'published', label: 'Published', render: (row) => <StatusToggle checked={row.published} disabled={!hasPermission('banner.publish') || busyRows[row._id]} label={`${row.published ? 'Unpublish' : 'Publish'} ${row.bigTitle || row.smallTitle || 'banner'}`} onChange={(published) => setPublished(row, published)} /> },
     { key: 'action', label: 'Action', render: row => <span className="banner-row-actions">
       <button type="button" className="button secondary banner-icon-button" aria-label={`Edit ${row.bigTitle || row.smallTitle || 'banner'}`} disabled={!hasPermission('banner.update') || busyRows[row._id]} onClick={() => startEdit(row)}><Pencil size={15} /></button>
@@ -201,14 +226,22 @@ function BannerSetup() {
     {formOpen && <FormCard title={editing ? 'Banner Update Form' : 'Banner Form'} className="banner-editor-card"><form className="banner-reference-form" onSubmit={save}>
       <div className="banner-reference-image">
         <div className="banner-image-preview">{form.image ? <img src={assetLargeUrl(form.image)} alt="Selected banner preview" /> : <span aria-hidden="true">▧</span>}</div>
-        <div className="banner-upload-label"><span>Image (Ratio 4:1)</span><UploadImage label="Choose image file" image={form.image} action="Use image" apply={asset => setField('image', asset._id)} /></div>
-        <div className="banner-mobile-upload-label"><span>Mobile image (optional)</span><UploadImage label="Choose mobile image" image={form.mobileImage} action="Use image" apply={asset => setField('mobileImage', asset._id)} /></div>
+        <div className="banner-upload-label"><span>Banner image (1920 × 360 px)</span><UploadImage label="Choose image file" image={form.image} autoUpload apply={asset => setField('image', asset._id)} /></div>
       </div>
       <div className="banner-reference-fields">
-        <label>Small Title<input maxLength={120} value={form.smallTitle} onChange={(event) => setField('smallTitle', event.target.value)} /></label>
-        <label>Big Title<input maxLength={180} value={form.bigTitle} onChange={(event) => setField('bigTitle', event.target.value)} /></label>
-        {[1, 2].map(number => <fieldset className="banner-button-fields" key={number}><legend>Button {number}</legend><label>Button Name<input maxLength={80} value={form[`button${number}Name`]} onChange={(event) => setField(`button${number}Name`, event.target.value)} /></label><label>Button Link<input maxLength={500} value={form[`button${number}Link`]} onChange={(event) => setField(`button${number}Link`, event.target.value)} /></label></fieldset>)}
-        <details className="banner-extra-fields"><summary>More banner settings</summary><label>Description<textarea maxLength={1000} value={form.description} onChange={(event) => setField('description', event.target.value)} /></label><label>Banner type<select value={form.type} onChange={(event) => setField('type', event.target.value)}>{BANNER_TYPES.map((value) => <option key={value} value={value}>{value.replace('_', ' ')}</option>)}</select></label><label>Display order<input type="number" min="0" max="100" value={form.displayOrder} onChange={(event) => setField('displayOrder', event.target.value)} /></label><label>Theme<select value={form.theme} onChange={(event) => setField('theme', event.target.value)}><option value="navy">Navy</option><option value="teal">Teal</option><option value="photo">Photo</option></select></label></details>
+        <label>Redirect location
+          <select value={form.customLink ? '__custom' : form.link} onChange={(event) => {
+            const value = event.target.value;
+            if (value === '__custom') setForm((current) => ({ ...current, customLink: true, link: '' }));
+            else setForm((current) => ({ ...current, customLink: false, link: value }));
+          }}>
+            <option value="">No redirect (image only)</option>
+            {presetLinks.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            <option value="__custom">Custom link…</option>
+          </select>
+        </label>
+        {form.customLink && <label>Custom link<input type="text" value={form.link} placeholder="/shop?cat=rings or https://…" onChange={(event) => setField('link', event.target.value)} /></label>}
+        <p className="banner-image-only-note">Shoppers who tap the banner go to this location. The banner shows only the image, with no text or buttons on it.</p>
       </div>
       {message && <p className="banner-form-error" role="alert">{message}</p>}
       <div className="banner-form-actions"><button className="button secondary" type="button" onClick={resetForm} disabled={saving}>Reset</button><button className="button secondary" type="button" onClick={() => { setEditing(null); setFormOpen(false); setMessage(''); }}>Cancel</button><button className="button" disabled={saving || (editing ? !hasPermission('banner.update') : !hasPermission('banner.create'))}>{saving ? 'Saving…' : editing ? 'Update' : 'Save'}</button></div>
