@@ -18,9 +18,19 @@ const envSchema = z.object({
   UPLOAD_MAX_IMAGE_MB: z.coerce.number().positive().default(5),
   UPLOAD_MAX_VIDEO_MB: z.coerce.number().positive().default(50),
 }).transform((values) => {
-  if (values.LOCAL_ADMIN_AUTH_BYPASS === 'true' && (values.NODE_ENV !== 'development' || process.env.VERCEL === '1')) {
-    console.warn('LOCAL_ADMIN_AUTH_BYPASS ignored in %s mode', values.NODE_ENV);
-    return { ...values, LOCAL_ADMIN_AUTH_BYPASS: 'false' };
+  const hasPublicApplicationUrl = [values.USER_SITE_URL, values.ADMIN_PANEL_URL].some((value) => {
+    const hostname = new URL(value).hostname.toLowerCase();
+    return !['localhost', '127.0.0.1', '::1'].includes(hostname);
+  });
+  if (hasPublicApplicationUrl &&
+      (values.LOCAL_ADMIN_AUTH_BYPASS === 'true' || values.DEV_PREVIEW_DRAFTS === 'true')) {
+    console.warn('Local authentication bypass and draft previews disabled for a public application URL');
+    return { ...values, LOCAL_ADMIN_AUTH_BYPASS: 'false', DEV_PREVIEW_DRAFTS: 'false' };
+  }
+  if (values.LOCAL_ADMIN_AUTH_BYPASS === 'true' &&
+      (values.NODE_ENV !== 'development' || process.env.VERCEL === '1')) {
+    console.warn('LOCAL_ADMIN_AUTH_BYPASS ignored outside local development');
+    return { ...values, LOCAL_ADMIN_AUTH_BYPASS: 'false', DEV_PREVIEW_DRAFTS: 'false' };
   }
   return values;
 });
