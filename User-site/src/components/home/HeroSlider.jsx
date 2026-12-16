@@ -103,7 +103,7 @@ export default function HeroSlider({ banners = [] } = {}) {
           const fb = STATIC_HERO[i] || {};
           const scatterSrc = scatter || fb.scatter;
           return (
-            <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
+            <div key={i} className={'hslide' + (i === current ? ' on' : '') + (usesDesktopImageOnMobile ? ' has-desktop-banner' : '')}>
               <div className="bg">
                 {mobileImage || s.bgStyle ? (
                   <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes="100vw" asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={usesDesktopImageOnMobile ? undefined : s.bgStyle} />
