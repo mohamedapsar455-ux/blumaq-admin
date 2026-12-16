@@ -1,0 +1,445 @@
+import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import api from '@/api/client';
+import useCartStore from '@/stores/cartStore';
+import useWishlistStore from '@/stores/wishlistStore';
+import useUiStore from '@/stores/uiStore';
+import { Icon } from '@/components/icons/Icons';
+import { formatPrice } from '@/utils/format';
+import { assetUrl } from '@/utils/assets';
+import { storage } from '@/utils/storage';
+import CheckoutHeader from '@/components/layout/CheckoutHeader';
+
+const WA = 'https://wa.me/918807360600?text=';
+
+export default function CartPage() {
+  const [step, setStep] = useState(() => {
+    const h = window.location.hash.slice(1);
+    return ['cart', 'delivery', 'payment'].includes(h) ? h : 'cart';
+  });
+  const cartItems = useCartStore((s) => s.items);
+  const updateQty = useCartStore((s) => s.updateQty);
+  const removeItem = useCartStore((s) => s.removeItem);
+  const replaceItems = useCartStore((s) => s.replaceItems);
+  const addWish = useWishlistStore((s) => s.toggle);
+  const showToast = useUiStore((s) => s.showToast);
+  const openModal = useUiStore((s) => s.openModal);
+  const modal = useUiStore((s) => s.modal);
+
+  const [products, setProducts] = useState({});
+  const cartHydrated = useRef(false);
+  const cartSync = useRef({ running: false, pending: null });
+  const [cartSyncError, setCartSyncError] = useState('');
+  const [gift, setGift] = useState(() => storage.get('gift', null));
+  const [addr, setAddr] = useState({});
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (modal === null) {
+      const timer = setTimeout(() => {
+        setGift(storage.get('gift', null));
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [modal]);
+
+  useEffect(() => {
+    // Previous versions persisted address details and accepted unverified voucher codes.
+    storage.set('addr', null);
+    storage.set('voucher', '');
+  }, []);
+
+  useEffect(() => {
+    function onHash() {
+      const h = window.location.hash.slice(1);
+      if (['cart', 'delivery', 'payment'].includes(h)) setStep(h);
+    }
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/customer/cart').then((res) => {
+      if (cancelled) return;
+      const remote = (res.data?.data?.items || []).filter((row) => row.product?.sku || row.product?.slug).map((row) => {
+        const code = row.product.sku || row.product.slug;
+        const pur = row.purity || '18 KT'; const size = row.size || ''; const col = row.colour || 'Yellow';
+        const diamondQuality = row.diamondQuality || 'EF-VVS';
+        return { k: `${code}|${pur}|${size}|${col}|${diamondQuality}`, c: code, pur, size, col, diamondQuality, q: row.qty || 1 };
+      });
+      const local = useCartStore.getState().items;
+      const combined = new Map(local.map((item) => [item.k, item]));
+      remote.forEach((item) => {
+        const localItem = combined.get(item.k);
+        combined.set(item.k, localItem ? { ...localItem, q: Math.max(localItem.q || 1, item.q || 1) } : item);
+      });
+      if (remote.length) replaceItems([...combined.values()]);
+      cartHydrated.current = true;
+    }).catch(() => { cartHydrated.current = true; });
+    return () => { cancelled = true; };
+  }, [replaceItems]);
+
+  useEffect(() => {
+    const codes = [...new Set(cartItems.map((i) => i.c))];
+    if (codes.length === 0) return;
+    codes.forEach((code) => {
+      if (products[code]) return;
+      api.get(`/products/${encodeURIComponent(code)}`)
+        .then((res) => {
+          const p = res.data?.data;
+          if (p) setProducts((prev) => ({ ...prev, [code]: p }));
+        })
+        .catch(() => {});
+    });
+  }, [cartItems, products]);
+
+  useEffect(() => {
+    if (!cartHydrated.current) return;
+    const allProductsLoaded = cartItems.every((item) => products[item.c]?._id);
+    if (!allProductsLoaded) return;
+    cartSync.current.pending = cartItems.map((item) => ({
+      product: products[item.c]._id,
+      purity: item.pur,
+      colour: item.col,
+      diamondQuality: item.diamondQuality || 'EF-VVS',
+      size: item.size,
+      qty: item.q,
+    }));
+
+    async function flushCart() {
+      const sync = cartSync.current;
+      if (sync.running) return;
+      sync.running = true;
+      try {
+        while (sync.pending) {
+          const pending = sync.pending;
+          sync.pending = null;
+          try {
+            await api.put('/customer/cart', { items: pending });
+            setCartSyncError('');
+          } catch (error) {
+            setCartSyncError(error?.response?.data?.error?.message || 'Your cart is saved on this device but could not be synced. Retry by changing a cart item.');
+          }
+        }
+      } finally {
+        sync.running = false;
+        if (sync.pending) flushCart();
+      }
+    }
+    flushCart();
+  }, [cartItems, products]);
+
+  const items = cartItems.map((i) => ({ i, p: products[i.c] })).filter((x) => x.p);
+
+  const unitPrice = (x) => x.p.pricePaise || 0;
+  const sub = items.reduce((a, x) => a + unitPrice(x) * x.i.q, 0);
+
+  const stepIdx = ['cart', 'delivery', 'payment'].indexOf(step);
+
+  function handleRemove(key) {
+    removeItem(key);
+    showToast('Removed from cart');
+  }
+
+  function handleMoveToWish(item) {
+    addWish(item.c);
+    removeItem(item.k);
+    showToast('Moved to wishlist');
+  }
+
+  function goStep(s) {
+    window.location.hash = s;
+  }
+
+  function validateAddr(values) {
+    const errs = {};
+    if (!values.name?.trim()) errs.name = 'Name is required';
+    if (!/^\d{10}$/.test(values.mobile?.trim() || '')) errs.mobile = 'Enter a 10-digit mobile';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
+    if (!values.addr?.trim()) errs.addr = 'Address is required';
+    if (!/^\d{6}$/.test(values.pin?.trim() || '')) errs.pin = 'Enter a 6-digit pincode';
+    if (!values.city?.trim()) errs.city = 'City is required';
+    return errs;
+  }
+
+  function handleDeliverySubmit(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const values = Object.fromEntries(fd);
+    values.store = fd.has('store');
+    const errs = validateAddr(values);
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    setAddr(values);
+    goStep('payment');
+  }
+
+  if (items.length === 0 && cartItems.length === 0) {
+    return (
+      <main>
+        <CheckoutHeader step={0} />
+        <div className="wrap">
+          <div className="ck" style={{ display: 'block' }}>
+            <div className="done">
+              <div className="tick"><Icon name="bag" /></div>
+              <h2 className="serif" style={{ fontSize: 28, color: 'var(--navy)' }}>Your cart is empty</h2>
+              <p className="mute">Discover certified diamond jewellery crafted in Madurai.</p>
+              <Link className="btn gold" to="/shop">Shop now</Link>
+            </div>
+          </div>
+        </div>
+        <TrustBar />
+      </main>
+    );
+  }
+
+  const nextLabel = step === 'cart' ? 'Add delivery details' : 'Continue';
+
+  return (
+    <main>
+      <CheckoutHeader step={stepIdx} />
+      <div className="wrap">
+        <div className="ck">
+          <div>
+            {cartSyncError && <p role="alert" className="mute" style={{ margin: '0 0 14px' }}>{cartSyncError}</p>}
+            <p className="mute" role="status" style={{ margin: '0 0 14px', fontSize: 13 }}>
+              Checkout is paused while final pricing, delivery, and payment rules are confirmed. Product prices shown are not a payable order total; no order or payment will be submitted.
+            </p>
+            {step === 'cart' && (
+              <CartStep
+                items={items}
+                unitPrice={unitPrice}
+                updateQty={updateQty}
+                handleRemove={handleRemove}
+                handleMoveToWish={handleMoveToWish}
+              />
+            )}
+            {step === 'delivery' && (
+              <DeliveryStep
+                addr={addr}
+                errors={errors}
+                onSubmit={handleDeliverySubmit}
+              />
+            )}
+            {step === 'payment' && (
+              <PaymentStep addr={addr} goStep={goStep} />
+            )}
+          </div>
+
+          <div className="sumcol">
+            <div className="sum">
+              <h4>Order summary</h4>
+              <div className="r"><span>Product subtotal</span><span>{formatPrice(sub)}</span></div>
+              <div className="r d"><span>Delivery and taxes</span><span>Confirmed before ordering</span></div>
+              <div className="r t"><span>Payable total</span><span>Not available</span></div>
+              <button className="vc" type="button" disabled aria-disabled="true">
+                <Icon name="tag" className="s" /> Voucher redemption unavailable
+              </button>
+              <div className="gm">
+                <span><Icon name="gift" className="s" /> {gift ? `Gift message for ${gift.to}` : 'Buying for a loved one?'}</span>
+                <button onClick={() => openModal('gift')}>{gift ? 'Edit' : 'Add gift message'}</button>
+              </div>
+              <div className="hide-m" style={{ marginTop: 14 }}>
+                {step === 'cart' && (
+                  <button className="btn gold bl" onClick={() => goStep('delivery')}>
+                    {nextLabel} <Icon name="arr" className="s" />
+                  </button>
+                )}
+                {step === 'delivery' && (
+                  <button className="btn gold bl" type="submit" form="adf">
+                    {nextLabel} <Icon name="arr" className="s" />
+                  </button>
+                )}
+              </div>
+              <p className="help">
+                Need help? Call <a href="tel:+918807360600">+91 88073 60600</a> or{' '}
+                <a target="_blank" rel="noopener" href={WA + 'Hi%20Blumaq%2C%20I%20need%20help%20with%20my%20order'}>WhatsApp us</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="ckbar hide-d" style={{ display: 'flex' }}>
+        <div className="pp"><small>Product subtotal</small><b>{formatPrice(sub)}</b></div>
+        {step === 'cart' && (
+          <button className="btn gold" onClick={() => goStep('delivery')}>
+            {nextLabel} <Icon name="arr" className="s" />
+          </button>
+        )}
+        {step === 'delivery' && (
+          <button className="btn gold" type="submit" form="adf">
+            {nextLabel} <Icon name="arr" className="s" />
+          </button>
+        )}
+      </div>
+
+      <TrustBar />
+    </main>
+  );
+}
+
+function CartStep({ items, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
+  return (
+    <>
+      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 12 }}>
+        My cart <span className="mute" style={{ font: '400 13px var(--sans)' }}>({items.length} item{items.length > 1 ? 's' : ''})</span>
+      </h2>
+      {items.map((x) => (
+        <CartItem key={x.i.k} x={x} unitPrice={unitPrice} updateQty={updateQty} handleRemove={handleRemove} handleMoveToWish={handleMoveToWish} />
+      ))}
+      <div className="ticks">
+        <span><Icon name="check" /> Free try-at-home in Madurai</span>
+        <span><Icon name="check" /> Lifetime exchange</span>
+        <span><Icon name="check" /> IGI certificate included</span>
+      </div>
+    </>
+  );
+}
+
+function CartItem({ x, unitPrice, updateQty, handleRemove, handleMoveToWish }) {
+  const [removing, setRemoving] = useState(false);
+  const removal = useRef(null);
+  useEffect(() => () => clearTimeout(removal.current), []);
+
+  function dismiss(action) {
+    if (removal.current !== null) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      action();
+      return;
+    }
+    setRemoving(true);
+    removal.current = setTimeout(action, 350);
+  }
+
+  const slug = x.p.slug || x.p.sku || x.p.code;
+  const imgSrc = assetUrl(
+    x.p.thumbnail?.asset || x.p.thumbnail || x.p.images?.[0]?.asset || x.p.images?.[0],
+    's',
+  );
+
+  return (
+    <div className={removing ? 'ci rm' : 'ci'}>
+      <Link className="im" to={`/product/${slug}`}>
+        <img src={imgSrc} alt="" />
+      </Link>
+      <div>
+        <h3>{x.p.name}</h3>
+        <div className="code">
+          {x.p.sku || x.i.c} · {x.i.pur} · {x.i.col} Gold · {x.i.diamondQuality || 'EF-VVS'}{x.i.size ? ` · Size ${x.i.size}` : ''}
+        </div>
+        <div className="rw">
+          <label>
+            Qty{' '}
+            <select value={x.i.q} onChange={(e) => updateQty(x.i.k, +e.target.value)}>
+              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <b>{formatPrice(unitPrice(x) * x.i.q)}</b>
+        </div>
+        <div className="lk">
+          <button disabled={removing} onClick={() => dismiss(() => handleRemove(x.i.k))}><Icon name="trash" className="s" /> Remove</button>
+          <button disabled={removing} onClick={() => dismiss(() => handleMoveToWish(x.i))}><Icon name="heart" className="s" /> Move to wishlist</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeliveryStep({ addr, errors, onSubmit }) {
+  const savedPin = storage.get('pin', '');
+
+  return (
+    <>
+      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 4 }}>Delivery details</h2>
+      <p className="mute" style={{ margin: '0 0 16px', fontSize: '13px' }}>
+        Add delivery details for a future estimate. Service availability and delivery charges are not confirmed here.
+      </p>
+      <form id="adf" className="sum" noValidate onSubmit={onSubmit}>
+        <Field name="name" label="Full name *" type="text" placeholder="Your name" defaultValue={addr.name} error={errors.name} />
+        <div className="g2">
+          <Field name="mobile" label="Mobile *" type="tel" placeholder="10-digit mobile" prefix="+91" defaultValue={addr.mobile} error={errors.mobile} inputMode="numeric" />
+          <Field name="email" label="Email *" type="email" placeholder="you@email.com" defaultValue={addr.email} error={errors.email} />
+        </div>
+        <Field name="addr" label="Address *" type="text" placeholder="House no, street, area" defaultValue={addr.addr} error={errors.addr} />
+        <div className="g2">
+          <Field name="pin" label="Pincode *" type="tel" placeholder="6 digits" defaultValue={addr.pin || savedPin} error={errors.pin} inputMode="numeric" />
+          <Field name="city" label="City *" type="text" placeholder="City" defaultValue={addr.city} error={errors.city} />
+        </div>
+        <label className="chk">
+          <input type="checkbox" name="store" defaultChecked={addr.store} />
+          {' '}I&apos;ll pick up from Blumaq Diamonds, Madurai
+        </label>
+      </form>
+    </>
+  );
+}
+
+function Field({ name, label, type, placeholder, defaultValue, error, prefix, inputMode }) {
+  return (
+    <div className={`fld${error ? ' err' : ''}`} data-f={name}>
+      <label htmlFor={`f-${name}`}>{label}</label>
+      <div className="in">
+        {prefix && <span className="pre">{prefix}</span>}
+        <input
+          id={`f-${name}`}
+          name={name}
+          type={type}
+          placeholder={placeholder}
+          defaultValue={defaultValue || ''}
+          inputMode={inputMode}
+        />
+      </div>
+      {error && <div className="er">{error}</div>}
+    </div>
+  );
+}
+
+function PaymentStep({ addr, goStep }) {
+  if (!addr?.name) {
+    return (
+      <section className="sum">
+        <h2 className="serif">Delivery details needed</h2>
+        <p className="mute">Add delivery details before reviewing the paused checkout.</p>
+        <button className="btn line" onClick={() => goStep('delivery')}>Add delivery details</button>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <h2 className="serif" style={{ fontSize: 22, color: 'var(--navy)', marginBottom: 12 }}>Checkout unavailable</h2>
+      <div className="sum" style={{ marginBottom: 14, fontSize: '13px' }}>
+        <h4>
+          Delivering to{' '}
+          <button style={{ float: 'right', color: '#2f6fb7', letterSpacing: 0, textTransform: 'none' }} onClick={() => goStep('delivery')}>Change</button>
+        </h4>
+        <b>{addr.name}</b> · +91 {addr.mobile}<br />
+        <span className="mute">
+          {addr.store
+            ? 'Store pickup — Blumaq Diamonds, Madurai'
+            : `${addr.addr}, ${addr.city} – ${addr.pin}`}
+        </span>
+      </div>
+      <p className="mute" role="status" style={{ fontSize: '13px', marginTop: 12 }}>
+        Checkout rules are still being confirmed. This page does not create an order, select a payment method, or collect payment.
+      </p>
+      <button className="btn line" onClick={() => goStep('delivery')}>Change delivery details</button>
+    </>
+  );
+}
+
+function TrustBar() {
+  return (
+    <section className="trust">
+      <div className="wrap trust-in">
+        <span className="t"><Icon name="shield" /> IGI certified</span>
+        <span className="t"><Icon name="ex" /> Lifetime exchange</span>
+        <span className="t"><Icon name="ret" /> 15-day returns</span>
+        <span className="t"><Icon name="ship" /> Delivery confirmed before ordering</span>
+        <span className="t"><Icon name="lock" /> No payment collected</span>
+      </div>
+    </section>
+  );
+}
