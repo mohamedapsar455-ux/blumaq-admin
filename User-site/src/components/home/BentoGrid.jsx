@@ -22,6 +22,13 @@ function homeImgSrc(cat) {
   return BENTO_IMAGES[slug] || '';
 }
 
+function homeImgSrcSet(cat) {
+  const variants = cat.homeImage?.variants;
+  if (!Array.isArray(variants)) return undefined;
+  return ['s', 'm', 'l'].filter((name) => variants.some((item) => item.name === name))
+    .map((name) => `${assetUrl(cat.homeImage, name)} ${{ s: 560, m: 900, l: 1300 }[name]}w`).join(', ');
+}
+
 export default function BentoGrid({ categories, items }) {
   const cats = Array.isArray(categories) ? categories : FALLBACK_CATEGORIES;
   const ordered = items?.length
@@ -45,7 +52,7 @@ export default function BentoGrid({ categories, items }) {
             const cls = cat.homeTileSize === 'big' ? 'bt big' : cat.homeTileSize === 'tall' ? 'bt tall' : (TILE_CLASSES[slug] || 'bt');
             return (
               <ShopLink key={cat._id || slug} className={cls} to={`/shop?cat=${slug}`}>
-                <img src={homeImgSrc(cat)} alt={cat.name} loading="lazy" data-par="6" />
+                <img src={homeImgSrc(cat)} srcSet={homeImgSrcSet(cat)} sizes="(max-width: 600px) 78vw, 300px" alt={cat.name} loading="lazy" data-par="6" />
                 <b>{cat.name}</b>
                 <small>{cat.productCount || cat.stats?.productCount || 0} designs →</small>
               </ShopLink>

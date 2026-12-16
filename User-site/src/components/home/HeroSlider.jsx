@@ -105,7 +105,7 @@ export default function HeroSlider({ banners = [] } = {}) {
             <div key={i} className={'hslide' + (i === current ? ' on' : '')}>
               <div className="bg">
                 {mobileImage || s.bgStyle ? (
-                  <MediaImage fetchPriority={i === current ? 'high' : 'low'} asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={s.bgStyle} />
+                  <MediaImage loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} asset={mobileImage || banner?.image} variant="l" fallback={fb.bg} style={s.bgStyle || (mobile ? { objectPosition: '65% center' } : undefined)} />
                 ) : (
                   <>
                     <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
@@ -116,7 +116,7 @@ export default function HeroSlider({ banners = [] } = {}) {
                 )}
               </div>
               {!mobileImage && s.gemClass && (
-                <MediaImage fetchPriority={i === current ? 'high' : 'low'} className={s.gemClass} asset={gem} variant="l" fallback={fb.gem} />
+                <MediaImage loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} className={s.gemClass} asset={gem} variant="l" fallback={fb.gem} />
               )}
               <div className="tx">
                 <span className="kick">{s.kick}</span>
