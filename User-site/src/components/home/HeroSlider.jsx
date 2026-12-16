@@ -41,6 +41,20 @@ const SLIDES = [
 
 const INTERVAL = 6000;
 
+function renderHeading(value) {
+  const parts = [];
+  const emphasized = /<em>([\s\S]*?)<\/em>/gi;
+  let previous = 0;
+  let match;
+  while ((match = emphasized.exec(value))) {
+    if (match.index > previous) parts.push(value.slice(previous, match.index));
+    parts.push(<em key={`${match.index}-${match[1]}`}>{match[1]}</em>);
+    previous = emphasized.lastIndex;
+  }
+  if (previous < value.length) parts.push(value.slice(previous));
+  return parts;
+}
+
 export default function HeroSlider({ banners = [] } = {}) {
   const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 899px)').matches);
   useEffect(() => {
@@ -53,8 +67,12 @@ export default function HeroSlider({ banners = [] } = {}) {
   const timerRef = useRef(null);
   const touchRef = useRef(null);
   const openModal = useUiStore((s) => s.openModal);
+  const liveBanners = Array.isArray(banners) ? banners : [];
+  const slides = liveBanners.length
+    ? liveBanners.map((banner, index) => ({ ...SLIDES[index % SLIDES.length], banner }))
+    : SLIDES.map((slide) => ({ ...slide, banner: null }));
 
-  const activeBanner = banners.find((item) => item.displayOrder === current);
+  const activeBanner = slides[current]?.banner;
   const activeBannerImage = mobile && (activeBanner?.mobileImage || activeBanner?.image);
   const activeBannerVariant = activeBannerImage?.variants?.find((variant) => variant.name === 'original') || activeBannerImage?.variants?.find((variant) => variant.name === 'l');
   const activeBannerWidth = activeBannerImage?.width || activeBannerVariant?.width;
@@ -64,16 +82,16 @@ export default function HeroSlider({ banners = [] } = {}) {
     : undefined;
 
   const go = useCallback((n) => {
-    const idx = ((n % SLIDES.length) + SLIDES.length) % SLIDES.length;
+    const idx = ((n % slides.length) + slides.length) % slides.length;
     setCurrent(idx);
-  }, []);
+  }, [slides.length]);
 
   useEffect(() => {
     clearTimeout(timerRef.current);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     timerRef.current = setTimeout(() => go(current + 1), INTERVAL);
     return () => clearTimeout(timerRef.current);
-  }, [current, go]);
+  }, [current, go, slides.length]);
 
   function handleTouchStart(e) {
     touchRef.current = e.touches[0].clientX;
@@ -97,8 +115,8 @@ export default function HeroSlider({ banners = [] } = {}) {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {SLIDES.map((s, i) => {
-          const banner = banners.find((item) => item.displayOrder === i);
+        {slides.map((s, i) => {
+          const { banner } = s;
           const cta1 = banner?.button1?.name && banner?.button1?.link
             ? { text: banner.button1.name, href: banner.button1.link }
             : s.cta1;
@@ -106,37 +124,39 @@ export default function HeroSlider({ banners = [] } = {}) {
             ? { text: banner.button2.name, href: banner.button2.link }
             : s.cta2;
           const mobileImage = mobile && banner?.mobileImage;
-          const hasMobilePhotoBanner = Boolean(mobile && (mobileImage || (banner?.image && banner?.layout?.theme === 'photo')));
           const usesDesktopImageOnMobile = Boolean(mobileImage && banner?.image && String(mobileImage._id || mobileImage) === String(banner.image._id || banner.image));
           const gem = banner?.layout?.gemImage || (s.gemClass && banner?.image);
           const scatter = assetUrl(banner?.layout?.scatterImage, 'l');
           const fb = STATIC_HERO[i] || {};
           const scatterSrc = scatter || fb.scatter;
+          const usePhotoBackground = banner?.layout?.theme === 'photo' || Boolean(mobileImage) || (!s.gemClass && Boolean(banner?.image));
+          const hasMobilePhotoBanner = Boolean(mobile && usePhotoBackground && (mobileImage || banner?.image));
+          const heading = banner?.bigTitle || s.heading;
           return (
             <div key={i} className={'hslide' + (i === current ? ' on' : '') + (hasMobilePhotoBanner ? ' has-mobile-photo-banner' : '')}>
               <div className="bg">
-                {mobileImage || banner?.image || s.bgStyle ? (
-                  <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes={mobile ? '100vw' : undefined} asset={mobileImage || banner?.image} variant={mobile ? 'l' : 'original'} fallback={fb.bg} style={usesDesktopImageOnMobile ? undefined : s.bgStyle} />
+                {usePhotoBackground || s.bgStyle ? (
+                  <MediaImage className={usesDesktopImageOnMobile ? 'hero-desktop-image-on-mobile' : 'hero-banner-image'} loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} sizes={mobile ? '100vw' : undefined} asset={mobileImage || banner?.image} variant={mobile ? 'l' : 'original'} fallback={fb.bg} style={{ objectPosition: usesDesktopImageOnMobile ? undefined : banner?.layout?.objectPosition || s.bgStyle?.objectPosition }} />
                 ) : (
                   <>
-                    <div className={'bgc' + (s.bgClass ? ' ' + s.bgClass : '')} />
+                    <div className={'bgc' + ((banner?.layout?.theme === 'teal' || (!banner?.layout?.theme && s.bgClass)) ? ' teal' : '')} />
                     {scatterSrc && (
                       <div className="scat" style={{ backgroundImage: `url(${scatterSrc})` }} />
                     )}
                   </>
                 )}
               </div>
-              {!mobileImage && s.gemClass && (
+              {!usePhotoBackground && s.gemClass && (
                 <MediaImage loading={i === current ? 'eager' : 'lazy'} fetchPriority={i === current ? 'high' : 'low'} className={s.gemClass} asset={gem} variant="l" fallback={fb.gem} />
               )}
               <div className="tx">
-                <span className="kick">{s.kick}</span>
+                <span className="kick">{banner?.smallTitle || s.kick}</span>
                 {s.headingTag === 'h1' ? (
-                  <h1 dangerouslySetInnerHTML={{ __html: s.heading }} />
+                  <h1>{renderHeading(heading)}</h1>
                 ) : (
-                  <h2 dangerouslySetInnerHTML={{ __html: s.heading }} />
+                  <h2>{renderHeading(heading)}</h2>
                 )}
-                <p>{s.desc}</p>
+                <p>{banner?.description || s.desc}</p>
                 <div className="acts">
                   {cta1.href ? (
                     /^https:\/\//i.test(cta1.href)
@@ -164,7 +184,7 @@ export default function HeroSlider({ banners = [] } = {}) {
       </div>
 
       <div className="hdots">
-        {SLIDES.map((_, i) => (
+        {slides.map((_, i) => (
           <button
             key={i}
             aria-label={`Slide ${i + 1}`}
