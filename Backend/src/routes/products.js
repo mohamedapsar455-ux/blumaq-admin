@@ -271,7 +271,7 @@ function createRouter(env) {
   });
 
   // ---- Public: live product price chart quote ----
-  router.get('/:slugOrCode/price', async (req, res, next) => {
+  const productPriceQuote = async (req, res, next) => {
     try {
       const input = parseRequest(z.object({ karat: z.coerce.number().int().refine((value) => [18, 22].includes(value)) }).strict(), req.query, res);
       if (!input) return;
@@ -283,11 +283,21 @@ function createRouter(env) {
       if (!product) return fail(res, 'Product not found', 404, 'NOT_FOUND');
       if (!product.priceChart?.length) return fail(res, 'Product price chart is not configured', 404, 'PRICE_CHART_UNAVAILABLE');
       const rate = await MetalRate.findOne({ metal: 'gold', karat: input.karat, effectiveFrom: { $lte: new Date() } })
-        .sort({ effectiveFrom: -1, _id: -1 }).select('ratePerG').lean();
+        .sort({ effectiveFrom: -1, _id: -1 }).select('ratePerG effectiveFrom').lean();
       if (!rate) return fail(res, `Current ${input.karat} KT gold rate is unavailable`, 503, 'GOLD_RATE_UNAVAILABLE');
-      return success(res, quoteProductPriceChart(product.priceChart, rate.ratePerG.toString(), input.karat));
+      const quote = quoteProductPriceChart(product.priceChart, rate.ratePerG.toString(), input.karat);
+      return success(res, {
+        karat: input.karat, currency: 'INR', ratePerG: Number(quote.ratePerG), rateEffectiveFrom: rate.effectiveFrom,
+        rows: quote.breakdown.map((row) => ({ component: row.component, kind: row.kind,
+          ratePerG: row.kind === 'gold' ? Number(quote.ratePerG) : null,
+          weightG: row.weightG == null ? null : Number(row.weightG), valuePaise: row.amountPaise })),
+        subtotalPaise: quote.subtotalPaise, gstPercent: quote.gstPercent, gstPaise: quote.gstPaise,
+        grandTotalPaise: quote.totalPaise, complete: true, fixedTotal: false,
+      });
     } catch (err) { next(err); }
-  });
+  };
+  router.get('/:slugOrCode/price-chart', productPriceQuote);
+  router.get('/:slugOrCode/price', productPriceQuote);
 
   // ---- Public: single product ----
   router.get('/:slugOrCode', async (req, res, next) => {

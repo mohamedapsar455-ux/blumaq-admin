@@ -104,7 +104,7 @@ export default function ProductPage() {
     setPriceQuotes({});
     Promise.all([18, 22].map(async (karat) => {
       try {
-        const { data } = await api.get(`/products/${encodeURIComponent(product.sku)}/price`, { params: { karat } });
+        const { data } = await api.get(`/products/${encodeURIComponent(product.sku)}/price-chart`, { params: { karat } });
         return [karat, data?.data || null];
       } catch {
         return [karat, null];
@@ -242,7 +242,7 @@ export default function ProductPage() {
   const gold22Rate = rates?.gold22 || 0;
   const selectedKarat = Number.parseInt(sel.pur, 10);
   const selectedQuote = priceQuotes[selectedKarat];
-  const displayPricePaise = selectedQuote?.totalPaise ?? p.pricePaise;
+  const displayPricePaise = selectedQuote?.grandTotalPaise ?? p.pricePaise;
 
   function scrollGallery(idx) {
     if (galleryRef.current) {
@@ -370,7 +370,7 @@ export default function ProductPage() {
             <div className="pur">
               {PUR.map((x) => {
                 const purityKarat = Number.parseInt(x.k, 10);
-                const pVal = priceQuotes[purityKarat]?.totalPaise ?? p.pricePaise;
+                const pVal = priceQuotes[purityKarat]?.grandTotalPaise ?? p.pricePaise;
                 return (
                   <button
                     key={x.k}
@@ -392,13 +392,13 @@ export default function ProductPage() {
               </button>
             </div>}
             {showPriceChart && selectedQuote && <div className="pbox" style={{ marginTop: 10 }}>
-              {selectedQuote.breakdown.map((row, index) => <div key={`${row.component}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '5px 0' }}>
+              {selectedQuote.rows.map((row, index) => <div key={`${row.component}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '5px 0' }}>
                 <span>{row.component}{row.kind === 'gold' ? ` (${row.weightG || ''} g × ₹${Number(selectedQuote.ratePerG).toLocaleString('en-IN')}/g)` : ''}</span>
-                <b>{row.kind === 'discount' ? '−' : ''}{formatPrice(row.amountPaise)}</b>
+                <b>{row.kind === 'discount' ? '−' : ''}{row.valuePaise == null ? 'On request' : formatPrice(row.valuePaise)}</b>
               </div>)}
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8 }}><span>Subtotal</span><b>{formatPrice(selectedQuote.subtotalPaise)}</b></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 5 }}><span>GST ({selectedQuote.gstPercent}%)</span><b>{formatPrice(selectedQuote.gstPaise)}</b></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid #e8e2d9', marginTop: 8 }}><b>Total</b><b>{formatPrice(selectedQuote.totalPaise)}</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8 }}><span>Subtotal</span><b>{selectedQuote.subtotalPaise == null ? 'On request' : formatPrice(selectedQuote.subtotalPaise)}</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 5 }}><span>GST ({selectedQuote.gstPercent}%)</span><b>{selectedQuote.gstPaise == null ? 'On request' : formatPrice(selectedQuote.gstPaise)}</b></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid #e8e2d9', marginTop: 8 }}><b>Total</b><b>{selectedQuote.grandTotalPaise == null ? 'On request' : formatPrice(selectedQuote.grandTotalPaise)}</b></div>
             </div>}
 
             <div className="pnote">
