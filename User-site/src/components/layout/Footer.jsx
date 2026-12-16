@@ -22,7 +22,7 @@ export default function Footer({ settings } = {}) {
           <div>
             <img className="fl" src={assetUrl(media?.logo, 'm') || '/assets/img/bmd-logo.webp'} alt="Blumaq Diamonds" width="384" height="360" />
             <p className="ab">
-              AK Towers, Vaigai Colony, Madurai, Sathamangalam, Tamil Nadu 625020<br />
+              323, AK Towers, 80 Feet Road, Anna Nagar, Madurai – 625020<br />
               <a href="tel:+918807360600">+91 88073 60600</a> · <a href="tel:+919791200916">+91 97912 00916</a><br />
               <a href="mailto:blumaqdiamonds@gmail.com">blumaqdiamonds@gmail.com</a>
             </p>
