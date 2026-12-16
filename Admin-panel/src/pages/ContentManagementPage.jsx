@@ -219,7 +219,7 @@ function BannerSetup() {
     <details className="content-editor-section"><summary>Storefront section images</summary><p>Update artwork for category stories, promotional sections, and the diamond education area.</p><SectionImages /></details>
     <details className="content-editor-section"><summary>Our story images</summary><p>Change the images displayed on the Our Story page.</p><OurStoryEditor /></details>
     <details className="content-editor-section"><summary>Homepage video</summary><p>Choose the video shown in the homepage video banner.</p><BrandVideoSetup /></details>
-    <details className="content-editor-section"><summary>Homepage reviews, reels, and FAQs</summary><p>Update social links, video cards, and customer help content.</p><CustomerSectionsEditor /></details>
+    <details className="content-editor-section"><summary>Homepage reviews and FAQs</summary><p>Update review links, social links, and customer help content. Reels have a separate page in Promotion Management.</p><CustomerSectionsEditor /></details>
   </main>;
 }
 

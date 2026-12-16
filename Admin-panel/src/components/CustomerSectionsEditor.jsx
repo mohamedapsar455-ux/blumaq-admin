@@ -1,4 +1,3 @@
-import { UploadImage } from './StoreImages.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
@@ -52,17 +51,17 @@ export default function CustomerSectionsEditor() {
         videos: videos.map(({ video, poster, caption }) => ({ video, poster: poster || undefined, caption })),
       });
       setField('version', data.data.version);
-      setMessage('Homepage reviews, reels and FAQs updated.');
+      setMessage('Homepage reviews and FAQs updated.');
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
   }
 
   return (
-    <FormCard title="Homepage reviews, reels and FAQs">
+    <FormCard title="Homepage reviews and FAQs">
       {error && <ErrorState message={error} onRetry={load} />}
       {message && <p role="status">{message}</p>}
       {!content && !error && <LoadingState />}
-      {content?.readOnly && <p>Review, reel and FAQ editing is unavailable on this server.</p>}
+      {content?.readOnly && <p>Review and FAQ editing is unavailable on this server.</p>}
       {content && !content.readOnly && (
         <form className="content-form" onSubmit={save}>
           <fieldset className="customer-content-fields" disabled={!canEdit || saving}>
@@ -70,32 +69,6 @@ export default function CustomerSectionsEditor() {
             {fields.map(([key, label]) => (
               <label key={key}>{label}<input type="url" required maxLength={500} value={content[key]} onChange={(event) => setField(key, event.target.value)} /></label>
             ))}
-          </fieldset>
-          <fieldset className="customer-content-fields" disabled={!canEdit || saving}>
-            <legend>Reels</legend>
-            {content.videos.map((reel, index) => (
-              <div className="customer-content-row" key={index}>
-                <label>{`Reel ${index + 1} video`}
-                  <select required value={reel.video} onChange={(event) => changeRow('videos', index, 'video', event.target.value)}>
-                    <option value="">Select a video</option>
-                    {content.videoAssets.map(({ _id, originalFilename, filename }) => <option key={_id} value={_id}>{originalFilename || filename}</option>)}
-                  </select>
-                </label>
-                <label>Thumbnail
-                  <select value={reel.poster || ''} onChange={(event) => changeRow('videos', index, 'poster', event.target.value)}>
-                    <option value="">No thumbnail</option>
-                    {content.posterAssets.map(({ _id, originalFilename, filename }) => <option key={_id} value={_id}>{originalFilename || filename}</option>)}
-                  </select>
-                </label>
-                <UploadImage label="Upload reel cover" type="video_thumbnail" action="Use as cover" apply={asset => {
-                  setField('posterAssets', [asset, ...content.posterAssets.filter(item => item._id !== asset._id)]);
-                  changeRow('videos', index, 'poster', asset._id);
-                }} />
-                <label>Caption<input required maxLength={160} value={reel.caption || ''} onChange={(event) => changeRow('videos', index, 'caption', event.target.value)} /></label>
-                <button type="button" className="button secondary" onClick={() => removeRow('videos', index)}>Remove reel</button>
-              </div>
-            ))}
-            <button type="button" className="button secondary" disabled={content.videos.length >= 12} onClick={() => setField('videos', [...content.videos, { video: '', caption: '' }])}>Add reel</button>
           </fieldset>
           <fieldset className="customer-content-fields" disabled={!canEdit || saving}>
             <legend>Frequently asked questions</legend>

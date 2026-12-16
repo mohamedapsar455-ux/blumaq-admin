@@ -30,6 +30,12 @@ Persisted each product's admin price-chart rows, added a public backend quote fo
 
 **Verification:** `git diff --check` passed. No automated tests have been run. Build and remote push are pending.
 
+### 2026-12-16 — Homepage reels section and video manager
+
+Moved the customer reels strip to immediately precede Shop by category. Added a dedicated Admin Reels Videos page with GridFS-backed chunked MP4/WebM uploads (up to 50 MB), cover selection, captions, reorderable section membership, and explicit save/publish. Kept reels out of the reviews/FAQ editor.
+
+**Verification:** Admin and customer production builds succeeded; both backend asset route/service files pass `node --check`; `git diff --check` passed. Automated tests were not run.
+
 **Phase 4.6–4.10 and Phase 5 feature work is locally complete (2026-12-09).**
 
 ### 2026-12-11 — Production Vercel CORS 403

@@ -33,7 +33,7 @@
 | Categories | `GET /api/categories` (active, ordered, with stats) · `GET /api/categories/:slug` |
 | Products | `GET /api/products?cat=rings&cat=earrings&price=u25&metal=…&tag=…&q=…&sort=price_asc&page=1` · `GET /api/products/facets` (catalogue-wide counts keyed by price band, metal and tag) · `GET /api/products/:sku` (or slug) · `GET /api/products/:sku/price?karat=18|22` (public verified product chart quote using the current central gold rate) · `GET /api/products/:sku/related` (planned) |
 | Search | `GET /api/search?q=&limit=5` (header dropdown) |
-| Assets | `GET /api/assets/:id` (public only; `?variant=s\|l`; `Range` supported for video; ETag/304) |
+| Assets | `GET /api/assets/:id` (public only; `?variant=s\|l`; `Range` supported for video; ETag/304) · Admin video upload uses `POST /api/assets/admin/video-uploads`, ordered `POST /:uploadId/chunks/:index`, then `POST /:uploadId/complete`; temporary chunks and final videos are stored in GridFS. |
 | Blogs | `GET /api/blogs` · `GET /api/blogs/:slug` · `GET /api/blog-categories` |
 | Pages | `GET /api/pages/:type` (published + approved only) |
 | Social links | `GET /api/social-links` |
@@ -98,4 +98,4 @@ The Phase 2 schemas and race-safe reference allocator are in place for custom or
 
 ## Upload limits (initial proposal)
 
-Images: jpeg/png/webp/gif, ≤ 5 MB, ≤ 6000 px, verified by magic bytes. Videos: mp4/webm, ≤ 100 MB. Favicon: png/ico ≤ 512 KB. Files are streamed into GridFS (`openUploadStream`), never written to disk, and given sanitized filenames. Responsive variants (s 560 / m 900 / l 1300 / original) are generated with `sharp`.
+Images: jpeg/png/webp/gif, ≤ 5 MB, ≤ 6000 px, verified by magic bytes. Reels videos: MP4/WebM, ≤ 50 MB, uploaded in 4 MB chunks and stored in GridFS. Favicon: png/ico ≤ 512 KB. Files are streamed into GridFS (`openUploadStream`), never written to disk, and given sanitized filenames. Responsive image variants (s 560 / m 900 / l 1300 / original) are generated with `sharp`.
