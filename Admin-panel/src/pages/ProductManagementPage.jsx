@@ -9,6 +9,40 @@ const money = (value) => Number.isInteger(value) ? (value / 100).toFixed(2) : ''
 const apiError = (error) => error?.code === 'VERSION_CONFLICT' ? 'This product changed while you were editing. Reload before saving.' : error?.message || 'The request could not be completed.';
 const src = (asset) => asset?._id ? `${api.defaults.baseURL}/assets/${asset._id}/s` : '';
 const decimalValue = (value) => value && typeof value === 'object' && value.$numberDecimal ? value.$numberDecimal : value;
+// The API accepts weights and rates only as plain decimal strings ("1500", "0.54"), never as JSON numbers.
+const decimalString = (value) => { const v = decimalValue(value); return typeof v === 'number' ? (Number.isFinite(v) ? String(v) : '') : v; };
+const DECIMAL_PATTERN = /^\d+(\.\d{1,6})?$/;
+const FIELD_LABELS = { form: 'Request', name: 'Product name', category: 'Category', brand: 'Brand', sku: 'Product code / SKU', tags: 'Tags', goldKarat: 'Gold karat', purityOptions: 'Purity options', grossWeightG: 'Gross weight', goldWeightG: 'Gold weight', diamondWeightCt: 'Diamond weight', diamondRatePerCt: 'Diamond rate (₹ per ct)', diamondPcs: 'Diamond pieces', clarity: 'Clarity', color: 'Colour', metalPurity: 'Metal purity', netWeightG: 'Net weight', wastagePercent: 'Wastage %', makingChargePerG: 'Making charge rate (₹ per g)', taxPercent: 'GST (%)', discount: 'Discount', minOrderQty: 'Minimum order quantity', shippingCostPaise: 'Shipping cost', priceOverridePaise: 'Price override', compareAtPaise: 'Original price', images: 'Images', thumbnail: 'Thumbnail', youtubeUrl: 'YouTube URL', metaTitle: 'Meta title', metaDescription: 'Meta description', metaImage: 'Meta image', priceChart: 'Price chart' };
+const fieldLabel = (field) => FIELD_LABELS[field] || field;
+// Turn raw schema messages ("Invalid input: expected string, received number") into something an admin can act on.
+function friendlyIssue(message) {
+  if (/received (undefined|null)/i.test(message) || /^required$/i.test(message)) return 'This field is required.';
+  if (/expected (string|number), received/i.test(message) || /plain decimal string/i.test(message)) return 'Enter a valid number (up to 6 decimal places).';
+  const text = message.replace(/^Invalid input:\s*/i, '').trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'This value is not valid.';
+}
+// The API reports validation failures as "field: message. field2: message"; split them back out per field.
+function validationIssues(error) {
+  if (error?.code !== 'VALIDATION_ERROR' || !error.message) return null;
+  const issues = {};
+  for (const part of error.message.split(/\.\s+(?=[\w.]*:\s)/)) {
+    const at = part.indexOf(': ');
+    if (at < 0) continue;
+    const field = part.slice(0, at).trim().split('.')[0] || 'form';
+    if (!issues[field]) issues[field] = friendlyIssue(part.slice(at + 2).replace(/\.$/, ''));
+  }
+  return Object.keys(issues).length ? issues : null;
+}
+function localIssues(product) {
+  const issues = {};
+  if (!String(product.name || '').trim()) issues.name = 'This field is required.';
+  if (!product.category) issues.category = 'Choose a category.';
+  for (const field of PRODUCT_DECIMAL_FIELDS) {
+    const value = decimalString(product[field]);
+    if (value != null && value !== '' && !DECIMAL_PATTERN.test(String(value))) issues[field] = 'Enter a positive number with up to 6 decimal places.';
+  }
+  return Object.keys(issues).length ? issues : null;
+}
 const qualityKey=value=>String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function pickDiamondRate(rates,product){const byKey=new Map(rates.map(rate=>[qualityKey(rate.quality),rate]));const wanted=[`${product.color||''}${product.clarity||''}`,`${product.clarity||''}${product.color||''}`,'EF-VVS'].map(qualityKey).filter(Boolean);return wanted.map(key=>byKey.get(key)).find(Boolean)||rates[0]||null}
 const PRODUCT_EDIT_FIELDS=['name','descriptionHtml','shortDescription','category','brand','tags','isBridal','metalLabel','metalColour','goldKarat','purityOptions','grossWeightG','goldWeightG','diamondWeightCt','diamondRatePerCt','diamondPcs','clarity','color','metalPurity','netWeightG','wastagePercent','makingChargePerG','taxPercent','discount','minOrderQty','shippingCostPaise','shippingMultiplyQty','priceOverridePaise','compareAtPaise','images','thumbnail','youtubeUrl','metaTitle','metaDescription','metaImage','priceChart'];
@@ -17,7 +51,7 @@ const PRODUCT_DECIMAL_FIELDS=['grossWeightG','goldWeightG','diamondWeightCt','di
 const VARIANT_KARATS=[18,22];
 function karatVariants(product){const list=(product.purityOptions||[]).filter(o=>o.enabled!==false&&VARIANT_KARATS.includes(Number(o.karat))).map(o=>({karat:Number(o.karat),enabled:true}));return list.length?list:VARIANT_KARATS.map(karat=>({karat,enabled:true}))}
 function normalizeProduct(product){const value={...product};for(const key of ['grossWeightG','goldWeightG','goldRatePerG','totalGramWeight','diamondCarat','diamondRatePerCt','diamondWeightCt','netWeightG','makingChargePerG'])value[key]=decimalValue(value[key]);value.priceChart=(value.priceChart||[]).map(row=>({...row,weightG:decimalValue(row.weightG)}));value.category=value.category?._id||value.category;value.brand=value.brand?._id||value.brand;value.images=(value.images||[]).map(image=>({...image,asset:image.asset?._id||image.asset}));value.thumbnail=value.thumbnail?._id||value.thumbnail;value.metaImage=value.metaImage?._id||value.metaImage;value.purityOptions=karatVariants(value);return value}
-function productPayload(product, includeSku = false){const fields=includeSku?[...PRODUCT_EDIT_FIELDS,'sku']:PRODUCT_EDIT_FIELDS;return Object.fromEntries(fields.filter(key=>product[key]!==undefined&&!(PRODUCT_DECIMAL_FIELDS.includes(key)&&product[key]==='')).map(key=>[key,PRODUCT_DECIMAL_FIELDS.includes(key)?decimalValue(product[key]):product[key]]))}
+function productPayload(product, includeSku = false){const fields=includeSku?[...PRODUCT_EDIT_FIELDS,'sku']:PRODUCT_EDIT_FIELDS;return Object.fromEntries(fields.filter(key=>product[key]!==undefined&&!(PRODUCT_DECIMAL_FIELDS.includes(key)&&product[key]==='')).map(key=>[key,PRODUCT_DECIMAL_FIELDS.includes(key)?decimalString(product[key]):product[key]]))}
 function changedProductPayload(product, original){const current=productPayload(product);const previous=productPayload(original||{});return Object.fromEntries(Object.entries(current).filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(previous[key])))}
 
 function ProductList() {
@@ -126,7 +160,7 @@ function TagPicker({options,value,onChange}){
 function setPath(obj,path,value){const out={...obj};const [a,b]=path.split('.');if(b)out[a]={...(obj[a]||{}),[b]:value};else out[a]=value;return out}
 function ProductForm(){
  const {id}=useParams();const navigate=useNavigate();const {hasPermission}=useAuth();const editing=Boolean(id);
- const [data,setData]=useState({name:'',category:'',sku:'',goldKarat:18,purityOptions:[{karat:18,enabled:true}],taxPercent:3,wastagePercent:15,makingChargePerG:1500,diamondRatePerCt:75000,minOrderQty:1,shippingCostPaise:0,shippingMultiplyQty:false});const [savedSnapshot,setSavedSnapshot]=useState(null);const [options,setOptions]=useState({categories:[],brands:[],tags:[]});const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[assets,setAssets]=useState([]);
+ const [data,setData]=useState({name:'',category:'',sku:'',goldKarat:18,purityOptions:[{karat:18,enabled:true}],taxPercent:3,wastagePercent:15,makingChargePerG:'1500',diamondRatePerCt:'75000',minOrderQty:1,shippingCostPaise:0,shippingMultiplyQty:false});const [savedSnapshot,setSavedSnapshot]=useState(null);const [options,setOptions]=useState({categories:[],brands:[],tags:[]});const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[assets,setAssets]=useState([]);const [feedbackTone,setFeedbackTone]=useState('info'),[fieldErrors,setFieldErrors]=useState({});
  const [centralGoldRates,setCentralGoldRates]=useState({});
  const [centralDiamondRates,setCentralDiamondRates]=useState([]);
  const [mediaStatus, setMediaStatus] = useState('loading');
@@ -139,7 +173,7 @@ function ProductForm(){
    ]).then(([opts, detail]) => {
      if (signal.aborted) return;
      setOptions(opts.data.data);
-     const initial=editing ? normalizeProduct(detail.data.data) : { sku: detail.data.data.sku, taxPercent: 3, wastagePercent: 15, makingChargePerG: 1500, diamondRatePerCt: 75000, minOrderQty: 1, shippingCostPaise: 0, shippingMultiplyQty: false };
+     const initial=editing ? normalizeProduct(detail.data.data) : { sku: detail.data.data.sku, taxPercent: 3, wastagePercent: 15, makingChargePerG: '1500', diamondRatePerCt: '75000', minOrderQty: 1, shippingCostPaise: 0, shippingMultiplyQty: false };
      setData(initial);setSavedSnapshot(initial);
    }).catch(error => {
      if (!signal.aborted) setError(apiError(error));
@@ -157,7 +191,8 @@ function ProductForm(){
  }, [id, editing]);
  useEffect(()=>{let active=true;api.get('/admin/rates/metals',{params:{limit:100}}).then(response=>{if(!active)return;const cutoff=Date.now();const latest={};for(const rate of response.data.data||[]){const karat=Number(rate.karat);const effective=Date.parse(rate.effectiveFrom);if(![18,22].includes(karat)||!Number.isFinite(effective)||effective>cutoff)continue;if(!latest[karat]||effective>Date.parse(latest[karat].effectiveFrom))latest[karat]=rate}setCentralGoldRates(latest)}).catch(()=>{if(active)setCentralGoldRates({})});return()=>{active=false}},[]);
  useEffect(()=>{let active=true;api.get('/admin/rates/diamonds',{params:{limit:100}}).then(response=>{if(!active)return;const cutoff=Date.now();const latest=new Map();for(const rate of (response.data.data||[]).filter(r=>Date.parse(r.effectiveFrom)<=cutoff).sort((a,b)=>Date.parse(b.effectiveFrom)-Date.parse(a.effectiveFrom))){const key=qualityKey(rate.quality);if(key&&!latest.has(key))latest.set(key,rate)}setCentralDiamondRates([...latest.values()])}).catch(()=>{if(active)setCentralDiamondRates([])});return()=>{active=false}},[]);
- const update=(field,value)=>setData(d=>{const next=setPath(d,field,value);if(field==='grossWeightG'||field==='diamondWeightCt'){const gross=Number(next.grossWeightG||0),diamond=Number(next.diamondWeightCt||0),net=gross>0?gross-diamond/5:0;next.netWeightG=net>0?net.toFixed(6).replace(/0+$/,'').replace(/\.$/,''):'';if(gross>0)next.goldWeightG=net>0?next.netWeightG:''}return next});
+ const clearFieldError=field=>setFieldErrors(f=>{if(!f[field])return f;const {[field]:_,...rest}=f;return rest});
+ const update=(field,value)=>{clearFieldError(field.split('.')[0]);setData(d=>{const next=setPath(d,field,value);if(field==='grossWeightG'||field==='diamondWeightCt'){const gross=Number(next.grossWeightG||0),diamond=Number(next.diamondWeightCt||0),net=gross>0?gross-diamond/5:0;next.netWeightG=net>0?net.toFixed(6).replace(/0+$/,'').replace(/\.$/,''):'';if(gross>0)next.goldWeightG=net>0?next.netWeightG:''}return next})};
  const computedNetWeightG=Number(data.grossWeightG||0)-Number(data.diamondWeightCt||0)/5;
  const pricePreviewWeightG=Number(data.netWeightG|| (computedNetWeightG>0?computedNetWeightG:data.goldWeightG)||0);
  const selectedGoldRate=Number(centralGoldRates[Number(data.goldKarat)||18]?.ratePerG||0);
@@ -178,16 +213,23 @@ function ProductForm(){
  const previews={wastagePreview:calculatedWastage==null?'Current gold rate unavailable':rupees(calculatedWastage),makingChargesPreview:rupees(calculatedMakingCharges),valueAddedPreview:rupees(calculatedValueAdded)??'Current gold rate unavailable',goldValuePreview:rupees(calculatedGoldValue)??'Needs gross weight and gold rate',diamondRatePreview:centralDiamondRate?`₹${Number(centralDiamondRate.ratePerCt).toLocaleString('en-IN')}/ct (${centralDiamondRate.quality})`:'No diamond rate set',diamondValuePreview:rupees(calculatedDiamondValue)??'No diamond rate set',subtotalPreview:rupees(calculatedSubtotal)??'—',totalPreview:rupees(calculatedTotal)??'—'};
  const updateChartRow=(index,field,value)=>setData(d=>({...d,priceChart:(d.priceChart||[]).map((row,i)=>i===index?{...row,[field]:value}:row)}));
  const addChartRow=(kind='charge')=>setData(d=>({...d,priceChart:[...(d.priceChart||[]),{component:kind==='gold'?'Gold':'',kind,...(kind==='gold'?{weightG:''}:{valuePaise:0})}]}));
- const upload=async(e)=>{for(const file of Array.from(e.target.files||[])){try{const response=await api.post('/assets/admin/upload',file,{headers:{'Content-Type':'application/octet-stream','X-Asset-Type':'product_image','X-Asset-Filename':encodeURIComponent(file.name)}});const asset=response.data.data;setAssets(a=>[asset,...a.filter(x=>x._id!==asset._id)]);setData(d=>({...d,thumbnail:d.thumbnail||asset._id,images:[...(d.images||[]),{asset:asset._id,order:(d.images||[]).length,alt:''}]}))}catch(err){setFeedback(apiError(err))}}e.target.value=''};
- const save=async(e)=>{e.preventDefault();setSaving(true);setFeedback('');try{const payload=editing?changedProductPayload(data,savedSnapshot):productPayload(data,true);if(editing&&!Object.keys(payload).length){setFeedback('No changes to save.');return}if(editing)payload.version=data.__v;if(!editing){const result=await api.post('/products',payload);setFeedback('Draft saved. Product and price verification remain pending.');navigate(`/admin/product/edit/${result.data.data._id}`,{replace:true})}else{const saved=normalizeProduct((await api.put(`/products/${id}`,payload)).data.data);setData(saved);setSavedSnapshot(saved);setFeedback('Draft changes saved. Any changed product/pricing values require verification again.')}}catch(err){setFeedback(apiError(err))}finally{setSaving(false)}};
- const action=async(path,body)=>{setFeedback('');try{let current=data;if(path==='publish'){const payload=changedProductPayload(data,savedSnapshot);if(Object.keys(payload).length){payload.version=data.__v;const saved=await api.put(`/products/${id}`,payload);current=normalizeProduct(saved.data.data);setData(current);setSavedSnapshot(current)}}const r=await api.post(`/products/${id}/${path}`,{...body,version:current.__v});current=normalizeProduct(r.data.data);setData(current);setSavedSnapshot(current);setFeedback(path==='publish'?'Product published.':'Product updated.')}catch(e){setFeedback(apiError(e))}};
+ const upload=async(e)=>{for(const file of Array.from(e.target.files||[])){try{const response=await api.post('/assets/admin/upload',file,{headers:{'Content-Type':'application/octet-stream','X-Asset-Type':'product_image','X-Asset-Filename':encodeURIComponent(file.name)}});const asset=response.data.data;setAssets(a=>[asset,...a.filter(x=>x._id!==asset._id)]);setData(d=>({...d,thumbnail:d.thumbnail||asset._id,images:[...(d.images||[]),{asset:asset._id,order:(d.images||[]).length,alt:''}]}))}catch(err){fail(err)}}e.target.value=''};
+ const focusField=field=>{const el=document.getElementById(`pf-${field}`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true})}};
+ const clearFeedback=()=>{setFeedback('');setFeedbackTone('info');setFieldErrors({})};
+ const showIssues=issues=>{const count=Object.keys(issues).length;setFieldErrors(issues);setFeedbackTone('error');setFeedback(count===1?'Could not save. Fix the field below:':`Could not save. Fix these ${count} fields:`);focusField(Object.keys(issues)[0])};
+ const fail=err=>{const issues=validationIssues(err);if(issues)return showIssues(issues);setFieldErrors({});setFeedbackTone('error');setFeedback(apiError(err))};
+ const succeed=msg=>{setFieldErrors({});setFeedbackTone('success');setFeedback(msg)};
+ const save=async(e)=>{e.preventDefault();clearFeedback();const local=localIssues(data);if(local){showIssues(local);return}setSaving(true);try{const payload=editing?changedProductPayload(data,savedSnapshot):productPayload(data,true);if(editing&&!Object.keys(payload).length){setFeedback('No changes to save.');return}if(editing)payload.version=data.__v;if(!editing){const result=await api.post('/products',payload);succeed('Draft saved. Product and price verification remain pending.');navigate(`/admin/product/edit/${result.data.data._id}`,{replace:true})}else{const saved=normalizeProduct((await api.put(`/products/${id}`,payload)).data.data);setData(saved);setSavedSnapshot(saved);succeed('Draft changes saved. Any changed product/pricing values require verification again.')}}catch(err){fail(err)}finally{setSaving(false)}};
+ const action=async(path,body)=>{clearFeedback();try{let current=data;if(path==='publish'){const payload=changedProductPayload(data,savedSnapshot);if(Object.keys(payload).length){payload.version=data.__v;const saved=await api.put(`/products/${id}`,payload);current=normalizeProduct(saved.data.data);setData(current);setSavedSnapshot(current)}}const r=await api.post(`/products/${id}/${path}`,{...body,version:current.__v});current=normalizeProduct(r.data.data);setData(current);setSavedSnapshot(current);succeed(path==='publish'?'Product published.':'Product updated.')}catch(e){fail(e)}};
  const title=editing?'Edit Product':'Add New Product';
  if(loading)return <main className="admin-page"><PageHeader title={title}/><LoadingState/></main>;if(error)return <main className="admin-page"><PageHeader title={title}/><ErrorState message={error}/></main>;
  const unsaved=editing&&Object.keys(changedProductPayload(data,savedSnapshot)).length>0;
- const text=(field,props={})=><input type="text" value={data[field]??''} onChange={e=>update(field,e.target.value)} {...props}/>;
- const decimal=(field,props={})=><input type="number" min="0" step="any" inputMode="decimal" value={data[field]??''} onChange={e=>update(field,e.target.value)} {...props}/>;
- const whole=(field,props={})=><input type="number" min="0" step="1" value={data[field]??''} onChange={e=>update(field,e.target.value===''?undefined:Number(e.target.value))} {...props}/>;
- const rupees_=(field)=><span className="pf-prefix"><span aria-hidden="true">₹</span><input type="number" min="0" step="0.01" value={data[field]==null?'':Number(data[field])/100} onChange={e=>update(field,e.target.value===''?undefined:Math.round(Number(e.target.value)*100))}/></span>;
+ const invalid=field=>fieldErrors[field]?{id:`pf-${field}`,'aria-invalid':true,'aria-describedby':`pf-${field}-error`,className:'pf-invalid'}:{id:`pf-${field}`};
+ const fieldError=field=>fieldErrors[field]?<small className="pf-error" id={`pf-${field}-error`}>{fieldErrors[field]}</small>:null;
+ const text=(field,props={})=><><input type="text" value={data[field]??''} onChange={e=>update(field,e.target.value)} {...invalid(field)} {...props}/>{fieldError(field)}</>;
+ const decimal=(field,props={})=><><input type="number" min="0" step="any" inputMode="decimal" value={data[field]??''} onChange={e=>update(field,e.target.value)} {...invalid(field)} {...props}/>{fieldError(field)}</>;
+ const whole=(field,props={})=><><input type="number" min="0" step="1" value={data[field]??''} onChange={e=>update(field,e.target.value===''?undefined:Number(e.target.value))} {...invalid(field)} {...props}/>{fieldError(field)}</>;
+ const rupees_=(field)=><><span className="pf-prefix"><span aria-hidden="true">₹</span><input type="number" min="0" step="0.01" value={data[field]==null?'':Number(data[field])/100} onChange={e=>update(field,e.target.value===''?undefined:Math.round(Number(e.target.value)*100))} {...invalid(field)}/></span>{fieldError(field)}</>;
  const images=data.images||[];
  const moveImage=(from,to)=>setData(d=>{const list=[...(d.images||[])];const [item]=list.splice(from,1);list.splice(to,0,item);return {...d,images:list.map((im,i)=>({...im,order:i}))}});
  const checks=[
@@ -218,8 +260,8 @@ function ProductForm(){
     <FormCard title="1. Basic information">
      <div className="pf-grid">
       <Field label="Product name" required wide>{text('name',{required:true,maxLength:200,placeholder:'e.g. Floral Drop Studs'})}</Field>
-      <Field label="Product code / SKU" group={!editing}>{editing?<input type="text" value={data.sku||''} readOnly/>:<span className="pf-inline">{text('sku')}<button type="button" className="button secondary" onClick={async()=>{try{const r=await api.get('/products/admin/sku');update('sku',r.data.data.sku)}catch(err){setFeedback(apiError(err))}}}>Generate</button></span>}</Field>
-      <Field label="Category" required><select required value={data.category||''} onChange={e=>update('category',e.target.value)}><option value="">Select category</option>{options.categories.map(c=><option key={c._id} value={c._id}>{c.name}</option>)}</select></Field>
+      <Field label="Product code / SKU" group={!editing}>{editing?<input type="text" value={data.sku||''} readOnly/>:<span className="pf-inline">{text('sku')}<button type="button" className="button secondary" onClick={async()=>{try{const r=await api.get('/products/admin/sku');update('sku',r.data.data.sku)}catch(err){fail(err)}}}>Generate</button></span>}</Field>
+      <Field label="Category" required><select required value={data.category||''} onChange={e=>update('category',e.target.value)} {...invalid('category')}><option value="">Select category</option>{options.categories.map(c=><option key={c._id} value={c._id}>{c.name}</option>)}</select>{fieldError('category')}</Field>
       <Field label="Brand"><select value={data.brand||''} onChange={e=>update('brand',e.target.value)}><option value="">No brand</option>{options.brands.map(b=><option key={b._id} value={b._id}>{b.name}</option>)}</select></Field>
       <Field group label="Tags" hint="Click to add or remove. Tags power the shop filters and offer links." wide><TagPicker options={options.tags||[]} value={data.tags||[]} onChange={value=>update('tags',value)}/></Field>
       <Field label="Short description" hint="One or two lines shown near the price." wide><textarea rows={2} maxLength={500} value={data.shortDescription||''} onChange={e=>update('shortDescription',e.target.value)}/></Field>
@@ -321,7 +363,7 @@ function ProductForm(){
       <p className="pf-price-now">Selling price: <strong>{Number.isInteger(data.pricePaise)&&data.pricePaise>0?`₹${(data.pricePaise/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`:'Not set'}</strong></p>
      </>:<p className="pf-muted">Save the draft first. Verification and publishing unlock after saving.</p>}
      {unsaved&&<p className="pf-unsaved">Unsaved changes</p>}
-     {feedback&&<p className="pf-feedback" role="status">{feedback}</p>}
+     {feedback&&<div className={`pf-feedback ${feedbackTone}`} role={feedbackTone==='error'?'alert':'status'}><p>{feedback}</p>{feedbackTone==='error'&&Object.keys(fieldErrors).length>0&&<ul className="pf-error-list">{Object.entries(fieldErrors).map(([field,message])=><li key={field}><button type="button" onClick={()=>focusField(field)}><strong>{fieldLabel(field)}</strong> {message}</button></li>)}</ul>}</div>}
      <div className="pf-actions">
       <button type="submit" className="button" disabled={saving}>{saving?'Saving…':editing?'Save changes':'Save draft'}</button>
       <div className="pf-verify">{editing&&hasPermission('product.verify')&&<button type="button" className="button secondary" onClick={()=>action('verification',{kind:'product',verified:data.verification!=='verified'})}>{data.verification==='verified'?'Unverify details':'Verify details'}</button>}

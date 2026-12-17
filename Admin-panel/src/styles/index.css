@@ -1166,6 +1166,17 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .pf-price-now{margin:0 0 12px;font-size:13px;color:#40536a}.pf-price-now strong{color:#203348;font-size:15px}
 .pf-unsaved{margin:0 0 10px;padding:6px 10px;border-radius:6px;background:#fef9c3;color:#854d0e;font-size:12px;font-weight:600}
 .pf-feedback{margin:0 0 10px;padding:8px 10px;border-radius:6px;background:#eef6fc;color:#174c7a;font-size:13px}
+.pf-feedback p{margin:0}
+.pf-feedback.success{background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
+.pf-feedback.error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-left:4px solid #dc2626}
+.pf-feedback.error p{font-weight:600}
+.pf-error-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.pf-error-list button{all:unset;cursor:pointer;display:block;font-size:12.5px;line-height:1.4;color:#991b1b}
+.pf-error-list button:hover strong,.pf-error-list button:focus-visible strong{text-decoration:underline}
+.pf-error-list button:focus-visible{outline:2px solid #dc2626;outline-offset:2px;border-radius:3px}
+.pf-error-list strong{margin-right:4px}
+.pf-field .pf-invalid,.pf-field [aria-invalid="true"]{border-color:#dc2626!important;background:#fffafa;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+.pf-error{display:block;margin-top:4px;color:#b91c1c;font-size:12px;font-weight:500}
 .pf-actions{display:grid;gap:8px}
 .pf-actions .button{width:100%;justify-content:center;text-align:center}
 .pf-publish:not(:disabled){background:#16a34a;border-color:#16a34a}
