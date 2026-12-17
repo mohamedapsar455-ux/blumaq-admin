@@ -757,9 +757,23 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 
 /* Custom jewellery settings */
 .custom-settings-page { min-width: 0; }
-.custom-settings-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 16px; padding: 4px 1px 10px; border-bottom: 1px solid var(--border); }
-.custom-settings-tabs button { flex: 0 0 auto; padding: 9px 14px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: #334257; font: inherit; cursor: pointer; }
-.custom-settings-tabs button.active { border-color: var(--primary); background: #eaf5fc; color: var(--primary); font-weight: 700; }
+.custom-settings-tabs { display: inline-flex; gap: 4px; max-width: 100%; overflow-x: auto; margin: 0 0 18px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: #f1f5f9; }
+.custom-settings-tabs button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; padding: 9px 16px; border: 0; border-radius: 7px; background: transparent; color: #475569; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.custom-settings-tabs button:hover { color: #1e293b; background: rgba(255, 255, 255, .6); }
+.custom-settings-tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.custom-settings-layout--single { grid-template-columns: minmax(0, 1fr) !important; max-width: 1100px; }
+.custom-group-stack { display: grid; gap: 16px; }
+.custom-group { min-width: 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.custom-group-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #edf1f5; background: #fafbfc; border-radius: 10px 10px 0 0; }
+.custom-group-head h3 { margin: 0; color: #1e293b; font-size: 15px; }
+.custom-group-head p { margin: 3px 0 0; color: #64748b; font-size: 12.5px; }
+.custom-group-icon { display: grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #eaf5fc; color: var(--primary); }
+.custom-group-body { padding: 16px 18px; }
+.custom-group-body > .custom-editor-array { margin: 0; padding: 0; border: 0; }
+.custom-group-body > .custom-editor-array > legend { display: none; }
+.custom-group-body > .custom-editor-array > .button { justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
+.custom-group .custom-editor-item { padding: 14px; border-color: #e2e8f0; border-radius: 9px; background: #fcfdfe; }
+.custom-unsaved { color: #b45309; font-weight: 700; }
 .custom-settings-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .8fr); align-items: start; gap: 16px; }
 .custom-settings-card, .custom-settings-preview-card { min-width: 0; }
 .custom-settings-help { margin: 0 0 16px; color: #64748b; }
@@ -805,7 +819,7 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .custom-color-input { display: flex; gap: 8px; }
 .custom-color-input input[type=color] { width: 42px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 5px; }
 .custom-color-input input:not([type=color]) { width: 90px; min-height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: 5px; }
-.custom-settings-actions { justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); color: #64748b; font-size: 12px; }
+.custom-settings-actions { position: sticky; bottom: 0; z-index: 2; justify-content: space-between; margin: 18px -1px 0; padding: 12px 0; border-top: 1px solid var(--border); background: #fff; color: #64748b; font-size: 12px; }
 .custom-settings-actions .button { display: inline-flex; align-items: center; gap: 7px; }
 .custom-settings-notice { padding: 9px 12px; border-radius: 6px; background: #e8f7ed; color: #21673a; }
 .custom-settings-preview { position: relative; overflow: hidden; min-height: 280px; padding: 24px; border-radius: 10px; background: linear-gradient(115deg, var(--custom-start), var(--custom-end)); color: var(--custom-text); }

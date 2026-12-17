@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Save, Settings2, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Image as ImageIcon, Inbox, MousePointerClick, Plus, Save, Settings2, SlidersHorizontal, ToggleRight, Trash2, Type } from 'lucide-react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
 import { ErrorState, FormCard, LoadingState, PageHeader, Pagination } from '../components/AdminComponents.jsx';
 
-const tabs = [
-  ['banner', 'Banner & Promo'], ['form', 'Form & fields'], ['options', 'Options & pricing'], ['guide', 'Guide'], ['ticker', 'Offers ticker'],
+// Form & fields, Options & pricing and Offers ticker are no longer edited here (their stored values stay untouched).
+const tabs = [['banner', 'Banner & Promo'], ['guide', 'Guide']];
+const tabIcons = { banner: ImageIcon, guide: BookOpen };
+const bannerGroups = [
+  { title: 'Visibility', hint: 'Turn the banner and its animation on or off.', icon: ToggleRight, keys: ['enabled', 'animationEnabled'] },
+  { title: 'Content', hint: 'Text shown on the banner. The highlight word is styled within the heading.', icon: Type, keys: ['eyebrow', 'heading', 'highlightWord', 'tagline', 'description'] },
+  { title: 'Button', hint: 'Text shown on the call-to-action button.', icon: MousePointerClick, keys: ['ctaText'] },
 ];
+// Not editable here; their stored values are kept and saved back unchanged.
+const hiddenBannerKeys = new Set(['ctaColor', 'textColor', 'backgroundStart', 'backgroundEnd', 'overlayOpacity', 'slides', 'trustPoints']);
 const assetBase = `${api.defaults.baseURL.replace(/\/+$/, '')}/assets/`;
 const assetId = (value) => typeof value === 'string' ? value : value?._id || value?.id || '';
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -122,12 +129,35 @@ function SettingNode({ value, name, path, section, onChange, onRemove, onMove, a
     const fieldLabel = money ? `${title(name.replace(/Paise$/, ''))} (₹)` : label;
     return <label className="custom-editor-field"><span>{fieldLabel}</span><input type="number" min={money ? 0 : undefined} step={money ? '0.01' : 'any'} value={money ? value / 100 : value} onChange={(event) => change(event.target.value === '' ? 0 : money ? Math.round(Number(event.target.value) * 100) : Number(event.target.value))} /></label>;
   }
-  if (/(?:Color|Colour)$/.test(name) && /^#[\da-f]{6}$/i.test(value)) return <label className="custom-editor-field"><span>{label}</span><span className="custom-color-input"><input type="color" value={value} onChange={(event) => change(event.target.value)} /><input value={value} maxLength={7} onChange={(event) => change(event.target.value)} /></span></label>;
+  if (/(?:Color|Colour|backgroundStart|backgroundEnd)$/.test(name) && /^#[\da-f]{6}$/i.test(value)) return <label className="custom-editor-field"><span>{label}</span><span className="custom-color-input"><input type="color" value={value} onChange={(event) => change(event.target.value)} /><input value={value} maxLength={7} onChange={(event) => change(event.target.value)} /></span></label>;
   if (value === null) return <label className="custom-editor-field"><span>{label}</span><input value="" onChange={(event) => change(event.target.value || null)} /></label>;
   const longText = /description|subtitle|consentText|successMessage|helperText|placeholder/i.test(name);
   return <label className="custom-editor-field"><span>{label}</span>{longText
     ? <textarea rows={3} value={value ?? ''} onChange={(event) => change(event.target.value)} />
     : <input value={value ?? ''} onChange={(event) => change(event.target.value)} />}</label>;
+}
+
+function SettingsGroup({ title: heading, hint, icon: Icon, children }) {
+  return <section className="custom-group">
+    <header className="custom-group-head">{Icon && <span className="custom-group-icon"><Icon size={17} /></span>}<div><h3>{heading}</h3>{hint && <p>{hint}</p>}</div></header>
+    <div className="custom-group-body">{children}</div>
+  </section>;
+}
+
+function BannerEditor({ value, nodeProps }) {
+  const known = new Set(bannerGroups.flatMap((group) => group.keys));
+  const extra = Object.keys(value || {}).filter((key) => !known.has(key) && !hiddenBannerKeys.has(key));
+  const groups = extra.length ? [...bannerGroups, { title: 'More settings', icon: SlidersHorizontal, keys: extra }] : bannerGroups;
+  return <div className="custom-group-stack">{groups.map((group) => {
+    const keys = group.keys.filter((key) => key in (value || {}));
+    if (!keys.length) return null;
+    const single = keys.length === 1 && Array.isArray(value[keys[0]]);
+    return <SettingsGroup key={group.title} {...group}>
+      {single
+        ? <SettingNode value={value[keys[0]]} name={keys[0]} path={`banner.${keys[0]}`} {...nodeProps} />
+        : <div className="custom-editor-grid">{keys.map((key) => <SettingNode key={key} value={value[key]} name={key} path={`banner.${key}`} {...nodeProps} />)}</div>}
+    </SettingsGroup>;
+  })}</div>;
 }
 
 export function Preview({ section, value, assets = [] }) {
@@ -274,27 +304,29 @@ export function CustomJewellerySettingsPage() {
 
   return <main className="custom-settings-page">
     <PageHeader title="Custom Order Settings" subtitle="Manage customer-facing bespoke jewellery settings. Each section saves independently." icon={Settings2} />
-    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => <button type="button" key={key} aria-current={!showRequests && section === key ? 'page' : undefined} className={!showRequests && section === key ? 'active' : ''} onClick={() => {
+    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => { const Icon = tabIcons[key]; return <button type="button" key={key} aria-current={!showRequests && section === key ? 'page' : undefined} className={!showRequests && section === key ? 'active' : ''} onClick={() => {
       if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
       setSection(key); setShowRequests(false);
-    }}>{label}</button>)}{hasPermission('enquiry.view') && <button type="button" aria-current={showRequests ? 'page' : undefined} className={showRequests ? 'active' : ''} onClick={() => {
+    }}><Icon size={16} />{label}</button>; })}{hasPermission('enquiry.view') && <button type="button" aria-current={showRequests ? 'page' : undefined} className={showRequests ? 'active' : ''} onClick={() => {
       if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
       setShowRequests(true);
-    }}>Customer Requests</button>}</nav>
+    }}><Inbox size={16} />Customer Requests</button>}</nav>
     {error && <ErrorState message={error} onRetry={load} />}
     {notice && <p className="custom-settings-notice" role="status">{notice}</p>}
     {showRequests && <CustomerRequestsPanel />}
     {!showRequests && loading && <LoadingState message="Loading custom jewellery settings…" />}
     {!showRequests && !loading && settings && <>
-      <div className="custom-settings-layout">
+      <div className={`custom-settings-layout${section === 'banner' ? ' custom-settings-layout--single' : ''}`}>
         <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
-          <p className="custom-settings-help">{section === 'banner' ? 'Upload the desktop banner image in a slide, then save Banner & Promo to update the customer site.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : section === 'ticker' ? 'Enable the rolling announcement strip, choose its speed, and manage up to 20 offer messages.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
-          <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={uploadAsset} />
+          <p className="custom-settings-help">{section === 'banner' ? 'Edit the banner customers see on the custom jewellery page. Changes go live when you save Banner & Promo.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
+          {section === 'banner'
+            ? <BannerEditor value={settings.banner} nodeProps={{ section, onChange: update, onRemove: remove, onMove: move, assets, noAssets, canUpload, onUpload: uploadAsset }} />
+            : <SettingNode value={settings[section]} name={section} path={section} section={section} onChange={update} onRemove={remove} onMove={move} assets={assets} noAssets={noAssets} canUpload={canUpload} onUpload={uploadAsset} />}
           {section === 'guide' && <section className="custom-guide-included"><div><strong>Included customer guides</strong><small>These two diamond guides are available to customers in the Guide popup.</small></div><div className="custom-guide-included-grid"><figure><img src="/assets/b/4c-cut.webp" alt="Diamond cut grade guide" /><figcaption>Diamond cut grade</figcaption></figure><figure><img src="/assets/b/4c-carat.webp" alt="Diamond carat and size guide" /><figcaption>Diamond carat and size</figcaption></figure></div></section>}
           {!canEdit && <p role="note">Your role can view settings but cannot save changes.</p>}
-          <div className="custom-settings-actions"><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button><span>Version {settings.__v}</span></div>
+          <div className="custom-settings-actions"><span>{dirty ? <b className="custom-unsaved">Unsaved changes</b> : 'All changes saved'} · Version {settings.__v}</span><button type="button" className="button" onClick={save} disabled={!canEdit || saving}><Save size={16} />{saving ? 'Saving…' : `Save ${tabs.find(([key]) => key === section)?.[1]}`}</button></div>
         </FormCard>
-        <FormCard title="Live customer preview" className="custom-settings-preview-card"><Preview section={section} value={settings[section]} assets={assets} /></FormCard>
+        {section !== 'banner' && <FormCard title="Live customer preview" className="custom-settings-preview-card"><Preview section={section} value={settings[section]} assets={assets} /></FormCard>}
       </div>
     </>}
   </main>;
