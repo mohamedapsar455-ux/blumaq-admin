@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, Image as ImageIcon, Inbox, MousePointerClick, Plus, Save, Settings2, SlidersHorizontal, ToggleRight, Trash2, Type } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Image as ImageIcon, MousePointerClick, Plus, Save, Settings2, SlidersHorizontal, ToggleRight, Trash2, Type } from 'lucide-react';
 import api from '../api/client.js';
 import { useAuth } from '../auth/auth-context.js';
-import { ErrorState, FormCard, LoadingState, PageHeader, Pagination } from '../components/AdminComponents.jsx';
+import { ErrorState, FormCard, LoadingState, PageHeader } from '../components/AdminComponents.jsx';
 
 // Form & fields, Options & pricing and Offers ticker are no longer edited here (their stored values stay untouched).
 const tabs = [['banner', 'Banner & Promo'], ['guide', 'Guide']];
@@ -176,49 +176,6 @@ export function Preview({ section, value, assets = [] }) {
   return <div className="custom-settings-summary"><strong>{value.enabled ? 'Offers ticker is active' : 'Offers ticker is paused'}</strong><p>Message interval: {(value.intervalMs || 0) / 1000} seconds</p><ul>{(value.messages || []).filter((message) => message.enabled).map((message, index) => <li key={`${message.text}-${index}`}>{message.text}</li>)}</ul></div>;
 }
 
-function CustomerRequestCard({ row }) {
-  const [imageUrl, setImageUrl] = useState('');
-  useEffect(() => {
-    if (!row.sampleFile) return undefined;
-    let current = true;
-    let objectUrl = '';
-    api.get(`/admin/enquiries/general/${row._id}/sample`, { responseType: 'blob' })
-      .then((response) => { const nextUrl = URL.createObjectURL(response.data); if (current) { objectUrl = nextUrl; setImageUrl(nextUrl); } else URL.revokeObjectURL(nextUrl); })
-      .catch(() => {});
-    return () => { current = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [row._id, row.sampleFile]);
-
-  return <article className="custom-request-card">
-    <header><div><strong>{row.name}</strong><small>{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</small></div><span>{row.status?.replace('_', ' ') || 'new'}</span></header>
-    <p>{[row.phone, row.email, row.location].filter(Boolean).join(' · ')}</p>
-    <div className="custom-request-card-details"><pre>{row.message}</pre>{imageUrl && <a href={imageUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${row.name}'s uploaded design`}><img src={imageUrl} alt={`${row.name}'s uploaded design reference`} /></a>}</div>
-  </article>;
-}
-
-function CustomerRequestsPanel() {
-  const [rows, setRows] = useState([]);
-  const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(0);
-  const [state, setState] = useState('loading');
-  const [error, setError] = useState('');
-  const load = useCallback(async () => {
-    setState('loading'); setError('');
-    try {
-      const response = await api.get('/admin/enquiries/general', { params: { q: 'Custom jewellery request', page, limit: 25 } });
-      setRows(response.data?.data || []); setPages(response.data?.pagination?.pages || 0); setState('ready');
-    } catch (requestError) { setError(requestError.message || 'Customer requests could not be loaded.'); setState('error'); }
-  }, [page]);
-  useEffect(() => { const timer = window.setTimeout(load, 0); return () => window.clearTimeout(timer); }, [load]);
-
-  return <FormCard title="Customer customization requests" className="custom-settings-card">
-    <p className="custom-settings-help">Review each customer’s design choices, contact details, and uploaded reference image.</p>
-    {state === 'loading' && <LoadingState message="Loading customer requests..." />}
-    {state === 'error' && <ErrorState message={error} onRetry={load} />}
-    {state === 'ready' && !rows.length && <p className="custom-settings-empty">No custom jewellery requests yet.</p>}
-    {state === 'ready' && !!rows.length && <><div className="custom-request-list">{rows.map((row) => <CustomerRequestCard row={row} key={row._id} />)}</div><Pagination page={page} pages={pages} onPage={setPage} /></>}
-  </FormCard>;
-}
-
 export function CustomJewellerySettingsPage() {
   const { hasPermission } = useAuth();
   const canEdit = hasPermission('custom_order_settings.update');
@@ -232,7 +189,6 @@ export function CustomJewellerySettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [showRequests, setShowRequests] = useState(false);
 
   async function uploadAsset(file) {
     const response = await api.post('/assets/admin/upload', file, { headers: {
@@ -304,18 +260,14 @@ export function CustomJewellerySettingsPage() {
 
   return <main className="custom-settings-page">
     <PageHeader title="Custom Order Settings" subtitle="Manage customer-facing bespoke jewellery settings. Each section saves independently." icon={Settings2} />
-    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => { const Icon = tabIcons[key]; return <button type="button" key={key} aria-current={!showRequests && section === key ? 'page' : undefined} className={!showRequests && section === key ? 'active' : ''} onClick={() => {
+    <nav className="custom-settings-tabs" aria-label="Custom jewellery settings sections">{tabs.map(([key, label]) => { const Icon = tabIcons[key]; return <button type="button" key={key} aria-current={section === key ? 'page' : undefined} className={section === key ? 'active' : ''} onClick={() => {
       if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
-      setSection(key); setShowRequests(false);
-    }}><Icon size={16} />{label}</button>; })}{hasPermission('enquiry.view') && <button type="button" aria-current={showRequests ? 'page' : undefined} className={showRequests ? 'active' : ''} onClick={() => {
-      if (dirty && !window.confirm('You have unsaved settings. Leave this tab and keep the changes as a draft?')) return;
-      setShowRequests(true);
-    }}><Inbox size={16} />Customer Requests</button>}</nav>
+      setSection(key);
+    }}><Icon size={16} />{label}</button>; })}</nav>
     {error && <ErrorState message={error} onRetry={load} />}
     {notice && <p className="custom-settings-notice" role="status">{notice}</p>}
-    {showRequests && <CustomerRequestsPanel />}
-    {!showRequests && loading && <LoadingState message="Loading custom jewellery settings…" />}
-    {!showRequests && !loading && settings && <>
+    {loading && <LoadingState message="Loading custom jewellery settings…" />}
+    {!loading && settings && <>
       <div className={`custom-settings-layout${section === 'banner' ? ' custom-settings-layout--single' : ''}`}>
         <FormCard title={`${tabs.find(([key]) => key === section)?.[1]} configuration`} className="custom-settings-card">
           <p className="custom-settings-help">{section === 'banner' ? 'Edit the banner customers see on the custom jewellery page. Changes go live when you save Banner & Promo.' : section === 'guide' ? 'Upload the guide banners customers will see when they open Guide, then save Guide.' : 'Changes are saved to the shared settings service and take effect when saved.'}</p>
