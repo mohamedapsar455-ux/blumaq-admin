@@ -11,9 +11,12 @@ const src = (asset) => asset?._id ? `${api.defaults.baseURL}/assets/${asset._id}
 const decimalValue = (value) => value && typeof value === 'object' && value.$numberDecimal ? value.$numberDecimal : value;
 const qualityKey=value=>String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function pickDiamondRate(rates,product){const byKey=new Map(rates.map(rate=>[qualityKey(rate.quality),rate]));const wanted=[`${product.color||''}${product.clarity||''}`,`${product.clarity||''}${product.color||''}`,'EF-VVS'].map(qualityKey).filter(Boolean);return wanted.map(key=>byKey.get(key)).find(Boolean)||rates[0]||null}
-const PRODUCT_EDIT_FIELDS=['name','descriptionHtml','shortDescription','category','brand','tags','isBridal','metalLabel','metalColour','goldKarat','grossWeightG','goldWeightG','diamondWeightCt','diamondRatePerCt','diamondPcs','clarity','color','metalPurity','netWeightG','wastagePercent','makingChargePerG','taxPercent','discount','minOrderQty','shippingCostPaise','shippingMultiplyQty','priceOverridePaise','compareAtPaise','images','thumbnail','youtubeUrl','metaTitle','metaDescription','metaImage','priceChart'];
+const PRODUCT_EDIT_FIELDS=['name','descriptionHtml','shortDescription','category','brand','tags','isBridal','metalLabel','metalColour','goldKarat','purityOptions','grossWeightG','goldWeightG','diamondWeightCt','diamondRatePerCt','diamondPcs','clarity','color','metalPurity','netWeightG','wastagePercent','makingChargePerG','taxPercent','discount','minOrderQty','shippingCostPaise','shippingMultiplyQty','priceOverridePaise','compareAtPaise','images','thumbnail','youtubeUrl','metaTitle','metaDescription','metaImage','priceChart'];
 const PRODUCT_DECIMAL_FIELDS=['grossWeightG','goldWeightG','diamondWeightCt','diamondRatePerCt','netWeightG','makingChargePerG'];
-function normalizeProduct(product){const value={...product};for(const key of ['grossWeightG','goldWeightG','goldRatePerG','totalGramWeight','diamondCarat','diamondRatePerCt','diamondWeightCt','netWeightG','makingChargePerG'])value[key]=decimalValue(value[key]);value.priceChart=(value.priceChart||[]).map(row=>({...row,weightG:decimalValue(row.weightG)}));value.category=value.category?._id||value.category;value.brand=value.brand?._id||value.brand;value.images=(value.images||[]).map(image=>({...image,asset:image.asset?._id||image.asset}));value.thumbnail=value.thumbnail?._id||value.thumbnail;value.metaImage=value.metaImage?._id||value.metaImage;return value}
+// Karat variants the customer can pick. Older products without a list are shown both 18 KT and 22 KT on the site, so mirror that here.
+const VARIANT_KARATS=[18,22];
+function karatVariants(product){const list=(product.purityOptions||[]).filter(o=>o.enabled!==false&&VARIANT_KARATS.includes(Number(o.karat))).map(o=>({karat:Number(o.karat),enabled:true}));return list.length?list:VARIANT_KARATS.map(karat=>({karat,enabled:true}))}
+function normalizeProduct(product){const value={...product};for(const key of ['grossWeightG','goldWeightG','goldRatePerG','totalGramWeight','diamondCarat','diamondRatePerCt','diamondWeightCt','netWeightG','makingChargePerG'])value[key]=decimalValue(value[key]);value.priceChart=(value.priceChart||[]).map(row=>({...row,weightG:decimalValue(row.weightG)}));value.category=value.category?._id||value.category;value.brand=value.brand?._id||value.brand;value.images=(value.images||[]).map(image=>({...image,asset:image.asset?._id||image.asset}));value.thumbnail=value.thumbnail?._id||value.thumbnail;value.metaImage=value.metaImage?._id||value.metaImage;value.purityOptions=karatVariants(value);return value}
 function productPayload(product, includeSku = false){const fields=includeSku?[...PRODUCT_EDIT_FIELDS,'sku']:PRODUCT_EDIT_FIELDS;return Object.fromEntries(fields.filter(key=>product[key]!==undefined&&!(PRODUCT_DECIMAL_FIELDS.includes(key)&&product[key]==='')).map(key=>[key,PRODUCT_DECIMAL_FIELDS.includes(key)?decimalValue(product[key]):product[key]]))}
 function changedProductPayload(product, original){const current=productPayload(product);const previous=productPayload(original||{});return Object.fromEntries(Object.entries(current).filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(previous[key])))}
 
@@ -98,6 +101,22 @@ function ProductList() {
   </main>;
 }
 
+function KaratVariants({value,defaultKarat,onChange}){
+ const karats=value.map(o=>o.karat);
+ const set=(list,nextDefault)=>onChange(list.map(karat=>({karat,enabled:true})),nextDefault);
+ const add=karat=>set([...karats,karat].sort((a,b)=>a-b),karats.includes(defaultKarat)?defaultKarat:karat);
+ const remove=karat=>{const rest=karats.filter(k=>k!==karat);set(rest,defaultKarat===karat?rest[0]:defaultKarat)};
+ const missing=VARIANT_KARATS.filter(k=>!karats.includes(k));
+ return <div className="pf-variants">
+  {karats.map(karat=>{const isDefault=karat===defaultKarat;return <span key={karat} className={`pf-variant ${isDefault?'default':''}`}>
+   <strong>{karat} KT</strong>
+   {isDefault?<em>Default</em>:<button type="button" className="pf-variant-link" onClick={()=>set(karats,karat)}>Make default</button>}
+   <button type="button" className="pf-variant-remove" aria-label={`Remove ${karat} KT variant`} title={karats.length===1?'A product needs at least one karat':`Remove ${karat} KT`} disabled={karats.length===1} onClick={()=>remove(karat)}>×</button>
+  </span>})}
+  {missing.map(karat=><button type="button" key={karat} className="pf-variant-add" onClick={()=>add(karat)}>+ Add {karat} KT</button>)}
+ </div>;
+}
+
 function TagPicker({options,value,onChange}){
  const selected=new Set(value);
  const toggle=name=>onChange(selected.has(name)?value.filter(v=>v!==name):[...value,name]);
@@ -107,7 +126,7 @@ function TagPicker({options,value,onChange}){
 function setPath(obj,path,value){const out={...obj};const [a,b]=path.split('.');if(b)out[a]={...(obj[a]||{}),[b]:value};else out[a]=value;return out}
 function ProductForm(){
  const {id}=useParams();const navigate=useNavigate();const {hasPermission}=useAuth();const editing=Boolean(id);
- const [data,setData]=useState({name:'',category:'',sku:'',taxPercent:3,wastagePercent:15,makingChargePerG:1500,diamondRatePerCt:75000,minOrderQty:1,shippingCostPaise:0,shippingMultiplyQty:false});const [savedSnapshot,setSavedSnapshot]=useState(null);const [options,setOptions]=useState({categories:[],brands:[],tags:[]});const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[assets,setAssets]=useState([]);
+ const [data,setData]=useState({name:'',category:'',sku:'',goldKarat:18,purityOptions:[{karat:18,enabled:true}],taxPercent:3,wastagePercent:15,makingChargePerG:1500,diamondRatePerCt:75000,minOrderQty:1,shippingCostPaise:0,shippingMultiplyQty:false});const [savedSnapshot,setSavedSnapshot]=useState(null);const [options,setOptions]=useState({categories:[],brands:[],tags:[]});const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[feedback,setFeedback]=useState(''),[assets,setAssets]=useState([]);
  const [centralGoldRates,setCentralGoldRates]=useState({});
  const [centralDiamondRates,setCentralDiamondRates]=useState([]);
  const [mediaStatus, setMediaStatus] = useState('loading');
@@ -230,7 +249,7 @@ function ProductForm(){
 
     <FormCard title="3. Metal & diamonds">
      <div className="pf-grid three">
-      <Field label="Gold karat"><select value={data.goldKarat??''} onChange={e=>update('goldKarat',e.target.value===''?undefined:Number(e.target.value))}><option value="">Select</option>{[18,22,14,24].map(k=><option key={k} value={k}>{k} KT</option>)}</select></Field>
+      <Field group wide label="Gold karat variants" hint="Customers choose between these on the product page; each is priced from its own gold rate. The default sets the listing price."><KaratVariants value={data.purityOptions||[]} defaultKarat={Number(data.goldKarat)} onChange={(list,karat)=>setData(d=>({...d,purityOptions:list,goldKarat:karat}))}/></Field>
       <Field label="Metal colour"><select value={data.metalColour||''} onChange={e=>update('metalColour',e.target.value)}><option value="">Select</option><option value="yellow">Yellow</option><option value="rose">Rose</option><option value="white">White</option></select></Field>
       <Field label="Gross weight (g)" hint="Total weight · F">{decimal('grossWeightG',{placeholder:'0.000'})}</Field>
       <Field label="Diamond weight (ct)" hint="Total carats · H">{decimal('diamondWeightCt',{placeholder:'0.00'})}</Field>

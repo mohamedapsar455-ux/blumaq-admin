@@ -1112,6 +1112,16 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .pf input[readonly],.pf .pf-computed{background:#f3f6f9;color:#40536a}
 .pf input:disabled,.pf select:disabled{background:#f3f6f9;cursor:not-allowed}
 .pf-inline{display:flex;gap:8px}.pf-inline input{flex:1}
+.pf-variants{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pf-variant{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px 0 14px;border:1px solid #cbd7e1;border-radius:8px;background:#fff}
+.pf-variant.default{border-color:var(--primary,#174c7a);background:#eef4fa}
+.pf-variant strong{font-size:15px}
+.pf-variant em{font-style:normal;font-size:12px;font-weight:600;color:var(--primary,#174c7a);background:#dbe8f4;border-radius:999px;padding:2px 8px}
+.pf-variant-link{border:0;background:none;padding:0;font-size:12px;color:var(--primary,#174c7a);text-decoration:underline}
+.pf-variant-remove{width:32px;height:32px;border:0;border-radius:6px;background:none;font-size:20px;line-height:1;color:#b3261e}
+.pf-variant-remove:not(:disabled):hover{background:#fdecea}
+.pf-variant-add{min-height:44px;padding:0 14px;border:1px dashed #9fb3c6;border-radius:8px;background:#fff;color:var(--primary,#174c7a);font-weight:600}
+.pf-variant-add:hover{background:#f3f6f9}
 .pf-prefix{display:flex;align-items:center;border:1px solid #cbd7e1;border-radius:8px;background:#fff;overflow:hidden}
 .pf-prefix>span{padding:0 0 0 11px;color:#6b7c8f}
 .pf .pf-prefix input{border:0;box-shadow:none}
