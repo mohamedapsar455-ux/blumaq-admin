@@ -8,7 +8,7 @@ const imageUrl = (asset, variant = '') => {
   const id = asset?._id || asset;
   return id ? `${api.defaults.baseURL}/assets/${id}${variant ? `/${variant}` : ''}` : '';
 };
-const emptyDraft = () => ({ _id: null, name: '', description: '', bannerImage: null, homeImage: null, showOnHome: true, status: 'active' });
+const emptyDraft = () => ({ _id: null, name: '', description: '', bannerImage: null, homeImage: null, showOnHome: true, showInNav: true, status: 'active' });
 const idOf = (asset) => asset?._id || asset || null;
 
 function ImageField({ label, hint, asset, wide, canUpload, onUploaded, onRemove }) {
@@ -73,6 +73,8 @@ function TagDialog({ draft, onChange, onClose, onSubmit, saving, canUpload }) {
             <span><strong>Active</strong><small>Inactive tags are hidden on the website and in the product form.</small></span></label>
           <label className="tag-switch"><input type="checkbox" checked={draft.showOnHome} onChange={(event) => onChange({ showOnHome: event.target.checked })} />
             <span><strong>Show on homepage</strong><small>List this tag in the homepage "Shop by tag" section.</small></span></label>
+          <label className="tag-switch"><input type="checkbox" checked={Boolean(draft.showInNav)} onChange={(event) => onChange({ showInNav: event.target.checked })} />
+            <span><strong>Show in header &amp; shop</strong><small>List this tag in the website's top menu and shop page next to the categories. Hidden while it has no products.</small></span></label>
         </div>
       </div>
       <footer className="tag-dialog-actions">
@@ -107,7 +109,7 @@ export function TagManagementPage() {
   async function saveDraft() {
     setBusy(true); setError(''); setMessage('');
     const body = {
-      name: draft.name.trim(), description: draft.description.trim(), showOnHome: draft.showOnHome, status: draft.status,
+      name: draft.name.trim(), description: draft.description.trim(), showOnHome: draft.showOnHome, showInNav: Boolean(draft.showInNav), status: draft.status,
       bannerImage: idOf(draft.bannerImage), homeImage: idOf(draft.homeImage),
     };
     try {
@@ -164,6 +166,7 @@ export function TagManagementPage() {
           <span className="tag-card-badges">
             {tag.status === 'inactive' && <span className="tag-badge muted">Inactive</span>}
             {tag.status === 'active' && tag.showOnHome && <span className="tag-badge">On homepage</span>}
+            {tag.status === 'active' && tag.showInNav && <span className="tag-badge">In header</span>}
           </span>
         </div>
         <div className="tag-card-body">
