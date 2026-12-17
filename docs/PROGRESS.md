@@ -1465,3 +1465,11 @@ Replaced the crowded, collapsible Banners page with top tabs for hero banners, c
 **Files changed:** `blumaq-admin/Admin-panel/src/pages/ContentManagementPage.jsx`, `src/components/banners/{HeroBannersPanel,CollectionsPanel,SectionImagesPanel}.jsx`, `src/components/{ImageDrop,LinkPicker,mediaLinks}.js`, and `src/styles/index.css`; `blumaq-backend/src/routes/phase5-content.js` and `tests/collections.test.js`; `blumaq-usersite/src/components/home/PosterStrip.jsx` and `src/pages/HomePage.jsx`.
 
 **Verification:** Admin production build and ESLint passed; customer-site production build passed; focused collections API tests passed **2/2** using the isolated in-memory database; backend `git diff --check` passed. Builds show the existing large-bundle advisory. No production database, browser session, deployment or push was used.
+
+## 2026-12-16 — Product publish after tag edits
+
+Fixed the product form's Publish action to submit only fields changed since the last saved server version. Tag-only edits now use the tag update path without resending unrelated legacy pricing/decimal values; Publish then uses the fresh version returned by that save. Unchanged forms go directly to the publish endpoint. Decimal values, including gross weight and making charge, are normalized before comparison and submission.
+
+**Files changed:** `blumaq-admin/Admin-panel/src/pages/ProductManagementPage.jsx`.
+
+**Verification:** Admin production build and ESLint passed; backend route/service `node --check` and `git diff --check` passed. Build reports the existing large-bundle advisory. No live product or production database was modified, and no deployment was performed.
