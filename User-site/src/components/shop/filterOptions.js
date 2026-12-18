@@ -6,5 +6,8 @@ export const PRICE_RANGES = [
   { key: '2l', label: 'Above ₹2 Lakh' },
 ];
 
-export const METALS = ['18K Yellow Gold', '18K Rose Gold', '22K Gold'];
+export const METALS = [
+  { key: '18KT', label: '18KT', sourceLabels: ['18K Yellow Gold', '18K Rose Gold'] },
+  { key: '22KT', label: '22KT', sourceLabels: ['22K Gold'] },
+];
 export const TAGS = ['Bestseller', 'New', 'Bridal', 'Signature', 'Gift', 'For Him'];

@@ -42,7 +42,7 @@ function ImageField({ label, hint, asset, wide, canUpload, onUploaded, onRemove 
   </div>;
 }
 
-function TagDialog({ draft, onChange, onClose, onSubmit, saving, canUpload }) {
+function TagDialog({ draft, onChange, onClose, onSubmit, saving, canUpload, error }) {
   const dialog = useRef(null);
   useEffect(() => {
     const node = dialog.current;
@@ -77,6 +77,7 @@ function TagDialog({ draft, onChange, onClose, onSubmit, saving, canUpload }) {
             <span><strong>Show in header &amp; shop</strong><small>List this tag in the website's top menu and shop page next to the categories. Hidden while it has no products.</small></span></label>
         </div>
       </div>
+      {error && <p className="tag-dialog-error" role="alert">{error}</p>}
       <footer className="tag-dialog-actions">
         <button type="button" className="button secondary" disabled={saving} onClick={onClose}>Cancel</button>
         <button className="button" disabled={saving || !draft.name.trim()}>{saving ? 'Saving…' : draft._id ? 'Save tag' : 'Create tag'}</button>
@@ -97,6 +98,7 @@ export function TagManagementPage() {
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [dialogError, setDialogError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -107,7 +109,7 @@ export function TagManagementPage() {
   useEffect(() => { const timer = window.setTimeout(load, 0); return () => window.clearTimeout(timer); }, [load]);
 
   async function saveDraft() {
-    setBusy(true); setError(''); setMessage('');
+    setBusy(true); setError(''); setMessage(''); setDialogError('');
     const body = {
       name: draft.name.trim(), description: draft.description.trim(), showOnHome: draft.showOnHome, showInNav: Boolean(draft.showInNav), status: draft.status,
       bannerImage: idOf(draft.bannerImage), homeImage: idOf(draft.homeImage),
@@ -118,7 +120,11 @@ export function TagManagementPage() {
       setMessage(draft._id ? `“${body.name}” saved.` : `“${body.name}” created. You can now pick it when adding products.`);
       setDraft(null);
       await load();
-    } catch (err) { setError(err.message || 'Could not save the tag.'); }
+    } catch (err) {
+      // Shown inside the dialog: the page-level error sits behind the modal and cannot be seen.
+      const notFound = err.status === 404 && !draft._id;
+      setDialogError(notFound ? 'The server does not support tags yet. Deploy the latest backend, then try again.' : err.message || 'Could not save the tag.');
+    }
     finally { setBusy(false); }
   }
 
@@ -188,7 +194,7 @@ export function TagManagementPage() {
         <span><Plus aria-hidden="true" /></span><strong>Add tag</strong><small>Name, banner and homepage tile</small>
       </button>}
     </section>}
-    <TagDialog draft={draft} saving={busy} canUpload={canUpload} onClose={() => setDraft(null)} onSubmit={saveDraft}
+    <TagDialog draft={draft} saving={busy} canUpload={canUpload} error={dialogError} onClose={() => { setDraft(null); setDialogError(''); }} onSubmit={saveDraft}
       onChange={(changes) => setDraft((current) => ({ ...current, ...changes }))} />
   </main>;
 }

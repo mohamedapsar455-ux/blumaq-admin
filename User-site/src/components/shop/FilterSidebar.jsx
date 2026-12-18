@@ -27,7 +27,7 @@ export default function FilterSidebar({ categories, filters, facets, onFilterCha
 
       <FilterGroup
         title="Metal"
-        items={METALS.map((m) => ({ key: m, label: m, count: facets.metal && (facets.metal[m] ?? 0) }))}
+        items={METALS.map((m) => ({ key: m.key, label: m.label, count: facets.metal?.[m.key] ?? m.sourceLabels.reduce((total, label) => total + (facets.metal?.[label] ?? 0), 0) }))}
         activeValues={filters.metal}
         onToggle={(v) => onFilterChange('metal', v)}
       />

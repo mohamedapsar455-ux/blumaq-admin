@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ShopLink from '@/components/shop/ShopLink';
+import api from '@/api/client';
 import { assetUrl } from '@/utils/assets';
 import { FALLBACK_MEGA_FEATURED } from '@/utils/fallbackData';
 
@@ -68,6 +70,8 @@ function AllJewelleryMega({ categories, featured }) {
 }
 
 function CategoryMega({ category, featured }) {
+  const [loadedProducts, setLoadedProducts] = useState(null);
+  const [loadingProducts, setLoadingProducts] = useState(false);
   const slug = category.slug;
   const prices = (category.priceRanges || PRICE_RANGES.slice(0, 3)).map((r) =>
     typeof r === 'string' ? PRICE_RANGES.find((p) => p.key === r) || { key: r, label: r } : r
@@ -75,8 +79,28 @@ function CategoryMega({ category, featured }) {
   const tags = category.tags || [];
   const metals = category.metals || [];
 
+  async function loadProducts() {
+    if (featured?.length || loadedProducts !== null || loadingProducts) return;
+    setLoadingProducts(true);
+    try {
+      const response = await api.get(`/products?cat=${encodeURIComponent(slug)}&page=1&limit=2`);
+      const data = response.data?.data || response.data || {};
+      const products = Array.isArray(data) ? data : (data.docs || data.products?.docs || []);
+      setLoadedProducts(products.slice(0, 2).map((product) => ({
+        href: `/product/${product.slug}`,
+        img: assetUrl(product.thumbnail, 's') || PLACEHOLDER_SRC,
+        label: product.name,
+      })));
+    } catch {
+      setLoadedProducts([]);
+    } finally {
+      setLoadingProducts(false);
+    }
+  }
+  const productCards = featured?.length ? featured : (loadedProducts || []);
+
   return (
-    <div className="mega">
+    <div className="mega" onMouseEnter={loadProducts} onFocus={loadProducts}>
       <div className="wrap mega-in">
         <div className="col">
           <h5>Shop by price</h5>
@@ -107,16 +131,16 @@ function CategoryMega({ category, featured }) {
             </ul>
           </div>
         )}
-        {featured && featured.length > 0 && (
+        {productCards.length > 0 ? (
           <div className="feat">
-            {featured.slice(0, 2).map((f) => (
+            {productCards.slice(0, 2).map((f) => (
               <Link key={f.href} to={f.href}>
                 <img src={f.img} alt="" loading="lazy" />
                 <span>{f.label}</span>
               </Link>
             ))}
           </div>
-        )}
+        ) : <div className="mega-products-empty">{loadingProducts ? 'Loading products…' : 'Explore this collection'}</div>}
       </div>
     </div>
   );
