@@ -197,13 +197,14 @@ function ProductForm(){
  const pricePreviewWeightG=Number(data.netWeightG|| (computedNetWeightG>0?computedNetWeightG:data.goldWeightG)||0);
  const selectedGoldRate=Number(centralGoldRates[Number(data.goldKarat)||18]?.ratePerG||0);
  const wastagePercentUsed=data.wastagePercent==null||data.wastagePercent===''?15:Number(data.wastagePercent);
- // Nose pins use ₹2,500/g when the making charge is blank or the standard 1,500 (same rule as the backend).
+ // Nose pins pay a flat ₹2,500 making when the rate is blank or the standard 1,500/g (same rule as the backend).
  const isNosePin=options.categories.some(c=>String(c._id)===String(data.category)&&c.slug==='nosepins');
  const ownMakingPerG=data.makingChargePerG==null||data.makingChargePerG===''?null:Number(data.makingChargePerG);
- const makingPerGUsed=isNosePin&&(ownMakingPerG==null||ownMakingPerG===1500)?2500:(ownMakingPerG??1500);
+ const nosePinFlatMaking=isNosePin&&(ownMakingPerG==null||ownMakingPerG===1500);
+ const makingPerGUsed=ownMakingPerG??1500;
  const wastageGrams=pricePreviewWeightG>0?pricePreviewWeightG*wastagePercentUsed/100:null;
  const calculatedWastage=selectedGoldRate>0&&pricePreviewWeightG>0?pricePreviewWeightG*selectedGoldRate*wastagePercentUsed/100:null;
- const calculatedMakingCharges=pricePreviewWeightG>0?pricePreviewWeightG*makingPerGUsed:0;
+ const calculatedMakingCharges=nosePinFlatMaking?(pricePreviewWeightG>0?2500:0):pricePreviewWeightG>0?pricePreviewWeightG*makingPerGUsed:0;
  // Mirrors the backend formula (product-pricing.service.js); the saved price always comes from the backend.
  const centralDiamondRate=pickDiamondRate(centralDiamondRates,data);
  const previewCarats=Number(data.diamondWeightCt||0);
@@ -310,7 +311,7 @@ function ProductForm(){
      <div className="pf-grid three">
       <Field label="Net weight (g)" hint="Gross − diamond ÷ 5"><input type="text" readOnly className="pf-computed" value={pricePreviewWeightG>0?Number(pricePreviewWeightG.toFixed(3)):'Enter gross weight'}/></Field>
       <Field label={`Wastage (${wastagePercentUsed}% of net weight)`} hint={wastageGrams==null?'Net weight × 15%':`${Number(wastageGrams.toFixed(3))} g × gold rate`}><input type="text" readOnly className="pf-computed" value={previews.wastagePreview}/></Field>
-      <Field label="Making charges" hint={`Net weight × ₹${makingPerGUsed.toLocaleString('en-IN')}`}><input type="text" readOnly className="pf-computed" value={pricePreviewWeightG>0?previews.makingChargesPreview:'Enter gross weight'}/></Field>
+      <Field label="Making charges" hint={nosePinFlatMaking?'Nose pins: flat ₹2,500':`Net weight × ₹${makingPerGUsed.toLocaleString('en-IN')}`}><input type="text" readOnly className="pf-computed" value={pricePreviewWeightG>0?previews.makingChargesPreview:'Enter gross weight'}/></Field>
       <Field label="Value added" hint="Wastage + making charges"><input type="text" readOnly className="pf-computed pf-strong" value={previews.valueAddedPreview}/></Field>
       <Field label="GST (%)" hint="Default 3">{whole('taxPercent',{max:100})}</Field>
       <Field label="Discount type"><select value={data.discount?.type||''} onChange={e=>update('discount.type',e.target.value)}><option value="">No discount</option><option value="flat">Flat ₹</option><option value="percentage">Percentage %</option></select></Field>
@@ -341,7 +342,7 @@ function ProductForm(){
      <p className="pf-muted">Change the wastage or making rate only for special pieces; leave them at 15% and ₹1,500/g to follow the standard formula. The other fields are only for older products that have no gross weight. When a gross weight is filled in above, the formula is used and everything here is ignored.</p>
      <div className="pf-grid three">
       <Field label="Wastage rate (%)" hint="Formula default 15">{whole('wastagePercent',{max:100,placeholder:'15'})}</Field>
-      <Field label="Making charge rate (₹ per g)" hint={isNosePin?'Nose pins: 2,500 is used while this is 1,500 or blank':'Formula default 1,500 (nose pins 2,500)'}>{decimal('makingChargePerG',{placeholder:'1500'})}</Field>
+      <Field label="Making charge rate (₹ per g)" hint={isNosePin?'Nose pins: a flat ₹2,500 is charged while this is 1,500 or blank':'Formula default 1,500 (nose pins: flat ₹2,500)'}>{decimal('makingChargePerG',{placeholder:'1500'})}</Field>
       <Field label="Gold weight (g)">{decimal('goldWeightG')}</Field>
       <Field label="Metal label">{text('metalLabel',{maxLength:80})}</Field>
       <Field label="Metal purity">{text('metalPurity',{maxLength:40})}</Field>
