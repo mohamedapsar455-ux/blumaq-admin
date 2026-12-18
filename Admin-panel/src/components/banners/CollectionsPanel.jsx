@@ -17,7 +17,7 @@ function CardDialog({ draft, onChange, onClose, onDone }) {
     if (draft && !node.open) node.showModal();
     if (!draft && node.open) node.close();
   }, [draft]);
-  const valid = draft && draft.image && draft.title.trim() && draft.link && isSafeLink(draft.link);
+  const valid = draft && (draft.image || draft.slot) && draft.title.trim() && draft.link && isSafeLink(draft.link);
   return <dialog ref={dialog} className="bn-dialog narrow" aria-labelledby="col-dialog-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
     {draft && <form onSubmit={(event) => { event.preventDefault(); if (valid) onDone(); }}>
       <header className="bn-dialog-head">
@@ -66,17 +66,19 @@ export default function CollectionsPanel() {
   const move = (index, offset) => { const next = [...items]; [next[index], next[index + offset]] = [next[index + offset], next[index]]; change(next); };
   const remove = (index) => { if (window.confirm(`Remove “${items[index].title}” from the carousel?`)) change(items.filter((_, i) => i !== index)); };
   function finishDraft() {
-    const card = { image: draft.image, kicker: draft.kicker.trim(), title: draft.title.trim(), link: draft.link.trim() };
+    const old = draft.index === null ? null : items[draft.index];
+    const card = { image: draft.image, ...(old?.slot ? { slot: old.slot } : {}), kicker: draft.kicker.trim(), title: draft.title.trim(), link: draft.link.trim() };
     change(draft.index === null ? [...items, card] : items.map((item, i) => (i === draft.index ? card : item)));
     setDraft(null);
   }
 
   async function save() {
-    if (items.some((item) => !item.image)) { setError('Every card needs an image. Edit the cards marked "No image" first.'); return; }
+    const missing = items.map((item, index) => (item.image || item.slot ? null : `“${item.title}” (card ${index + 1})`)).filter(Boolean);
+    if (missing.length) { setError(`Add an image to ${missing.join(', ')}: click its pencil, choose a card image, then save again. Or remove the card.`); return; }
     setSaving(true); setError(''); setMessage('');
     try {
       const { data: response } = await api.put('/admin/content/collections', {
-        version: data.version, items: items.map(({ image, kicker, title, link }) => ({ image: image?._id || image, kicker: kicker || '', title, link })),
+        version: data.version, items: items.map(({ image, slot, kicker, title, link }) => ({ image: image?._id || image || null, ...(slot ? { slot } : {}), kicker: kicker || '', title, link })),
       });
       setData((current) => ({ ...current, version: response.data.version, custom: true }));
       setItems(response.data.items); setDirty(false);
@@ -97,7 +99,7 @@ export default function CollectionsPanel() {
       <div className="col-grid">
         {items.map((item, index) => <article key={`${index}-${item.title}`} className="col-card">
           <div className="col-card-media">
-            {item.image ? <img src={assetImageUrl(item.image, 'm')} alt="" loading="lazy" /> : <span className="col-missing">No image</span>}
+            {item.image ? <img src={assetImageUrl(item.image, 'm')} alt="" loading="lazy" /> : <span className="col-missing">{item.slot ? <>Built-in picture<small>The website shows its standard photo for this card. Click the pencil to upload your own.</small></> : <>No image yet<small>Click the pencil to add one before saving.</small></>}</span>}
             <span className="bn-position">{index + 1}</span>
             <div className="col-card-text">{item.kicker && <small>{item.kicker}</small>}<strong>{item.title}</strong></div>
           </div>
@@ -106,7 +108,7 @@ export default function CollectionsPanel() {
             <button type="button" className="bn-icon" aria-label={`Move ${item.title} earlier`} disabled={!canEdit || index === 0} onClick={() => move(index, -1)}><ArrowLeft aria-hidden="true" /></button>
             <button type="button" className="bn-icon" aria-label={`Move ${item.title} later`} disabled={!canEdit || index === items.length - 1} onClick={() => move(index, 1)}><ArrowRight aria-hidden="true" /></button>
             <span className="bn-gap" />
-            <button type="button" className="bn-icon" aria-label={`Edit ${item.title}`} disabled={!canEdit} onClick={() => setDraft({ index, image: item.image?._id || item.image || '', kicker: item.kicker || '', title: item.title, link: item.link })}><Pencil aria-hidden="true" /></button>
+            <button type="button" className="bn-icon" aria-label={`Edit ${item.title}`} disabled={!canEdit} onClick={() => setDraft({ index, slot: item.slot, image: item.image?._id || item.image || '', kicker: item.kicker || '', title: item.title, link: item.link })}><Pencil aria-hidden="true" /></button>
             <button type="button" className="bn-icon danger" aria-label={`Remove ${item.title}`} disabled={!canEdit || items.length <= 1} onClick={() => remove(index)}><Trash2 aria-hidden="true" /></button>
           </div>
         </article>)}
