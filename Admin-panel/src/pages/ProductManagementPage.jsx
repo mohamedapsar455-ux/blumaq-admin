@@ -205,7 +205,7 @@ function ProductForm(){
  const centralDiamondRate=pickDiamondRate(centralDiamondRates,data);
  const previewCarats=Number(data.diamondWeightCt||0);
  const calculatedValueAdded=calculatedWastage==null?null:calculatedWastage+calculatedMakingCharges;
- const calculatedGoldValue=calculatedValueAdded==null||!(pricePreviewWeightG>0)?null:(selectedGoldRate+calculatedValueAdded)*pricePreviewWeightG;
+ const calculatedGoldValue=calculatedValueAdded==null||!(pricePreviewWeightG>0)?null:selectedGoldRate*pricePreviewWeightG+calculatedValueAdded;
  const calculatedDiamondValue=previewCarats>0?(centralDiamondRate?previewCarats*Number(centralDiamondRate.ratePerCt):null):0;
  const calculatedSubtotal=calculatedGoldValue==null||calculatedDiamondValue==null?null:calculatedGoldValue+calculatedDiamondValue;
  const calculatedTotal=calculatedSubtotal==null?null:calculatedSubtotal*(1+Number(data.taxPercent??3)/100);
