@@ -55,25 +55,72 @@ function BlogManager({ hasPermission }) {
   </main>;
 }
 
+const POLICY_LINKS = {
+  'terms-condition': '/terms-and-conditions',
+  'privacy-policy': '/privacy-policy',
+  'shipping-and-return': '/shipping-and-return',
+  'csr-policy': '/csr-policy',
+};
+const decodeEntities = (value) => String(value || '').replace(/&(amp|lt|gt|quot|#39);/g, (_, code) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[code]);
+const formatWhen = (value) => (value ? new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+
 function PolicyEditor({ path, hasPermission }) {
   const type = useMemo(() => Object.keys(POLICY_TITLES).find((key) => path.endsWith(`/${key}`)), [path]);
-  const [page, setPage] = useState(null); const [content, setContent] = useState(''); const [state, setState] = useState('loading'); const [error, setError] = useState(''); const [feedback, setFeedback] = useState(''); const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(null); const [content, setContent] = useState(''); const [saved, setSaved] = useState('');
+  const [state, setState] = useState('loading'); const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState(null); const [publishing, setPublishing] = useState(false);
   const load = useCallback(async () => {
-    setState('loading'); setError('');
+    setState('loading'); setError(''); setFeedback(null);
     try {
       const index = await api.get('/admin/editorial/pages');
       const exists = (index.data.data || []).some((row) => row.type === type);
-      if (!exists) { setPage(null); setContent(''); setState('ready'); return; }
-      const response = await api.get(`/admin/editorial/pages/${type}`);
-      setPage(response.data.data);
-      setContent((response.data.data.contentHtml || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
-      setState('ready');
+      const doc = exists ? (await api.get(`/admin/editorial/pages/${type}`)).data.data : null;
+      const text = decodeEntities(doc?.contentHtml);
+      setPage(doc); setContent(text); setSaved(text); setState('ready');
     } catch (err) {
       setError(messageOf(err)); setState('error');
     }
   }, [type]);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
-  const save = async (event) => { event.preventDefault(); setSaving(true); setFeedback(''); try { const response = page ? await api.put(`/admin/editorial/pages/${type}`, { contentHtml: content, version: page.__v }) : await api.post('/admin/editorial/pages', { type, contentHtml: content }); setPage(response.data.data); setFeedback('Policy draft saved. Publishing and approval are unavailable.'); } catch (e) { setFeedback(messageOf(e)); } finally { setSaving(false); } };
-  const readOnly = page && (page.status !== 'draft' || page.approved);
-  return <main className="admin-page"><PageHeader title="Pages" subtitle="Edit draft policy text. Publishing and approval controls are unavailable." /><TabNavigation tabs={pageTabs(path)} label="Policy pages" />{feedback && <p role="status">{feedback}</p>}{state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <FormCard title={page ? `State: ${page.status}${page.approved ? ' · approved' : ''}` : 'No saved draft'}><form className="content-form" onSubmit={save}><label>Policy content<textarea aria-label={`${POLICY_TITLES[type]} content`} rows={18} maxLength={100000} disabled={readOnly || !hasPermission('page.update')} value={content} onChange={(e) => setContent(e.target.value)} /></label>{readOnly && <p>This policy is published or approved and is read-only until revisions are supported.</p>}<button className="button" disabled={saving || readOnly || !hasPermission('page.update')}>{saving ? 'Saving…' : 'Save Draft'}</button></form></FormCard>}</main>;
+
+  const canPublish = hasPermission('page.publish');
+  const isLive = page?.status === 'published';
+  const dirty = content !== saved;
+  const publish = async () => {
+    setPublishing(true); setFeedback(null);
+    try {
+      const response = await api.put(`/admin/editorial/pages/${type}/publish`, { contentHtml: content, version: page?.__v ?? null });
+      const text = decodeEntities(response.data.data.contentHtml);
+      setPage(response.data.data); setContent(text); setSaved(text);
+      setFeedback({ ok: true, text: `${POLICY_TITLES[type]} is published and live on the website.` });
+    } catch (err) { setFeedback({ ok: false, text: `Not published: ${messageOf(err)}` }); }
+    finally { setPublishing(false); }
+  };
+
+  const statusText = isLive ? `Live on the website · updated ${formatWhen(page.publishedAt || page.updatedAt)}` : 'Not published yet: the website does not show this page';
+  return <main className="admin-page policy-page">
+    <PageHeader title="Pages" subtitle="Write the policy text customers read on the website, then publish it." />
+    <TabNavigation tabs={pageTabs(path)} label="Policy pages" />
+    {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <section className="policy-card">
+      <header className="policy-head">
+        <div>
+          <h2>{POLICY_TITLES[type]}</h2>
+          <p className={`policy-status${isLive ? ' live' : ''}`}><span aria-hidden="true" />{statusText}</p>
+        </div>
+        <span className="policy-link">blumaqdiamonds.com{POLICY_LINKS[type]}</span>
+      </header>
+      <label className="policy-label" htmlFor={`policy-${type}`}>Policy text</label>
+      <p className="policy-hint">Put each heading on its own line and leave a blank line between sections. The website shows short lines without a full stop as headings.</p>
+      <textarea id={`policy-${type}`} className="policy-text" rows={22} maxLength={100000} disabled={!canPublish}
+        value={content} onChange={(e) => { setContent(e.target.value); setFeedback(null); }} />
+      <footer className={`policy-bar${dirty ? ' dirty' : ''}`}>
+        {feedback ? <span className={feedback.ok ? 'policy-ok' : 'policy-error'} role={feedback.ok ? 'status' : 'alert'}>{feedback.text}</span>
+          : <span>{!canPublish ? 'You can view this page but not publish it.' : dirty ? 'You have unpublished changes' : isLive ? 'All changes are live' : 'Nothing published yet'}</span>}
+        <span className="policy-actions">
+          <small>{content.length.toLocaleString('en-IN')} / 1,00,000</small>
+          <button type="button" className="button" disabled={!canPublish || publishing || !content.trim() || (!dirty && isLive)} onClick={publish}>{publishing ? 'Publishing…' : 'Publish'}</button>
+        </span>
+      </footer>
+    </section>}
+  </main>;
 }

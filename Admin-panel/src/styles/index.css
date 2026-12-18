@@ -1214,3 +1214,25 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .pf .pf-field input.pf-strong{font-weight:600;color:#203348}
 
 .bn-save-error { color: #b42318; font-weight: 600; font-size: 13.5px; line-height: 1.4; }
+
+/* Policy pages editor */
+.policy-card { background: #fff; border: 1px solid #e4e8ee; border-radius: 14px; padding: 24px 26px 0; margin-top: 18px; }
+.policy-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid #eef1f5; margin-bottom: 18px; }
+.policy-head h2 { margin: 0 0 6px; font-size: 20px; }
+.policy-status { display: flex; align-items: center; gap: 8px; margin: 0; color: #8a6d1f; font-size: 13.5px; }
+.policy-status span { width: 8px; height: 8px; border-radius: 50%; background: #e0a823; }
+.policy-status.live { color: #18794e; }
+.policy-status.live span { background: #22a06b; }
+.policy-link { font-size: 12.5px; color: #5b6472; background: #f3f5f8; border-radius: 999px; padding: 6px 12px; }
+.policy-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.policy-hint { margin: 0 0 10px; color: #6b7280; font-size: 12.5px; }
+.policy-text { display: block; width: 100%; box-sizing: border-box; min-height: 460px; resize: vertical; padding: 16px 18px; border: 1px solid #d5dbe3; border-radius: 10px;
+  font: 14.5px/1.65 inherit; font-family: inherit; color: #1f2937; background: #fcfcfd; }
+.policy-text:focus { outline: none; border-color: #0b6bcb; box-shadow: 0 0 0 3px rgba(11, 107, 203, .15); background: #fff; }
+.policy-bar { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 18px -26px 0; padding: 14px 26px;
+  background: #fff; border-top: 1px solid #eef1f5; border-radius: 0 0 14px 14px; font-size: 14px; color: #5b6472; }
+.policy-bar.dirty { background: #fffaf0; color: #8a5a00; }
+.policy-actions { display: flex; align-items: center; gap: 14px; }
+.policy-actions small { color: #8a919c; font-size: 12px; }
+.policy-ok { color: #18794e; font-weight: 600; }
+.policy-error { color: #b42318; font-weight: 600; }
