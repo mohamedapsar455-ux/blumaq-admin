@@ -225,8 +225,7 @@ const tabs = (title, entries) =>
 const policies = tabs('Pages', [
   ['Terms & Conditions', 'terms-condition'],
   ['Privacy Policy', 'privacy-policy'],
-  ['Shipping and Return', 'shipping-and-return'],
-  ['CSR Policy', 'csr-policy']
+  ['Shipping and Return', 'shipping-and-return']
 ]);
 
 // Third Party tabs
@@ -380,7 +379,7 @@ export function requiredPermission(path) {
   if (path.startsWith('/admin/employee/')) return 'employee.view';
   if (path.startsWith('/admin/business-settings/social-media')) return 'social.manage';
   if (path.endsWith('/business-settings/web-config/analytic-script')) return 'system.analytics';
-  if (/\/business-settings\/(terms-condition|privacy-policy|shipping-and-return|csr-policy)/.test(path)) return 'page.view';
+  if (/\/business-settings\/(terms-condition|privacy-policy|shipping-and-return)/.test(path)) return 'page.view';
   if (/\/business-settings\/(sms-module|mail-config|payment-methods|recaptcha|google-map-apis|push-notification-setup|social-media-login)/.test(path)) return 'settings.integrations';
   if (path.includes('/business-settings/web-config/environment-setup')) return 'system.environment_view';
   if (path.startsWith('/admin/business-settings/')) return 'settings.business';

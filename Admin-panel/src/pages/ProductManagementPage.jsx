@@ -197,7 +197,10 @@ function ProductForm(){
  const pricePreviewWeightG=Number(data.netWeightG|| (computedNetWeightG>0?computedNetWeightG:data.goldWeightG)||0);
  const selectedGoldRate=Number(centralGoldRates[Number(data.goldKarat)||18]?.ratePerG||0);
  const wastagePercentUsed=data.wastagePercent==null||data.wastagePercent===''?15:Number(data.wastagePercent);
- const makingPerGUsed=data.makingChargePerG==null||data.makingChargePerG===''?1500:Number(data.makingChargePerG);
+ // Nose pins use ₹2,500/g when the making charge is blank or the standard 1,500 (same rule as the backend).
+ const isNosePin=options.categories.some(c=>String(c._id)===String(data.category)&&c.slug==='nosepins');
+ const ownMakingPerG=data.makingChargePerG==null||data.makingChargePerG===''?null:Number(data.makingChargePerG);
+ const makingPerGUsed=isNosePin&&(ownMakingPerG==null||ownMakingPerG===1500)?2500:(ownMakingPerG??1500);
  const wastageGrams=pricePreviewWeightG>0?pricePreviewWeightG*wastagePercentUsed/100:null;
  const calculatedWastage=selectedGoldRate>0&&pricePreviewWeightG>0?pricePreviewWeightG*selectedGoldRate*wastagePercentUsed/100:null;
  const calculatedMakingCharges=pricePreviewWeightG>0?pricePreviewWeightG*makingPerGUsed:0;
@@ -338,7 +341,7 @@ function ProductForm(){
      <p className="pf-muted">Change the wastage or making rate only for special pieces; leave them at 15% and ₹1,500/g to follow the standard formula. The other fields are only for older products that have no gross weight. When a gross weight is filled in above, the formula is used and everything here is ignored.</p>
      <div className="pf-grid three">
       <Field label="Wastage rate (%)" hint="Formula default 15">{whole('wastagePercent',{max:100,placeholder:'15'})}</Field>
-      <Field label="Making charge rate (₹ per g)" hint="Formula default 1,500">{decimal('makingChargePerG',{placeholder:'1500'})}</Field>
+      <Field label="Making charge rate (₹ per g)" hint={isNosePin?'Nose pins: 2,500 is used while this is 1,500 or blank':'Formula default 1,500 (nose pins 2,500)'}>{decimal('makingChargePerG',{placeholder:'1500'})}</Field>
       <Field label="Gold weight (g)">{decimal('goldWeightG')}</Field>
       <Field label="Metal label">{text('metalLabel',{maxLength:80})}</Field>
       <Field label="Metal purity">{text('metalPurity',{maxLength:40})}</Field>

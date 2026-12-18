@@ -100,7 +100,7 @@ export default function App() {
                   ? <IntegrationStatusPage />
                 : /\/business-settings\/web-config\/(generate-site-map|currency-setup|languages|clean-database)$/.test(page.path)
                   ? <DeferredSystemSetupPage />
-                : page.path === '/admin/blog/list' || page.path === '/admin/blog_category/list' || (page.path.startsWith('/admin/business-settings/') && /terms-condition|privacy-policy|shipping-and-return|csr-policy/.test(page.path))
+                : page.path === '/admin/blog/list' || page.path === '/admin/blog_category/list' || (page.path.startsWith('/admin/business-settings/') && /terms-condition|privacy-policy|shipping-and-return/.test(page.path))
                   ? <EditorialManagementPage />
                 : <PendingPage page={page} />
             }</ProtectedRoute>}

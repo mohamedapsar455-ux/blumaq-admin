@@ -10,7 +10,6 @@ const POLICY_TITLES = {
   'terms-condition': 'Terms & Conditions',
   'privacy-policy': 'Privacy Policy',
   'shipping-and-return': 'Shipping and Return',
-  'csr-policy': 'CSR Policy',
 };
 const messageOf = (error) => error?.response?.data?.error?.message || error?.message || 'The request could not be completed.';
 
@@ -59,7 +58,6 @@ const POLICY_LINKS = {
   'terms-condition': '/terms-and-conditions',
   'privacy-policy': '/privacy-policy',
   'shipping-and-return': '/shipping-and-return',
-  'csr-policy': '/csr-policy',
 };
 const decodeEntities = (value) => String(value || '').replace(/&(amp|lt|gt|quot|#39);/g, (_, code) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[code]);
 const formatWhen = (value) => (value ? new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
