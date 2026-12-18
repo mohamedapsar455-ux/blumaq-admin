@@ -48,13 +48,14 @@ export default function CollectionsPanel() {
   const [data, setData] = useState(null);
   const [items, setItems] = useState([]);
   const [dirty, setDirty] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState(null);
 
   const load = useCallback(async () => {
-    setError('');
+    setError(''); setSaveError('');
     try {
       const { data: response } = await api.get('/admin/content/collections');
       setData(response.data); setItems(response.data.items); setDirty(false);
@@ -62,7 +63,7 @@ export default function CollectionsPanel() {
   }, []);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
 
-  const change = (next) => { setItems(next); setDirty(true); setMessage(''); };
+  const change = (next) => { setItems(next); setDirty(true); setMessage(''); setSaveError(''); };
   const move = (index, offset) => { const next = [...items]; [next[index], next[index + offset]] = [next[index + offset], next[index]]; change(next); };
   const remove = (index) => { if (window.confirm(`Remove “${items[index].title}” from the carousel?`)) change(items.filter((_, i) => i !== index)); };
   function finishDraft() {
@@ -74,8 +75,8 @@ export default function CollectionsPanel() {
 
   async function save() {
     const missing = items.map((item, index) => (item.image || item.slot ? null : `“${item.title}” (card ${index + 1})`)).filter(Boolean);
-    if (missing.length) { setError(`Add an image to ${missing.join(', ')}: click its pencil, choose a card image, then save again. Or remove the card.`); return; }
-    setSaving(true); setError(''); setMessage('');
+    if (missing.length) { setSaveError(`Add an image to ${missing.join(', ')}: click its pencil, choose a card image, then save again. Or remove the card.`); return; }
+    setSaving(true); setSaveError(''); setMessage('');
     try {
       const { data: response } = await api.put('/admin/content/collections', {
         version: data.version, items: items.map(({ image, slot, kicker, title, link }) => ({ image: image?._id || image || null, ...(slot ? { slot } : {}), kicker: kicker || '', title, link })),
@@ -83,7 +84,7 @@ export default function CollectionsPanel() {
       setData((current) => ({ ...current, version: response.data.version, custom: true }));
       setItems(response.data.items); setDirty(false);
       setMessage('Collections saved and live on the homepage.');
-    } catch (err) { setError(errorText(err)); }
+    } catch (err) { setSaveError(`Not saved: ${errorText(err)}`); }
     finally { setSaving(false); }
   }
 
@@ -117,7 +118,7 @@ export default function CollectionsPanel() {
         </button>}
       </div>
       <div className={`bn-save-bar${dirty ? ' dirty' : ''}`}>
-        <span>{dirty ? 'You have unsaved changes' : data.custom ? 'All changes are live' : 'Original cards are showing'}</span>
+        {saveError ? <span className="bn-save-error" role="alert">{saveError}</span> : <span>{dirty ? 'You have unsaved changes' : data.custom ? 'All changes are live' : 'Original cards are showing'}</span>}
         <span className="bn-save-actions">
           {dirty && <button type="button" className="button secondary" disabled={saving} onClick={load}>Discard</button>}
           <button type="button" className="button" disabled={!canEdit || saving || !dirty} onClick={save}>{saving ? 'Saving…' : 'Save and publish'}</button>

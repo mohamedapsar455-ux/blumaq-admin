@@ -1212,3 +1212,5 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .pf .pf-field .pf-prefix input{border:0;box-shadow:none;padding-left:6px}
 .pf .pf-field .pf-prefix:focus-within{border-color:var(--primary,#174c7a);box-shadow:0 0 0 3px rgba(23,76,122,.12)}
 .pf .pf-field input.pf-strong{font-weight:600;color:#203348}
+
+.bn-save-error { color: #b42318; font-weight: 600; font-size: 13.5px; line-height: 1.4; }
