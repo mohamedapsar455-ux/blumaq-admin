@@ -4,7 +4,7 @@ import { assetImageUrl, uploadBannerImage } from './mediaLinks.js';
 import { useAuth } from '../auth/auth-context.js';
 
 // Click-to-upload image box with a live preview. `ratio` is a CSS aspect-ratio such as "16 / 5".
-export default function ImageDrop({ label, hint, asset, ratio = '1', onUploaded, onRemove, disabled = false, emptyText = 'Choose image', compact = false }) {
+export default function ImageDrop({ label, hint, asset, ratio = '1', onUploaded, onRemove, disabled = false, emptyText = 'Choose image', compact = false, assetType = 'banner' }) {
   const { hasPermission } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -15,7 +15,7 @@ export default function ImageDrop({ label, hint, asset, ratio = '1', onUploaded,
     event.target.value = '';
     if (!file) return;
     setBusy(true); setError('');
-    try { await onUploaded(await uploadBannerImage(file)); }
+    try { await onUploaded(await uploadBannerImage(file, assetType)); }
     catch (err) { setError(err.message || 'Upload failed.'); }
     finally { setBusy(false); }
   }

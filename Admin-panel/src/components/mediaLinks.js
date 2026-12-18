@@ -6,10 +6,10 @@ export const assetImageUrl = (asset, variant = '') => {
   return id ? `${api.defaults.baseURL}/assets/${id}${variant ? `/${variant}` : ''}` : '';
 };
 
-export async function uploadBannerImage(file) {
+export async function uploadBannerImage(file, assetType = 'banner') {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Choose a JPG, PNG or WebP image.');
   const { data } = await api.post('/assets/admin/upload', file, {
-    headers: { 'Content-Type': 'application/octet-stream', 'X-Asset-Type': 'banner', 'X-Asset-Filename': encodeURIComponent(file.name) },
+    headers: { 'Content-Type': 'application/octet-stream', 'X-Asset-Type': assetType, 'X-Asset-Filename': encodeURIComponent(file.name) },
   });
   return data.data;
 }
