@@ -22,6 +22,7 @@ const FORMS = {
     ['customization', 'Product customization'],
   ],
 };
+const PRODUCT_SOURCES = FORMS.product.map(([key]) => key);
 const formName = (source) => [...FORMS.general, ...FORMS.product].find(([key]) => key === source)?.[1] || 'Website form';
 const appointmentText = (a) => a && `${a.mode === 'virtual' ? `Virtual · ${a.channel || 'WhatsApp video'}` : 'In store'} · ${a.date ? new Date(`${a.date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''} at ${a.time || ''} IST`;
 
@@ -42,24 +43,27 @@ export function EnquiryManagementPage() {
     setState('loading'); setError('');
     try {
       const [response, counts] = await Promise.all([
-        api.get(`/admin/enquiries/${type}`, { params: { page, limit: LIMIT, q: query || undefined, status: statusFilter || undefined, source: source || undefined } }),
+        // The Enquiry page shows every form: product enquiries (cart, product page) included.
+        api.get(productMode ? '/admin/enquiries/product' : !source ? '/admin/enquiries/all' : `/admin/enquiries/${PRODUCT_SOURCES.includes(source) ? 'product' : 'general'}`,
+          { params: { page, limit: LIMIT, q: query || undefined, status: statusFilter || undefined, source: source || undefined } }),
         api.get('/admin/enquiries/summary').catch(() => null),
       ]);
       setRows(response.data.data || []); setPages(response.data.pagination?.pages || 0); setTotal(response.data.pagination?.total ?? (response.data.data || []).length);
-      if (counts) setSummary(counts.data.data?.[type] || {});
+      if (counts) setSummary(productMode ? counts.data.data?.product || {} : { ...counts.data.data?.general, ...counts.data.data?.product });
       setState('ready');
     } catch (e) { setError(errorMessage(e)); setState('error'); }
-  }, [type, page, query, statusFilter, source]);
+  }, [productMode, page, query, statusFilter, source]);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
-  const updateStatus = async (row, status) => { setFeedback(''); try { await api.patch(`/admin/enquiries/${type}/${row._id}/status`, { status, version: row.__v }); setFeedback('Enquiry status saved.'); await load(); } catch (e) { setFeedback(errorMessage(e)); } };
+  const rowType = (row) => row.type || (PRODUCT_SOURCES.includes(row.source) || row.productSnapshot ? 'product' : type);
+  const updateStatus = async (row, status) => { setFeedback(''); try { await api.patch(`/admin/enquiries/${rowType(row)}/${row._id}/status`, { status, version: row.__v }); setFeedback('Enquiry status saved.'); await load(); } catch (e) { setFeedback(errorMessage(e)); } };
 
-  const forms = FORMS[type].filter(([key]) => key !== 'general' || summary.general?.total);
+  const forms = (productMode ? FORMS.product : [...FORMS.general, ...FORMS.product]).filter(([key]) => key !== 'general' || summary.general?.total);
   const allCount = Object.values(summary).reduce((sum, item) => sum + (item?.total || 0), 0);
   const allNew = Object.values(summary).reduce((sum, item) => sum + (item?.new || 0), 0);
   const showAppointment = !productMode && (source === 'appointment' || source === '');
   const columns = [
     { key: 'createdAt', label: 'Received', render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString('en-IN') : '—' },
-    { key: 'source', label: 'Form', render: (row) => <span className={`enquiry-form-badge ${row.source || 'general'}`}>{formName(row.source)}</span> },
+    { key: 'source', label: 'Form', render: (row) => <div className="enquiry-form-cell"><span className={`enquiry-form-badge ${row.source || 'general'}`}>{formName(row.source)}</span>{!productMode && row.productSnapshot?.sku && <small><strong>{row.productSnapshot.sku}</strong> · {row.productSnapshot.name}</small>}</div> },
     { key: 'customer', label: 'Customer', render: (row) => <div className="enquiry-customer"><strong>{row.name}</strong>{(row.phone || row.mobile) && <a href={`tel:+91${row.phone || row.mobile}`}>+91 {row.phone || row.mobile}</a>}{row.email && <a href={`mailto:${row.email}`}>{row.email}</a>}{row.location && <span>{row.location}</span>}{row.whatsappOptIn && <small>WhatsApp updates: yes</small>}</div> },
     ...(productMode ? [{ key: 'product', label: 'Product', render: (row) => row.productSnapshot?.sku ? <><strong>{row.productSnapshot.sku}</strong><br />{row.productSnapshot.name}</> : 'Product unavailable' }] : []),
     ...(showAppointment ? [{ key: 'appointment', label: 'Appointment', render: (row) => row.appointment?.date ? <div className="enquiry-appointment"><strong>{appointmentText(row.appointment)}</strong>{row.appointment.productCode && <small>{row.appointment.productName} ({row.appointment.productCode})</small>}</div> : '—' }] : []),
@@ -69,7 +73,7 @@ export function EnquiryManagementPage() {
         <div>
           {row.sampleFile && (
             <div>
-              <a href={api.getUri({ url: `/admin/enquiries/${type}/${row._id}/sample` })}
+              <a href={api.getUri({ url: `/admin/enquiries/${rowType(row)}/${row._id}/sample` })}
                 target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>
                 View customer image
               </a>
@@ -87,7 +91,7 @@ export function EnquiryManagementPage() {
   </button>;
   const subtitle = productMode
     ? 'Enquiries and customization requests sent from product pages.'
-    : 'Every website form: Contact Us, Enquiry popup, Custom jewellery request and Book appointment.';
+    : 'Every website form: Contact Us, Enquiry popup, product and cart enquiries, Custom jewellery request and Book appointment.';
 
   return <main className="admin-page"><PageHeader title={title} subtitle={subtitle} />{feedback && <p role="status">{feedback}</p>}
     <div className="enquiry-form-tabs" role="tablist" aria-label="Website form">

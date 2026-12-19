@@ -1324,3 +1324,7 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 .coupon-actions .button { min-height: 32px; padding: 4px 10px; font-size: 12px; }
 .button.secondary.danger { color: #b42318; border-color: #f0b9b5; }
 .button.secondary.danger:hover:not(:disabled) { background: #fff1f0; }
+
+/* Enquiry list: product under the form badge */
+.enquiry-form-cell { display: grid; gap: 4px; justify-items: start; }
+.enquiry-form-cell small { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
