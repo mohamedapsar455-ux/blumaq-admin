@@ -1328,3 +1328,4 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 /* Enquiry list: product under the form badge */
 .enquiry-form-cell { display: grid; gap: 4px; justify-items: start; }
 .enquiry-form-cell small { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+.offer-popup-admin-one{max-width:560px}

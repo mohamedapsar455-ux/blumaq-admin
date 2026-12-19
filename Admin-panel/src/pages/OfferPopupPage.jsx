@@ -9,13 +9,13 @@ const emptyForm = () => ({ version: null, image: null, mobileImage: null, ctaLin
 const assetId = asset => typeof asset === 'string' ? asset : asset?._id || '';
 const errorText = error => error?.response?.data?.error?.message || error?.message || 'Could not save the offer popup.';
 const shownDate = value => new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-const comparable = form => JSON.stringify({ image: assetId(form.image) || null, mobileImage: assetId(form.mobileImage) || null, ctaLink: form.ctaLink || '', enabled: Boolean(form.enabled) });
+const comparable = form => JSON.stringify({ image: assetId(form.image) || null, ctaLink: form.ctaLink || '', enabled: Boolean(form.enabled) });
 
 // What customers see right now, from the saved settings (not unsaved edits).
 function popupStatus(saved, now = Date.now()) {
   if (!saved || saved.version == null) return { tone: 'off', title: 'Not set up', detail: 'No popup has been saved yet, so customers see nothing.' };
   if (!saved.enabled) return { tone: 'off', title: 'Disabled', detail: 'The popup is switched off and is not shown to customers.' };
-  if (!assetId(saved.image) && !assetId(saved.mobileImage)) return { tone: 'off', title: 'No image', detail: 'Upload a popup image and save to show it.' };
+  if (!assetId(saved.image)) return { tone: 'off', title: 'No image', detail: 'Upload a popup image and save to show it.' };
   const end = saved.endsAt ? Date.parse(saved.endsAt) : null;
   if (end != null && end <= now) return { tone: 'expired', title: 'Expired', detail: `An older schedule ended on ${shownDate(end)}. Save again to show it.` };
   return { tone: 'live', title: 'Live on homepage', detail: 'Customers see it a few seconds after opening the homepage, once per browser session.' };
@@ -45,7 +45,9 @@ export function OfferPopupPage() {
     setLoading(true); setError('');
     try {
       const response = await api.get('/admin/content/offer-popup');
-      const next = { ...emptyForm(), ...(response.data?.data || {}) };
+      const loaded = { ...emptyForm(), ...(response.data?.data || {}) };
+      // One image for every screen. A popup saved with only the old mobile image keeps that image.
+      const next = { ...loaded, image: loaded.image || loaded.mobileImage || null };
       setForm(next); setSaved(next);
       return next;
     } catch (err) { setError(errorText(err)); return null; }
@@ -56,7 +58,7 @@ export function OfferPopupPage() {
   const setField = (key, value) => { setMessage(''); setForm(current => ({ ...current, [key]: value })); };
   const status = popupStatus(saved);
   const unsaved = saved && comparable(form) !== comparable(saved);
-  const hasAnyImage = Boolean(assetId(form.image) || assetId(form.mobileImage));
+  const hasAnyImage = Boolean(assetId(form.image));
 
   async function save(event) {
     event.preventDefault(); setError(''); setMessage('');
@@ -65,7 +67,7 @@ export function OfferPopupPage() {
     try {
       // Image-only popup: clear the text, button label and schedule saved by older versions.
       await api.put('/admin/content/offer-popup', {
-        version: form.version, image: assetId(form.image) || null, mobileImage: assetId(form.mobileImage) || null,
+        version: form.version, image: assetId(form.image) || null, mobileImage: null,
         ctaLink: form.ctaLink || '', enabled: Boolean(form.enabled),
         heading: '', description: '', ctaText: '', delaySeconds: 3, startsAt: null, endsAt: null,
       });
@@ -76,14 +78,14 @@ export function OfferPopupPage() {
   }
 
   return <main className="admin-page offer-popup-admin">
-    <PageHeader title="Offer Popup" subtitle="An image popup on the customer homepage. Upload a desktop and a mobile image, and choose where it opens." />
+    <PageHeader title="Offer Popup" subtitle="An image popup on the customer homepage. Upload one landscape image, shown on desktops and phones, and choose where it opens." />
     {loading && !saved ? <LoadingState message="Loading offer popup settings…" /> : error && !saved ? <ErrorState message={error} onRetry={load} /> : <>
       <section className={`offer-popup-status ${status.tone}`} aria-label="Current popup status">
         <span className="offer-popup-status-dot" aria-hidden="true" />
         <div>
           <strong>Customer homepage: {status.title}</strong>
           <p>{status.detail}</p>
-          <p className="offer-popup-status-meta">Desktop image: {assetId(saved?.image) ? 'uploaded' : 'none'} · Mobile image: {assetId(saved?.mobileImage) ? 'uploaded' : 'none'} · Opens: {saved?.ctaLink || 'no redirect'}</p>
+          <p className="offer-popup-status-meta">Image: {assetId(saved?.image) ? 'uploaded' : 'none'} · Opens: {saved?.ctaLink || 'no redirect'}</p>
         </div>
       </section>
       {unsaved && <p className="offer-popup-admin-unsaved" role="alert">You have unsaved changes. Click <b>Save popup</b> to apply them on the website.</p>}
@@ -91,9 +93,8 @@ export function OfferPopupPage() {
       {error && <p className="offer-popup-admin-error" role="alert">{error}</p>}
       <FormCard title="Popup">
         <form className="offer-popup-admin-form" onSubmit={save}>
-          <div className="offer-popup-admin-two">
-            <ImageSlot title="Desktop image (landscape)" size="1200 × 675 px (16:9)" hint="Shown on laptops and desktops." value={form.image} onChange={value => setField('image', value)} />
-            <ImageSlot title="Mobile image (portrait)" size="1080 × 1350 px (4:5)" hint="Shown on phones. If empty, the desktop image is used." value={form.mobileImage} onChange={value => setField('mobileImage', value)} />
+          <div className="offer-popup-admin-one">
+            <ImageSlot title="Popup image (landscape)" size="1200 × 675 px (16:9)" hint="Shown in landscape on desktops and phones." value={form.image} onChange={value => setField('image', value)} />
           </div>
           <div className="offer-popup-admin-fields">
             <LinkPicker label="Popup goes to" value={form.ctaLink} onChange={(link) => setField('ctaLink', link)} emptyLabel="Nowhere (image only)" />
