@@ -549,6 +549,22 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
 }
 .content-form textarea { min-width: 220px; min-height: 80px; }
 
+/* ── Business setup form ───────────────────────────────── */
+.business-settings-form { display: grid; gap: 24px; align-items: start; }
+.business-settings-form .settings-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; min-width: 0; margin: 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--border); }
+.business-settings-form .settings-group:first-child { padding-top: 0; border-top: 0; }
+.business-settings-form .settings-group > legend { float: left; grid-column: 1 / -1; width: 100%; margin: 0 0 2px; padding: 0; color: #24364b; font-size: 14px; font-weight: 700; }
+.business-settings-form label { min-width: 0; gap: 6px; }
+.business-settings-form input, .business-settings-form select, .business-settings-form textarea { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; }
+.business-settings-form textarea { min-height: 84px; resize: vertical; }
+.business-settings-form .settings-field-wide { grid-column: 1 / -1; }
+.business-settings-form .settings-actions { display: flex; justify-content: flex-end; padding-top: 20px; border-top: 1px solid var(--border); }
+@media (max-width: 1100px) { .business-settings-form .settings-group { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .business-settings-form .settings-group { grid-template-columns: minmax(0, 1fr); }
+  .business-settings-form .settings-actions .button { width: 100%; justify-content: center; }
+}
+
 /* ── Customer content ──────────────────────────────────── */
 .customer-content-fields {
   display: grid; justify-items: start; gap: 10px; width: 100%; min-width: 0;
