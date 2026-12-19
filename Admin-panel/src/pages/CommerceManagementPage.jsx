@@ -54,7 +54,7 @@ function OrderDetail({ detail, onClose, onUpdated }) {
     <button className="button secondary" onClick={onClose}>Close</button>
     <h2>Order {detail.orderNo}</h2>
     {message && <p role="status">{message}</p>}
-    <p><strong>Status:</strong> {detail.status} · <strong>Payment:</strong> {detail.paymentStatus} · <strong>Currency:</strong> {detail.currency}</p>
+    <p><strong>Status:</strong> {detail.status} · <strong>Payment:</strong> {detail.paymentStatus}{detail.paymentMethod === 'enquiry' ? ' (website order enquiry, payment not collected)' : ''} · <strong>Placed:</strong> {new Date(detail.createdAt).toLocaleString()}</p>
 
     <h3>Items</h3>
     {(detail.items || []).map((item, i) => <p key={i}>{item.name} · SKU {item.sku} · qty {item.qty} · line ₹{((item.lineTotalPaise || 0) / 100).toFixed(2)}{item.purity ? ` · ${item.purity}` : ''}{item.size ? ` · size ${item.size}` : ''}</p>)}
@@ -63,7 +63,7 @@ function OrderDetail({ detail, onClose, onUpdated }) {
     <p>Grand total: ₹{((detail.totals?.grandTotal || 0) / 100).toFixed(2)}</p>
     {detail.coupon?.code && <p>Coupon: {detail.coupon.code} · discount ₹{((detail.coupon.discountPaise || 0) / 100).toFixed(2)}</p>}
 
-    <h3>Shipping address</h3>
+    <h3>{detail.storePickup ? 'Store pickup' : 'Shipping address'}</h3>
     <p>{[detail.shippingAddress?.name, detail.shippingAddress?.line1, detail.shippingAddress?.city, detail.shippingAddress?.state, detail.shippingAddress?.pincode].filter(Boolean).join(', ') || '—'}</p>
     {detail.shippingAddress?.phone && <p>Phone: {detail.shippingAddress.phone}</p>}
 
@@ -156,6 +156,7 @@ export function CommerceManagementPage() {
     : [
       { key: 'order', label: 'Order', render: (r) => <button type="button" className="link-button" onClick={() => open(r)}>{r.orderNo}</button> },
       { key: 'customer', label: 'Customer', render: (r) => r.customerSnapshot?.name || '—' },
+      { key: 'phone', label: 'Phone', render: (r) => r.customerSnapshot?.phone ? <a href={`tel:+91${r.customerSnapshot.phone}`}>{r.customerSnapshot.phone}</a> : '—' },
       { key: 'status', label: 'Order Status', render: (r) => r.status?.replace(/_/g, ' ') },
       { key: 'paymentStatus', label: 'Payment', render: (r) => r.paymentStatus },
       { key: 'total', label: 'Total', render: (r) => r.totals?.grandTotal != null ? `₹${(r.totals.grandTotal / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '—' },
