@@ -70,7 +70,10 @@ Rate and media view/write permissions use the existing pricing and asset permiss
 | Reports & Analytics | *(no confirmed sidebar items)* | `reports.view` (reserved; dashboard export later) |
 | User Management | Customers › Customer List; Employees › Employee Role Setup, Employees | `customer.view/update_status/export`, `role.view/create/update/delete/export`, `employee.view/create/update/update_status` |
 | System Settings | Business Setup, 3rd party, Pages & Media (Pages, Social Media Links), System Setup | `settings.business`, `settings.maintenance`, `settings.integrations` (non-secret fields), `page.view/update/publish`, `social.manage`, `system.sitemap`, `system.analytics`, `system.currency`, `system.language`, `system.environment_view` |
+
 | Custom Jewellery Management | Settings and Orders pages (settings API implemented; UI/orders are later phases) | `custom_order_settings.view/update`, `custom_order.view/update/export` |
+
+Construction mode is controlled from System Setup. `GET /api/settings/construction-status` returns only the public enabled flag. Staff read and update use `settings.maintenance`; updates require session CSRF, optimistic version matching, and a successful audit write in the same transaction.
 
 ## Super-admin-only actions (even with System Settings)
 

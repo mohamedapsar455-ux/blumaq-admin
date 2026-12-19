@@ -92,7 +92,7 @@ export default function App() {
                   ? <EmployeeRoleManagementPage />
                 : page.path === '/admin/banner/list' || page.path === '/admin/business-settings/announcement'
                   ? <ContentManagementPage />
-                : page.path.startsWith('/admin/business-settings/') && (page.path.endsWith('/web-config') || page.path.endsWith('/social-media') || page.path.endsWith('/analytic-script'))
+                : page.path.startsWith('/admin/business-settings/') && (page.path.endsWith('/web-config') || page.path.endsWith('/social-media') || page.path.endsWith('/analytic-script') || page.path.endsWith('/construction-mode'))
                   ? <BusinessSettingsPage />
                 : page.path === '/admin/business-settings/web-config/environment-setup'
                   ? <EnvironmentDiagnosticsPage />

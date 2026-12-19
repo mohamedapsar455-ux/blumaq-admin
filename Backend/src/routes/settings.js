@@ -44,6 +44,7 @@ const socialLink = z.string().trim().url().max(500).refine((value) => {
 }, 'Social links must use HTTPS');
 const socialUpdate = z.object({ link: socialLink.optional(), status: z.enum(['active', 'inactive']).optional(), version: z.number().int().min(0) }).strict();
 const analyticsPatch = z.object({ version: z.number().int().min(0), analytics: z.object({ ga4Id: z.string().trim().max(80).optional(), gtmId: z.string().trim().max(80).optional(), metaPixelId: z.string().trim().max(80).optional(), enabled: z.boolean().optional(), consentRequired: z.boolean().optional() }).strict() }).strict();
+const constructionPatch = z.object({ version: z.number().int().min(0), enabled: z.boolean() }).strict();
 
 function safeSettings(document) {
   const source = document?.toObject ? document.toObject() : document;
@@ -88,6 +89,46 @@ function createRouter(env) {
 
       return success(res, { settings, socials, rates });
     } catch (err) { next(err); }
+  });
+
+  router.get('/construction-status', async (_req, res, next) => {
+    try {
+      const document = await SystemSettings.findOne({ key: 'system' }).select('constructionMode').lean();
+      return success(res, { enabled: Boolean(document?.constructionMode) });
+    } catch (error) { next(error); }
+  });
+
+  router.get('/admin/system/construction-mode', staffAuth, requirePermission('settings.maintenance'), async (_req, res, next) => {
+    try {
+      const document = await SystemSettings.findOne({ key: 'system' }).select('constructionMode __v').lean();
+      return success(res, { _id: document?._id, __v: document?.__v ?? 0, enabled: Boolean(document?.constructionMode) });
+    } catch (error) { next(error); }
+  });
+
+  router.put('/admin/system/construction-mode', staffAuth, requirePermission('settings.maintenance'), csrf.session, async (req, res, next) => {
+    try {
+      const { version, enabled } = constructionPatch.parse(req.body);
+      const updated = await withAuditedMutation(req, {
+        action: 'settings.construction_mode.update', entity: 'system_settings', diff: { enabled },
+      }, async (session) => {
+        let document = await SystemSettings.findOne({ key: 'system' }).session(session);
+        if (!document) {
+          if (version !== 0) throw new AppError('System settings changed; reload before saving', 409, 'VERSION_CONFLICT');
+          const [createdDocument] = await SystemSettings.create([{ key: 'system', constructionMode: enabled }], { session });
+          return createdDocument;
+        }
+        if (document.__v !== version) throw new AppError('System settings changed; reload before saving', 409, 'VERSION_CONFLICT');
+        document.constructionMode = enabled;
+        document.__v += 1;
+        await document.save({ session, validateModifiedOnly: true });
+        return document;
+      });
+      return success(res, { _id: updated._id, __v: updated.__v, enabled: Boolean(updated.constructionMode) });
+    } catch (error) {
+      if (error instanceof z.ZodError) return fail(res, 'Invalid construction mode setting', 400, 'VALIDATION_ERROR');
+      if (error.code === 11000) return fail(res, 'System settings changed; reload before saving', 409, 'VERSION_CONFLICT');
+      next(error);
+    }
   });
 
   router.get('/admin/business', staffAuth, requirePermission('settings.business'), async (_req, res, next) => {

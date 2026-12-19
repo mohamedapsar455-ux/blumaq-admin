@@ -80,6 +80,7 @@ Repeat `cat`, `price`, `metal`, or `tag` to select several values in a group. Pr
 | Roles | `GET/POST /roles` · `PATCH/DELETE /roles/:id` · `PATCH /roles/:id/status` · `GET /roles/export` | `role.*` (cannot grant beyond own permissions) |
 | Employees | `GET/POST /employees` · `GET/PATCH /employees/:id` · `PATCH /employees/:id/status` (revokes sessions) | `employee.*` |
 | Business setup | `GET/PUT /settings/business` · `PATCH /settings/maintenance` | `settings.business` |
+| Construction mode | `GET /settings/construction-status` (public enabled flag) · `GET/PUT /settings/admin/system/construction-mode` | public read; `settings.maintenance` for staff read/write, CSRF and audited versioned save |
 | Integrations | `GET /integrations` (secrets masked `••••1234`) · `PUT /integrations/:provider` · `POST /integrations/mail/test` · `POST /integrations/sms/test` | `settings.integrations` (super admin for secrets) |
 | Pages | `GET /pages/:type` · `PUT /pages/:type` · `POST /pages/:type/publish` · `GET /pages/:type/versions` | `page.*` |
 | Social links | `GET/POST /social-links` · `PATCH /social-links/:id` | `page.*` |

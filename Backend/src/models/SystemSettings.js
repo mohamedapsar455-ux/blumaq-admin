@@ -15,6 +15,7 @@ const systemSettingsSchema = new mongoose.Schema(
       enabled: { type: Boolean, default: false },
       consentRequired: { type: Boolean, default: true },
     },
+    constructionMode: { type: Boolean, default: false },
   },
   { timestamps: true, collection: 'system_settings' },
 );

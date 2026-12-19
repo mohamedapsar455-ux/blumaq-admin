@@ -1,4 +1,6 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import api from '@/api/client';
 import DefaultLayout from '@/components/layout/DefaultLayout';
 import CartLayout from '@/components/layout/CartLayout';
 import HomePage from '@/pages/HomePage';
@@ -14,6 +16,36 @@ import AccountPage from '@/pages/AccountPage';
 import StoryPage from '@/pages/StoryPage';
 
 export default function App() {
+  const [construction, setConstruction] = useState(null);
+  const [statusError, setStatusError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const loadConstructionStatus = useCallback(async () => {
+    try {
+      const response = await api.get('/settings/construction-status');
+      setConstruction(Boolean(response.data?.data?.enabled));
+      setStatusError(false);
+    } catch {
+      setConstruction(null);
+      setStatusError(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadConstructionStatus();
+    const timer = window.setInterval(loadConstructionStatus, 30000);
+    const onFocus = () => loadConstructionStatus();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [loadConstructionStatus, retry]);
+
+  if (construction === null) return <main className="construction-status" aria-live="polite">
+    {statusError ? <><h1>Website status is temporarily unavailable</h1><p>Please try again shortly.</p><button type="button" onClick={() => setRetry((current) => current + 1)}>Retry</button></> : <p>Loading website…</p>}
+  </main>;
+  if (construction) return <main className="construction-status"><div className="construction-status__content"><span aria-hidden="true" className="construction-status__mark">✦</span><p className="construction-status__eyebrow">Blumaq Diamonds</p><h1>Site is under construction</h1><p>We’re making updates to our website. Please check back soon.</p></div></main>;
+
   return (
     <Routes>
       {/* Keep Our Story on the same storefront chrome as the other public pages. */}

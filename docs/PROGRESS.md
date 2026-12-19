@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-19 — Customer website construction mode
+
+Added a System Setup toggle guarded by the existing `settings.maintenance` permission. The backend persists the setting in `system_settings`, applies version checks and audited transactional saves, and exposes only an enabled boolean publicly. The customer app checks the setting before rendering routes, shows “Site is under construction” when enabled, and refreshes status on focus and every 30 seconds so open tabs follow changes. Failed status checks keep storefront content hidden and offer retry. Admin remains available.
+
+**Verification:** Automated tests and builds were not run.
+
 ## 2026-12-13 Phase 3 acceptance
 
 The owner confirmed Atlas credential rotation, revocation and backend verification. This closes the [Phase 3 security requirement](PHASE_3_HANDOVER.md). Later feature work described below was outside this review. Phase 4 requires explicit approval.
