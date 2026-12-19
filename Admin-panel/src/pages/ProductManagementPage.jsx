@@ -267,6 +267,7 @@ function ProductForm(){
       <Field label="Product code / SKU" group={!editing}>{editing?<input type="text" value={data.sku||''} readOnly/>:<span className="pf-inline">{text('sku')}<button type="button" className="button secondary" onClick={async()=>{try{const r=await api.get('/products/admin/sku');update('sku',r.data.data.sku)}catch(err){fail(err)}}}>Generate</button></span>}</Field>
       <Field label="Category" required><select required value={data.category||''} onChange={e=>update('category',e.target.value)} {...invalid('category')}><option value="">Select category</option>{options.categories.map(c=><option key={c._id} value={c._id}>{c.name}</option>)}</select>{fieldError('category')}</Field>
       <Field label="Brand"><select value={data.brand||''} onChange={e=>update('brand',e.target.value)}><option value="">No brand</option>{options.brands.map(b=><option key={b._id} value={b._id}>{b.name}</option>)}</select></Field>
+      <Field label="Metal type" hint="Shown on the product page and used by the shop's Metal filter"><select value={data.metalColour||''} onChange={e=>update('metalColour',e.target.value)}>{!data.metalColour&&<option value="" disabled>Select metal type</option>}<option value="yellow">Yellow gold</option><option value="rose">Rose (red) gold</option><option value="white">White gold</option></select></Field>
       <Field group label="Tags" hint="Click to add or remove. Tags power the shop filters and offer links." wide><TagPicker options={options.tags||[]} value={data.tags||[]} onChange={value=>update('tags',value)}/></Field>
       <Field label="Short description" hint="One or two lines shown near the price." wide><textarea rows={2} maxLength={500} value={data.shortDescription||''} onChange={e=>update('shortDescription',e.target.value)}/></Field>
       <Field label="Full description" wide><textarea rows={5} value={data.descriptionHtml||''} onChange={e=>update('descriptionHtml',e.target.value)}/></Field>
@@ -296,7 +297,6 @@ function ProductForm(){
     <FormCard title="3. Metal & diamonds">
      <div className="pf-grid three">
       <Field group wide label="Gold karat variants" hint="Customers choose between these on the product page; each is priced from its own gold rate. The default sets the listing price."><KaratVariants value={data.purityOptions||[]} defaultKarat={Number(data.goldKarat)} onChange={(list,karat)=>setData(d=>({...d,purityOptions:list,goldKarat:karat}))}/></Field>
-      <Field label="Metal type" hint="Shown on the product page and used by the shop's Metal filter"><select value={data.metalColour||''} onChange={e=>update('metalColour',e.target.value)}>{!data.metalColour&&<option value="" disabled>Select metal type</option>}<option value="yellow">Yellow gold</option><option value="rose">Rose (red) gold</option><option value="white">White gold</option></select></Field>
       <Field label="Gross weight (g)" hint="Total weight · F">{decimal('grossWeightG',{placeholder:'0.000'})}</Field>
       <Field label="Diamond weight (ct)" hint="Total carats · H">{decimal('diamondWeightCt',{placeholder:'0.00'})}</Field>
       <Field label="Diamond pieces">{whole('diamondPcs')}</Field>
