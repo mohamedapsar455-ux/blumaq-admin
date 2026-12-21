@@ -12,6 +12,20 @@ const TRANSITION_MAP = {
   out_for_delivery: ['delivered'],
   delivered: ['returned'],
 };
+const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'cancelled', 'refunded', 'partially_refunded'];
+const PAYMENT_LABELS = { pending: 'Awaiting payment', paid: 'Paid', failed: 'Payment failed', cancelled: 'Cancelled by customer', refunded: 'Refunded', partially_refunded: 'Partly refunded' };
+const PAYMENT_BADGE = { pending: 'pending', paid: 'published', failed: 'archived', cancelled: 'draft', refunded: 'verified', partially_refunded: 'verified' };
+// Checkout saves the order before payment; an unpaid open order older than this is probably abandoned.
+const ABANDONED_AFTER_MS = 60 * 60 * 1000;
+const isUnpaidOpen = (order) => order.status === 'pending' && ['pending', 'failed', 'cancelled'].includes(order.paymentStatus);
+const looksAbandoned = (order) => isUnpaidOpen(order) && Date.now() - new Date(order.createdAt).getTime() > ABANDONED_AFTER_MS;
+const rupees = (paise) => `₹${((paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+function PaymentBadge({ order }) {
+  return <span className="payment-badges">
+    <span className={`status-badge ${PAYMENT_BADGE[order.paymentStatus] || 'pending'}`}>{PAYMENT_LABELS[order.paymentStatus] || order.paymentStatus}</span>
+    {looksAbandoned(order) && <span className="status-badge draft" title="Checkout details were saved but no payment has been received for over an hour">No payment after 1 h</span>}
+  </span>;
+}
 const errorText = (error) => error?.response?.data?.error?.message || error?.message || 'The request could not be completed.';
 
 function OrderDetail({ detail, onClose, onUpdated }) {
@@ -54,7 +68,8 @@ function OrderDetail({ detail, onClose, onUpdated }) {
     <button className="button secondary" onClick={onClose}>Close</button>
     <h2>Order {detail.orderNo}</h2>
     {message && <p role="status">{message}</p>}
-    <p><strong>Status:</strong> {detail.status} · <strong>Payment:</strong> {detail.paymentStatus}{detail.paymentMethod === 'enquiry' ? ' (website order enquiry, payment not collected)' : ''} · <strong>Placed:</strong> {new Date(detail.createdAt).toLocaleString()}</p>
+    <p><strong>Order status:</strong> {detail.status?.replace(/_/g, ' ')} · <strong>Payment:</strong> <PaymentBadge order={detail} /> · <strong>Placed:</strong> {new Date(detail.createdAt).toLocaleString()}</p>
+    {isUnpaidOpen(detail) && <p className="commerce-note">The customer submitted these details at checkout; payment has not been received{detail.paymentStatus === 'failed' ? ' (the last attempt failed)' : detail.paymentStatus === 'cancelled' ? ' (the customer closed the payment window)' : ''}. Contact the customer or cancel the order if it will not be completed.</p>}
 
     <h3>Items</h3>
     {(detail.items || []).map((item, i) => <p key={i}>{item.name} · SKU {item.sku} · qty {item.qty} · line ₹{((item.lineTotalPaise || 0) / 100).toFixed(2)}{item.purity ? ` · ${item.purity}` : ''}{item.size ? ` · size ${item.size}` : ''}</p>)}
@@ -64,11 +79,24 @@ function OrderDetail({ detail, onClose, onUpdated }) {
     {detail.coupon?.code && <p>Coupon: {detail.coupon.code} · discount ₹{((detail.coupon.discountPaise || 0) / 100).toFixed(2)}</p>}
 
     <h3>{detail.storePickup ? 'Store pickup' : 'Shipping address'}</h3>
-    <p>{[detail.shippingAddress?.name, detail.shippingAddress?.line1, detail.shippingAddress?.city, detail.shippingAddress?.state, detail.shippingAddress?.pincode].filter(Boolean).join(', ') || '—'}</p>
+    <p>{[detail.shippingAddress?.name, detail.shippingAddress?.line1, detail.shippingAddress?.line2, detail.shippingAddress?.city, detail.shippingAddress?.state, detail.shippingAddress?.pincode, detail.shippingAddress?.country].filter(Boolean).join(', ') || '—'}</p>
     {detail.shippingAddress?.phone && <p>Phone: {detail.shippingAddress.phone}</p>}
+    {detail.shippingAddress?.savedAddressId && <p className="commerce-note">Chosen from the customer's saved addresses.</p>}
 
     <h3>Customer</h3>
     <p>{detail.customerSnapshot?.name || '—'} · {detail.customerSnapshot?.email || '—'} · {detail.customerSnapshot?.phone || '—'}</p>
+    <p>{detail.user ? 'Registered customer (signed in at checkout)' : 'Guest checkout'}</p>
+
+    <h3>Payment attempts</h3>
+    {(detail.payments || []).length ? <div className="table-scroll"><table className="admin-table"><thead><tr><th>Status</th><th>Amount</th><th>Provider reference</th><th>Updated</th><th>Note</th></tr></thead><tbody>
+      {detail.payments.map((payment) => <tr key={payment._id}>
+        <td><span className={`status-badge ${PAYMENT_BADGE[payment.status] || 'pending'}`}>{PAYMENT_LABELS[payment.status] || payment.status}</span></td>
+        <td>{rupees(payment.amountPaise)}</td>
+        <td>{payment.provider} · {payment.providerPaymentId || payment.providerOrderId || '—'}</td>
+        <td>{new Date(payment.updatedAt || payment.createdAt).toLocaleString()}</td>
+        <td>{payment.failureReason || (payment.signatureVerified ? 'Signature verified' : '—')}</td>
+      </tr>)}
+    </tbody></table></div> : <p>No payment was started for this order.</p>}
 
     {detail.giftMessage?.to && <><h3>Gift message</h3><p>To: {detail.giftMessage.to} · From: {detail.giftMessage.from || '—'}<br />{detail.giftMessage.message}</p></>}
 
@@ -123,6 +151,7 @@ export function CommerceManagementPage() {
   const [term, setTerm] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('');
   const [state, setState] = useState('loading');
   const [error, setError] = useState('');
   const [detail, setDetail] = useState(null);
@@ -132,10 +161,10 @@ export function CommerceManagementPage() {
   const load = useCallback(async () => {
     setState('loading'); setError('');
     try {
-      const response = await api.get(`/admin/commerce/${resource}`, { params: { page, limit: 25, q: query || undefined, status: status || undefined } });
+      const response = await api.get(`/admin/commerce/${resource}`, { params: { page, limit: 25, q: query || undefined, status: status || undefined, paymentStatus: (!customers && paymentStatus) || undefined } });
       setRows(response.data.data || []); setTotal(response.data.pagination?.total || 0); setPages(response.data.pagination?.pages || 0); setState('ready');
     } catch (e) { setError(e.message); setState('error'); }
-  }, [page, query, resource, status]);
+  }, [customers, page, paymentStatus, query, resource, status]);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load]);
 
   const open = async (row) => {
@@ -155,10 +184,10 @@ export function CommerceManagementPage() {
     ]
     : [
       { key: 'order', label: 'Order', render: (r) => <button type="button" className="link-button" onClick={() => open(r)}>{r.orderNo}</button> },
-      { key: 'customer', label: 'Customer', render: (r) => r.customerSnapshot?.name || '—' },
+      { key: 'customer', label: 'Customer', render: (r) => <>{r.customerSnapshot?.name || '—'}<br /><small className="muted-text">{r.user ? 'Account' : 'Guest'}</small></> },
       { key: 'phone', label: 'Phone', render: (r) => r.customerSnapshot?.phone ? <a href={`tel:+91${r.customerSnapshot.phone}`}>{r.customerSnapshot.phone}</a> : '—' },
       { key: 'status', label: 'Order Status', render: (r) => r.status?.replace(/_/g, ' ') },
-      { key: 'paymentStatus', label: 'Payment', render: (r) => r.paymentStatus },
+      { key: 'paymentStatus', label: 'Payment', render: (r) => <PaymentBadge order={r} /> },
       { key: 'total', label: 'Total', render: (r) => r.totals?.grandTotal != null ? `₹${(r.totals.grandTotal / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '—' },
       { key: 'createdAt', label: 'Created', render: (r) => new Date(r.createdAt).toLocaleString() },
     ];
@@ -172,6 +201,10 @@ export function CommerceManagementPage() {
         {!customers && <select aria-label="Order status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">All statuses</option>
           {STATUSES.map((v) => <option key={v} value={v}>{v.replace(/_/g, ' ')}</option>)}
+        </select>}
+        {!customers && <select aria-label="Payment status" value={paymentStatus} onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }}>
+          <option value="">All payments</option>
+          {PAYMENT_STATUSES.map((v) => <option key={v} value={v}>{PAYMENT_LABELS[v]}</option>)}
         </select>}
       </div>
       {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> : <>

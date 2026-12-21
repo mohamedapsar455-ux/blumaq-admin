@@ -450,6 +450,12 @@ form.product-filters > label { display: grid; gap: 4px; font-weight: 500; font-s
   box-shadow: var(--shadow-md);
 }
 .commerce-detail::backdrop { background: rgba(15,23,42,0.4); }
+.payment-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+.commerce-note { padding: 8px 10px; border-left: 3px solid #d97706; background: #fffbeb; color: #78350f; font-size: 13px; }
+.muted-text { color: var(--text-muted, #6b7280); }
+@media (max-width: 620px) {
+  .commerce-detail[open] { inset: 0; max-width: none; max-height: none; border-radius: 0; padding: 16px; }
+}
 
 /* ── Content form ──────────────────────────────────────── */
 .banner-preview {
