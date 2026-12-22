@@ -65,7 +65,7 @@ export default function Customization({ data }) {
   }
 
   if (done) return <div className="design-done" role="status">
-    <h3>Request received</h3>
+    <h3>Request sent</h3>
     <p>We&apos;ll contact you with a quote for {data.name}. No payment has been taken.</p>
     <button className="btn navy" onClick={close}>Done</button>
   </div>;

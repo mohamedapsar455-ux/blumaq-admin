@@ -102,6 +102,7 @@ export default function AccountPage() {
   const [profile, setProfile] = useState(null);
   const [addresses, setAddresses] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [enquiries, setEnquiries] = useState([]);
   const [form, setForm] = useState(emptyAddress);
   const [editing, setEditing] = useState(null);
   const [profileForm, setProfileForm] = useState({ name: '', phone: '' });
@@ -114,8 +115,13 @@ export default function AccountPage() {
   const load = useCallback(async () => {
     setStatus('loading'); setError('');
     try {
-      const [account, orderList] = await Promise.all([api.get('/customer/me'), api.get('/customer/orders', { params: { page: 1, limit: 10 } })]);
+      const [account, orderList, enquiryList] = await Promise.all([
+        api.get('/customer/me'),
+        api.get('/customer/orders', { params: { page: 1, limit: 10 } }),
+        api.get('/customer/enquiries').catch(() => ({ data: { data: [] } })),
+      ]);
       setProfile(account.data.data); setAddresses(account.data.data.addresses || []); setOrders(orderList.data.data || []);
+      setEnquiries(enquiryList.data.data || []);
       setProfileForm({ name: account.data.data.name || '', phone: normalizeIndianMobile(account.data.data.phone) }); setStatus('ready');
     } catch (err) { setStatus(err?.response?.status === 401 ? 'signed-out' : 'error'); setError(err?.response?.data?.error?.message || 'Unable to load your account.'); }
   }, []);
@@ -202,6 +208,27 @@ export default function AccountPage() {
         <button className="btn navy" disabled={busy}>{editing ? 'Save address' : 'Add address'}</button>
         {editing && <button type="button" className="btn line" onClick={() => { setEditing(null); setForm(emptyAddress); }}>Cancel</button>}
       </form>
+    </section>
+
+    <section className="ccard" style={{ padding: 20, marginBottom: 20 }}>
+      <p className="eyebrow">Your questions</p>
+      <h2>Enquiry Status</h2>
+      {enquiries.length ? <div style={{ display: 'grid', gap: 12 }}>
+        {enquiries.map((enquiry) => {
+          const type = enquiry.type === 'product' ? 'Product enquiry' : enquiry.type === 'appointment' ? 'Appointment request' : 'Enquiry';
+          const title = enquiry.product?.name || (enquiry.appointment?.productName ? `Appointment · ${enquiry.appointment.productName}` : type);
+          const statusLabel = enquiry.status === 'new' ? 'Sent' : enquiry.status === 'in_progress' ? 'In progress' : enquiry.status === 'resolved' ? 'Resolved' : 'Sent';
+          return <article key={`${enquiry.type}-${enquiry._id}`} style={{ border: '1px solid var(--line)', borderRadius: 12, padding: '16px 20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <strong>{type} · {title}</strong>
+              <span style={{ borderRadius: 999, padding: '7px 12px', background: '#f4f0e8', color: 'var(--navy)', fontSize: 12, fontWeight: 600 }}>{statusLabel}</span>
+            </div>
+            <p className="mute" style={{ margin: '8px 0 4px', fontSize: 13 }}>Sent {new Date(enquiry.createdAt).toLocaleDateString('en-IN')}</p>
+            {enquiry.message && <p style={{ margin: 0 }}>{enquiry.message}</p>}
+            {enquiry.appointment?.date && <p style={{ margin: '6px 0 0' }}>{enquiry.appointment.date} · {enquiry.appointment.time} IST</p>}
+          </article>;
+        })}
+      </div> : <p className="mute">No enquiries sent yet.</p>}
     </section>
 
     {viewOrder

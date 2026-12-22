@@ -195,7 +195,7 @@
       var f = this, v = function (n) { return f.elements[n].value.trim(); };
       var log = S.get('enq', []); log.push({ t: Date.now(), code: code || '', name: v('name'), mobile: v('mobile'), email: v('email'), loc: v('loc') }); S.set('enq', log);
       var msg = 'Hi Blumaq Diamonds, I would like to enquire' + (p ? ' about ' + p.n + ' (' + p.c + ')' : '') + '.\nName: ' + v('name') + '\nMobile: ' + v('mobile') + '\nEmail: ' + v('email') + '\nLocation: ' + v('loc');
-      $('.mb', md).innerHTML = '<div class="ok"><div class="tick">' + ic('check') + '</div><h3>Thank you, ' + v('name').split(' ')[0] + '!</h3><p>Your enquiry is received. We\'ll call you on +91 ' + v('mobile') + ' shortly.</p><a class="btn wa bl" target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '">' + ic('wa', 's') + 'Also send on WhatsApp</a></div>';
+      $('.mb', md).innerHTML = '<div class="ok"><div class="tick">' + ic('check') + '</div><h3>Thank you, ' + v('name').split(' ')[0] + '!</h3><p>Your enquiry has been sent. We\'ll call you on +91 ' + v('mobile') + ' shortly.</p><a class="btn wa bl" target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '">' + ic('wa', 's') + 'Also send on WhatsApp</a></div>';
     });
   }
   B.enquiry = enquiry;
