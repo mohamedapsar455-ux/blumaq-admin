@@ -24,9 +24,16 @@ export default function App() {
       const response = await api.get('/settings/construction-status');
       setConstruction(Boolean(response.data?.data?.enabled));
       setStatusError(false);
-    } catch {
-      setConstruction(null);
-      setStatusError(true);
+    } catch (error) {
+      // Older API deployments may not expose this optional status endpoint. Keep
+      // the storefront available in that case instead of replacing it with an error page.
+      if (error?.response?.status === 404) {
+        setConstruction(false);
+        setStatusError(false);
+      } else {
+        setConstruction(null);
+        setStatusError(true);
+      }
     }
   }, []);
 
