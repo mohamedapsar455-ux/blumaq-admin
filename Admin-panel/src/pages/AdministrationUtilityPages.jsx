@@ -238,6 +238,37 @@ export function AdminProfilePage() {
   </main>;
 }
 
+// Sends one test email through the server's mail settings and shows the provider's answer on screen.
+function EmailTestCard() {
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  async function send(event) {
+    event.preventDefault();
+    setBusy(true); setError(''); setResult(null);
+    try {
+      const response = await api.post('/settings/admin/system/test-email', { to: to.trim() });
+      setResult(response.data.data);
+    } catch (sendError) { setError(errorText(sendError)); } finally { setBusy(false); }
+  }
+  const account = { active: 'Yes, active: password reset emails will be sent to it.', none: 'No customer account uses this email, so password reset sends nothing to it.' };
+  return <FormCard title="Email test">
+    <p className="muted">Sends one test email using the server's mail settings and shows the result. Nothing else is changed.</p>
+    <form className="content-form" onSubmit={send}>
+      <label>Send a test email to<input type="email" required maxLength={254} value={to} onChange={(event) => setTo(event.target.value)} placeholder="you@example.com" /></label>
+      <button className="button" disabled={busy}>{busy ? 'Sending…' : 'Send test email'}</button>
+    </form>
+    {error && <p role="alert">{error}</p>}
+    {result && <div role="status" aria-live="polite">
+      <p><strong>{result.sent ? 'Sent: the mail provider accepted the email. Check the inbox and spam folder.' : 'Not sent.'}</strong></p>
+      {!result.sent && result.error && <p>Reason: {result.error}{result.providerReply ? ` — provider said: “${result.providerReply}”` : ''}</p>}
+      <p>Sending method: {result.mode === 'brevo-api' ? 'Brevo API (HTTPS)' : result.mode === 'smtp' ? 'SMTP' : result.mode === 'none' ? 'Not configured' : result.mode}{result.from ? ` · From: ${result.from}` : ''}</p>
+      <p>Customer account for this email: {account[result.customerAccount] || `${result.customerAccount}: password reset only works for active accounts.`}</p>
+    </div>}
+  </FormCard>;
+}
+
 export function EnvironmentDiagnosticsPage() {
   const [items, setItems] = useState([]);
   const [state, setState] = useState('loading');
@@ -259,6 +290,7 @@ export function EnvironmentDiagnosticsPage() {
       {state === 'loading' ? <LoadingState /> : state === 'error' ? <ErrorState message={error} onRetry={load} /> :
         <DataTable label="Safe environment diagnostics" columns={[{ key: 'key', label: 'Setting', render: (row) => row.key.replace(/[A-Z]/g, (letter) => ` ${letter}`).replace(/^./, (letter) => letter.toUpperCase()) }, { key: 'value', label: 'Value' }]} rows={items} rowKey={(row) => row.key} empty={<EmptyState message="No safe environment information is available." />} />}
     </FormCard>
+    <EmailTestCard />
   </main>;
 }
 
