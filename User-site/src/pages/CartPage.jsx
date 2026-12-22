@@ -9,6 +9,7 @@ import { formatPrice } from '@/utils/format';
 import { assetUrl } from '@/utils/assets';
 import { storage } from '@/utils/storage';
 import CheckoutHeader from '@/components/layout/CheckoutHeader';
+import { isValidIndianMobile, normalizeIndianMobile } from '@/utils/phone';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -155,7 +156,7 @@ export default function CartPage() {
   function validateAddr(values) {
     const errs = {};
     if (!values.name?.trim()) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(values.mobile?.trim() || '')) errs.mobile = 'Enter a 10-digit mobile';
+    if (!isValidIndianMobile(values.mobile?.trim() || '')) errs.mobile = 'Enter a valid 10-digit Indian mobile number';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '')) errs.email = 'Enter a valid email';
     if (!values.addr?.trim()) errs.addr = 'Address is required';
     if (!/^\d{6}$/.test(values.pin?.trim() || '')) errs.pin = 'Enter a 6-digit pincode';
@@ -389,6 +390,9 @@ function Field({ name, label, type, placeholder, defaultValue, error, prefix, in
           placeholder={placeholder}
           defaultValue={defaultValue || ''}
           inputMode={inputMode}
+          maxLength={type === 'tel' ? 10 : undefined}
+          pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined}
+          onChange={type === 'tel' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined}
         />
       </div>
       {error && <div className="er">{error}</div>}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronDown, X } from 'lucide-react';
 import api from '@/api/client';
 import { assetUrl } from '@/utils/assets';
+import { isValidIndianMobile, normalizeIndianMobile } from '@/utils/phone';
 import useUiStore from '@/stores/uiStore';
 import './CustomJewelleryRequest.css';
 
@@ -82,7 +83,7 @@ export default function CustomJewelleryRequest() {
   function renderText(item, key, type = 'text', placeholder = item.placeholder) {
     return <label className="custom-request-field" htmlFor={`custom-${key}`} key={key}>
       <span>{item.label || key}</span>
-      <input {...inputProps(item, key)} type={type} placeholder={placeholder || ''} inputMode={key === 'customerPhone' ? 'numeric' : undefined} pattern={key === 'customerPhone' ? '[0-9]{10}' : undefined} maxLength={key === 'customerPhone' ? 10 : undefined} autoComplete={key === 'customerName' ? 'name' : key === 'customerEmail' ? 'email' : key === 'customerPhone' ? 'tel-national' : undefined} />
+      <input {...inputProps(item, key)} type={type} placeholder={placeholder || ''} inputMode={key === 'customerPhone' ? 'numeric' : undefined} pattern={key === 'customerPhone' ? '[6-9][0-9]{9}' : undefined} maxLength={key === 'customerPhone' ? 10 : undefined} onChange={key === 'customerPhone' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined} autoComplete={key === 'customerName' ? 'name' : key === 'customerEmail' ? 'email' : key === 'customerPhone' ? 'tel-national' : undefined} />
       {item.helperText && <small id={`custom-help-${key}`}>{item.helperText}</small>}
     </label>;
   }
@@ -93,6 +94,7 @@ export default function CustomJewelleryRequest() {
     const formData = new FormData(event.currentTarget);
     const get = (key) => String(formData.get(key) || '').trim();
     const chosenCategory = categories.find((category) => category.slug === get('productCategory'));
+    if (!isValidIndianMobile(get('customerPhone'))) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
     const lookup = (list, key) => enabled(list || []).find((item) => item.key === get(key))?.label || get(key);
     const selections = [
       ['Product category', chosenCategory?.name], ['Product or design name', get('productName')],

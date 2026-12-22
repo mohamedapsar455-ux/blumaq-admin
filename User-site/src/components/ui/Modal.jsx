@@ -10,6 +10,7 @@ import useWishlistStore from '@/stores/wishlistStore';
 import useCartStore from '@/stores/cartStore';
 import { storage } from '@/utils/storage';
 import api from '@/api/client';
+import { isValidIndianMobile, normalizeIndianMobile } from '@/utils/phone';
 import { getLenis } from '@/hooks/useLenis';
 
 const WA = 'https://wa.me/918807360600?text=';
@@ -229,9 +230,9 @@ function LoginPanel() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const mobile = values.mobile.replace(/\D/g, '').slice(0, 10);
+    const mobile = normalizeIndianMobile(values.mobile);
     const pan = values.pan.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-    if (!/^\d{10}$/.test(mobile)) { setError('Enter a 10-digit mobile number.'); return; }
+    if (!isValidIndianMobile(mobile)) { setError('Enter a valid 10-digit Indian mobile number.'); return; }
     if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) { setError('Enter a valid 10-character PAN number.'); return; }
     setError(''); setBusy(true);
     try {
@@ -343,7 +344,7 @@ function AppointmentPanel({ data }) {
     const invalid = {};
     if (!time || slotPassed(date, time)) invalid.time = 'Choose a future time';
     if (!name) invalid.name = 'Name is required';
-    if (!/^\d{10}$/.test(mobile)) invalid.mobile = 'Enter a 10-digit mobile number';
+    if (!isValidIndianMobile(mobile)) invalid.mobile = 'Enter a valid 10-digit Indian mobile number';
     setErrors(invalid);
     if (Object.keys(invalid).length) return;
 
@@ -517,7 +518,7 @@ function EnquiryPanel({ data }) {
     const v = (n) => (fd.get(n) || '').trim();
     const errs = {};
     if (!v('name')) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a valid mobile';
+    if (!isValidIndianMobile(v('mobile'))) errs.mobile = 'Enter a valid 10-digit Indian mobile number';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
     if (!v('loc')) errs.loc = 'Location is required';
     setErrors(errs);
@@ -684,7 +685,7 @@ function ModalField({ name, label, type, placeholder, prefix, inputMode, error, 
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} {...fieldValue} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} autoCapitalize={autoCapitalize} required={required} {...fieldValue} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} maxLength={type === 'tel' ? 10 : maxLength} pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined} autoCapitalize={autoCapitalize} required={required} {...fieldValue} onChange={type === 'tel' ? (event) => { const next = normalizeIndianMobile(event.target.value); if (value !== undefined) onChange?.({ target: { value: next } }); else event.target.value = next; } : onChange} />
         )}
       </div>
       {error && <div className="er">{error}</div>}

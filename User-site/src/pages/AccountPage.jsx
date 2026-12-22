@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import api from '@/api/client';
 import useUiStore from '@/stores/uiStore';
 import { storage } from '@/utils/storage';
+import { isValidIndianMobile, normalizeIndianMobile } from '@/utils/phone';
 import { formatPrice } from '@/utils/format';
 
 const emptyAddress = { label: '', name: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '', country: 'India', isDefault: false };
@@ -115,13 +116,14 @@ export default function AccountPage() {
     try {
       const [account, orderList] = await Promise.all([api.get('/customer/me'), api.get('/customer/orders', { params: { page: 1, limit: 10 } })]);
       setProfile(account.data.data); setAddresses(account.data.data.addresses || []); setOrders(orderList.data.data || []);
-      setProfileForm({ name: account.data.data.name || '', phone: String(account.data.data.phone || '').replace(/\D/g, '').slice(-10) }); setStatus('ready');
+      setProfileForm({ name: account.data.data.name || '', phone: normalizeIndianMobile(account.data.data.phone) }); setStatus('ready');
     } catch (err) { setStatus(err?.response?.status === 401 ? 'signed-out' : 'error'); setError(err?.response?.data?.error?.message || 'Unable to load your account.'); }
   }, []);
   useEffect(() => { const timer = setTimeout(load, 0); return () => clearTimeout(timer); }, [load, modal]);
 
   const saveProfile = async (event) => {
     event.preventDefault(); setBusy(true); setMessage('');
+    if (!isValidIndianMobile(profileForm.phone)) { setMessage('Enter a valid 10-digit Indian mobile number.'); setBusy(false); return; }
     try {
       const response = await api.put('/customer/profile', profileForm);
       setProfile((current) => ({ ...current, ...response.data.data }));
@@ -133,6 +135,7 @@ export default function AccountPage() {
 
   const saveAddress = async (event) => {
     event.preventDefault(); setBusy(true); setMessage('');
+    if (!isValidIndianMobile(form.phone)) { setMessage('Enter a valid 10-digit Indian mobile number.'); setBusy(false); return; }
     try {
       const response = editing ? await api.put(`/customer/addresses/${editing}`, form) : await api.post('/customer/addresses', form);
       const saved = response.data.data;
@@ -173,7 +176,7 @@ export default function AccountPage() {
       <form className="account-form" onSubmit={saveProfile}>
         <label>Name<input required maxLength={120} value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></label>
         <label>Email<input type="email" disabled value={profile.email || ''} /></label>
-        <label>Phone *<input type="tel" required inputMode="numeric" pattern="[0-9]{10}" minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} /></label>
+        <label>Phone *<input type="tel" required inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: normalizeIndianMobile(e.target.value) })} /></label>
         <button className="btn navy" disabled={busy}>Save profile</button>
       </form>
     </section>
@@ -193,7 +196,7 @@ export default function AccountPage() {
       <form className="account-form" onSubmit={saveAddress}>
         <h3>{editing ? 'Edit address' : 'Add address'}</h3>
         {[['label', 'Label'], ['name', 'Recipient'], ['phone', 'Phone'], ['line1', 'Address line 1'], ['line2', 'Address line 2'], ['city', 'City'], ['state', 'State'], ['pincode', 'PIN code'], ['country', 'Country']].map(([key, label]) =>
-          <label key={key}>{label}<input required={key !== 'label' && key !== 'line2'} maxLength={key.startsWith('line') ? 200 : 120} value={form[key] || ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></label>
+          <label key={key}>{label}<input type={key === 'phone' ? 'tel' : 'text'} inputMode={key === 'phone' ? 'numeric' : undefined} pattern={key === 'phone' ? '[6-9][0-9]{9}' : undefined} maxLength={key === 'phone' ? 10 : key.startsWith('line') ? 200 : 120} required={key !== 'label' && key !== 'line2'} value={key === 'phone' ? normalizeIndianMobile(form[key]) : form[key] || ''} onChange={(e) => setForm({ ...form, [key]: key === 'phone' ? normalizeIndianMobile(e.target.value) : e.target.value })} /></label>
         )}
         <label className="check-row"><input type="checkbox" checked={form.isDefault} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} />Set as default</label>
         <button className="btn navy" disabled={busy}>{editing ? 'Save address' : 'Add address'}</button>

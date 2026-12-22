@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons/Icons';
 import useUiStore from '@/stores/uiStore';
 import { Counter } from '@/components/home/UspCounters';
 import api from '@/api/client';
+import { isValidIndianMobile, normalizeIndianMobile } from '@/utils/phone';
 
 const WA = 'https://wa.me/918807360600?text=';
 
@@ -28,7 +29,7 @@ export default function ContactPage() {
 
     const errs = {};
     if (!v('name')) errs.name = 'Name is required';
-    if (!/^\d{10}$/.test(v('mobile'))) errs.mobile = 'Enter a 10-digit mobile';
+    if (!isValidIndianMobile(v('mobile'))) errs.mobile = 'Enter a valid 10-digit Indian mobile number';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errs.email = 'Enter a valid email';
     if (!v('loc')) errs.loc = 'Location is required';
     setErrors(errs);
@@ -173,7 +174,7 @@ function ContactField({ name, label, type, placeholder, prefix, inputMode, error
         {type === 'textarea' ? (
           <textarea id={id} name={name} placeholder={placeholder} />
         ) : (
-          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} />
+          <input id={id} name={name} type={type} placeholder={placeholder} inputMode={inputMode} maxLength={type === 'tel' ? 10 : undefined} pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined} onChange={type === 'tel' ? (event) => { event.target.value = normalizeIndianMobile(event.target.value); } : undefined} />
         )}
       </div>
       {error && <div className="er">{error}</div>}
